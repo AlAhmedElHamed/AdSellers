@@ -1,0 +1,78 @@
+// AdSellers Main Variables File for Vuxy Template Integration
+// This file imports and defines all custom variables for the AdSellers platform
+
+// Import Bootstrap Extended Variables (Light Theme by default)
+@import 'bootstrap-extended';
+
+// AdSellers Specific Variables
+$adsellers-brand-name: 'AdSellers';
+$adsellers-tagline: 'Advanced Lead Generation Platform';
+
+// Layout Variables
+$adsellers-header-height: 4.45rem;
+$adsellers-sidebar-width: 260px;
+$adsellers-sidebar-collapsed-width: 80px;
+$adsellers-content-padding: 2rem;
+
+// Animation Variables
+$adsellers-animation-duration: 0.3s;
+$adsellers-animation-easing: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+// Z-index Variables
+$adsellers-z-sidebar: 1000;
+$adsellers-z-header: 1010;
+$adsellers-z-modal: 1050;
+$adsellers-z-tooltip: 1070;
+
+// Responsive Breakpoints (matching Bootstrap 5)
+$adsellers-breakpoint-xs: 0;
+$adsellers-breakpoint-sm: 576px;
+$adsellers-breakpoint-md: 768px;
+$adsellers-breakpoint-lg: 992px;
+$adsellers-breakpoint-xl: 1200px;
+$adsellers-breakpoint-xxl: 1400px;
+
+// Component Specific Variables
+$adsellers-card-padding: 1.5rem;
+$adsellers-card-margin: 1.5rem;
+$adsellers-button-height: 2.5rem;
+$adsellers-input-height: 2.5rem;
+
+// Dashboard Specific Variables
+$adsellers-dashboard-grid-gap: 1.5rem;
+$adsellers-widget-min-height: 200px;
+$adsellers-chart-height: 300px;
+
+// Form Variables
+$adsellers-form-group-margin: 1rem;
+$adsellers-label-margin: 0.5rem;
+$adsellers-form-control-focus-shadow: 0 0 0 0.2rem rgba(33, 15, 228, 0.25);
+
+// Table Variables
+$adsellers-table-row-height: 3rem;
+$adsellers-table-header-height: 3.5rem;
+$adsellers-table-cell-padding: 0.75rem;
+
+// Navigation Variables
+$adsellers-nav-item-height: 2.5rem;
+$adsellers-nav-item-padding: 0.75rem 1rem;
+$adsellers-nav-icon-size: 1.2rem;
+
+// Status Colors
+$adsellers-status-active: #28c76f;
+$adsellers-status-inactive: #ea5455;
+$adsellers-status-pending: #ff9f43;
+$adsellers-status-draft: #6e6b7b;
+
+// Campaign Status Colors
+$adsellers-campaign-running: #28c76f;
+$adsellers-campaign-paused: #ff9f43;
+$adsellers-campaign-stopped: #ea5455;
+$adsellers-campaign-draft: #6e6b7b;
+
+// Lead Status Colors
+$adsellers-lead-new: #00cfe8;
+$adsellers-lead-contacted: #ff9f43;
+$adsellers-lead-qualified: #28c76f;
+$adsellers-lead-converted: #7367f0;
+$adsellers-lead-lost: #ea5455;

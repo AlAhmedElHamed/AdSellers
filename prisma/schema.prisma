@@ -1,0 +1,614 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User Management Models
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  password              String?
+  name                  String
+  avatar                String?
+  emailVerified         DateTime?
+  emailVerificationToken String?
+  passwordResetToken    String?
+  passwordResetExpires  DateTime?
+  
+  // Profile Information
+  companyName           String?
+  position              String?
+  industry              String?
+  bio                   String?
+  accountType           String    @default("individual")
+  businessType          String?
+  primaryPlatform       String?
+  monthlyAdSpend        Decimal?
+  country               String?
+  interests             String?
+  age                   Int?
+  profile               String?
+  
+  // Subscription & Features
+  subscriptionFeatures  String?
+  connectedPlatforms    String?
+  businessSettings      String?
+  notificationPreferences String?
+  onboardingCompletedAt DateTime?
+  subscriptionStartsAt  DateTime?
+  subscriptionEndsAt    DateTime?
+  
+  // Team Management
+  currentTeamId         String?
+  currentTeam           Team?     @relation("UserCurrentTeam", fields: [currentTeamId], references: [id])
+  ownedTeams            Team[]    @relation("TeamOwner")
+  teamMemberships       TeamMember[]
+  
+  // Two-Factor Authentication
+  twoFactorEnabled      Boolean   @default(false)
+  twoFactorSecret       String?
+  twoFactorConfirmedAt  DateTime?
+  twoFactorRequiredAt   DateTime?
+  twoFactorRecoveryCodes String?
+  
+  // Social Accounts
+  socialAccounts        SocialAccount[]
+  
+  // Business Entities
+  campaigns             Campaign[]
+  leads                 Lead[]
+  abTests               AbTest[]
+  payments              Payment[]
+  subscriptions         Subscription[]
+  tickets               Ticket[]
+  
+  // Relations
+  userRoles             UserRole[]
+  leadAssignments       LeadAssignment[]
+  
+  // Activity Tracking
+  userActivities        UserActivity[]
+  sessions              UserSession[]
+  
+  // Timestamps
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  
+  @@map("users")
+}
+
+model Role {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  permissions String
+  isSystem    Boolean    @default(false)
+  
+  // Relationships
+  users       UserRole[]
+  
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  @@map("roles")
+}
+
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+  teamId String?
+  
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  team   Team?  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([userId, roleId, teamId])
+  @@map("user_roles")
+}
+
+model Team {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  slug        String  @unique
+  avatar      String?
+  settings    String?
+  
+  // Owner
+  ownerId     String
+  owner       User    @relation("TeamOwner", fields: [ownerId], references: [id])
+  
+  // Members
+  members     TeamMember[]
+  userRoles   UserRole[]
+  currentUsers User[]   @relation("UserCurrentTeam")
+  
+  // Business Entities
+  campaigns   Campaign[]
+  leads       Lead[]
+  budgets     Budget[]
+  leadForms   LeadForm[]
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("teams")
+}
+
+model TeamMember {
+  id       String @id @default(cuid())
+  teamId   String
+  userId   String
+  role     String @default("member")
+  status   String @default("active")
+  
+  team     Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+model SocialAccount {
+  id           String @id @default(cuid())
+  userId       String
+  provider     String
+  providerId   String
+  accessToken  String?
+  refreshToken String?
+  expiresAt    DateTime?
+  scope        String?
+  tokenType    String?
+  
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@unique([provider, providerId])
+  @@map("social_accounts")
+}
+
+// Campaign Management Models
+model Campaign {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  platform    String
+  budget      Decimal?
+  startDate   DateTime?
+  endDate     DateTime?
+  status      String    @default("draft")
+  settings    String?
+  
+  // Relationships
+  userId      String
+  teamId      String?
+  user        User      @relation(fields: [userId], references: [id])
+  team        Team?     @relation(fields: [teamId], references: [id])
+  
+  // Campaign Assets
+  assets      CampaignAsset[]
+  adSets      AdSet[]
+  leads       Lead[]
+  abTests     AbTest[]
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@map("campaigns")
+}
+
+model AdSet {
+  id         String @id @default(cuid())
+  campaignId String
+  name       String
+  budget     Decimal?
+  targeting  String?
+  schedule   String?
+  status     String @default("active")
+  
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creatives  Creative[]
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@map("ad_sets")
+}
+
+model Creative {
+  id        String @id @default(cuid())
+  adSetId   String
+  name      String
+  type      String
+  content   String
+  assets    String?
+  status    String @default("active")
+  
+  adSet     AdSet  @relation(fields: [adSetId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("creatives")
+}
+
+model CampaignAsset {
+  id         String @id @default(cuid())
+  campaignId String
+  name       String
+  type       String
+  url        String
+  metadata   String?
+  
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@map("campaign_assets")
+}
+
+// Lead Management Models
+model Lead {
+  id           String  @id @default(cuid())
+  email        String
+  firstName    String?
+  lastName     String?
+  phone        String?
+  company      String?
+  position     String?
+  source       String?
+  status       String  @default("new")
+  score        Int     @default(0)
+  grade        String  @default("unqualified")
+  notes        String?
+  customFields String?
+  
+  // Relationships
+  userId       String
+  teamId       String?
+  campaignId   String?
+  formId       String?
+  
+  user         User      @relation(fields: [userId], references: [id])
+  team         Team?     @relation(fields: [teamId], references: [id])
+  campaign     Campaign? @relation(fields: [campaignId], references: [id])
+  form         LeadForm? @relation(fields: [formId], references: [id])
+  
+  // Lead Activities
+  activities   LeadActivity[]
+  assignments  LeadAssignment[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@map("leads")
+}
+
+model LeadForm {
+  id          String @id @default(cuid())
+  name        String
+  description String?
+  fields      String
+  settings    String?
+  status      String @default("active")
+  
+  // Relationships
+  teamId      String?
+  campaignId  String?
+  team        Team?     @relation(fields: [teamId], references: [id])
+  
+  leads       Lead[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("lead_forms")
+}
+
+model LeadActivity {
+  id          String @id @default(cuid())
+  leadId      String
+  type        String
+  description String
+  metadata    String?
+  
+  lead        Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("lead_activities")
+}
+
+model LeadAssignment {
+  id        String @id @default(cuid())
+  leadId    String
+  userId    String
+  status    String @default("assigned")
+  notes     String?
+  
+  lead      Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignee  User   @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("lead_assignments")
+}
+
+// A/B Testing Models
+model AbTest {
+  id          String @id @default(cuid())
+  name        String
+  description String?
+  type        String
+  status      String @default("draft")
+  startDate   DateTime?
+  endDate     DateTime?
+  
+  // Test Configuration
+  trafficSplit String
+  goals        String
+  settings     String?
+  
+  // Relationships
+  userId       String
+  campaignId   String?
+  user         User      @relation(fields: [userId], references: [id])
+  campaign     Campaign? @relation(fields: [campaignId], references: [id])
+  
+  // Test Components
+  variants     AbTestVariant[]
+  results      AbTestResult[]
+  conversions  AbTestConversion[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@map("ab_tests")
+}
+
+model AbTestVariant {
+  id        String @id @default(cuid())
+  testId    String
+  name      String
+  content   String
+  traffic   Int
+  isControl Boolean @default(false)
+  
+  test      AbTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("ab_test_variants")
+}
+
+model AbTestResult {
+  id          String @id @default(cuid())
+  testId      String
+  variantId   String
+  metric      String
+  value       Decimal
+  confidence  Decimal?
+  significance Decimal?
+  
+  test        AbTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("ab_test_results")
+}
+
+model AbTestConversion {
+  id        String @id @default(cuid())
+  testId    String
+  variantId String
+  userId    String?
+  sessionId String?
+  event     String
+  value     Decimal?
+  metadata  String?
+  
+  test      AbTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@map("ab_test_conversions")
+}
+
+// Budget Management Models
+model Budget {
+  id          String  @id @default(cuid())
+  name        String
+  amount      Decimal
+  spent       Decimal @default(0)
+  currency    String  @default("USD")
+  period      String
+  startDate   DateTime
+  endDate     DateTime
+  status      String  @default("active")
+  
+  // Relationships
+  teamId      String
+  team        Team    @relation(fields: [teamId], references: [id])
+  
+  logs        BudgetLog[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("budgets")
+}
+
+model BudgetLog {
+  id          String  @id @default(cuid())
+  budgetId    String
+  amount      Decimal
+  type        String
+  description String?
+  metadata    String?
+  
+  budget      Budget  @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("budget_logs")
+}
+
+// Payment & Billing Models
+model Payment {
+  id              String  @id @default(cuid())
+  userId          String
+  amount          Decimal
+  currency        String  @default("USD")
+  status          String
+  paymentMethod   String
+  gatewayId       String?
+  gatewayResponse String?
+  metadata        String?
+  
+  user            User    @relation(fields: [userId], references: [id])
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@map("payments")
+}
+
+model Subscription {
+  id              String    @id @default(cuid())
+  userId          String
+  planId          String
+  status          String
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean @default(false)
+  canceledAt      DateTime?
+  gatewayId       String?
+  metadata        String?
+  
+  user            User      @relation(fields: [userId], references: [id])
+  plan            SubscriptionPlan @relation(fields: [planId], references: [id])
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@map("subscriptions")
+}
+
+model SubscriptionPlan {
+  id            String @id @default(cuid())
+  name          String
+  description   String?
+  price         Decimal
+  currency      String @default("USD")
+  interval      String
+  features      String
+  isActive      Boolean @default(true)
+  
+  subscriptions Subscription[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  @@map("subscription_plans")
+}
+
+// Support System Models
+model Ticket {
+  id          String @id @default(cuid())
+  userId      String
+  subject     String
+  description String
+  status      String @default("open")
+  priority    String @default("medium")
+  category    String?
+  
+  user        User   @relation(fields: [userId], references: [id])
+  replies     TicketReply[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("tickets")
+}
+
+model TicketReply {
+  id        String @id @default(cuid())
+  ticketId  String
+  userId    String?
+  message   String
+  isStaff   Boolean @default(false)
+  
+  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@map("ticket_replies")
+}
+
+// System Models
+model UserActivity {
+  id          String @id @default(cuid())
+  userId      String
+  action      String
+  resource    String?
+  resourceId  String?
+  metadata    String?
+  ipAddress   String?
+  userAgent   String?
+  
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("user_activities")
+}
+
+model UserSession {
+  id          String @id @default(cuid())
+  userId      String
+  sessionId   String @unique
+  ipAddress   String?
+  userAgent   String?
+  isActive    Boolean @default(true)
+  lastActivity DateTime @default(now())
+  
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("user_sessions")
+}
+
+model Setting {
+  id        String @id @default(cuid())
+  key       String @unique
+  value     String
+  type      String @default("string")
+  isPublic  Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("settings")
+}

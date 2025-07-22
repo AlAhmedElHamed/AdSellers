@@ -1,0 +1,68 @@
+// AdSellers Dark Theme Custom Variables for Vuxy Template
+// This file contains dark theme variables for the AdSellers platform
+
+// Dark Theme Colors
+$primary: rgb(33, 15, 228);        // Main brand color (same in dark)
+$secondary: rgb(15, 53, 180);      // Secondary brand (same in dark)
+$success: #28c76f;                 // Success states
+$info: #00cfe8;                    // Info states
+$warning: #ff9f43;                 // Warning states
+$danger: #ea5455;                  // Error states
+$light: #3b4253;                   // Light in dark theme
+$dark: #ffffff;                    // Dark becomes white in dark theme
+
+// Dark Theme Background Colors
+$body-bg: #283046;                 // Dark main background
+$card-bg: #3b4253;                 // Dark card background
+$adsellers-bg-light: #3b4253;     // Light background in dark
+$adsellers-bg-dark: #161d31;      // Darker background
+$adsellers-bg-card: #3b4253;      // Card background in dark
+
+// Dark Theme Text Colors
+$body-color: #d0d2d6;             // Light text for dark background
+$headings-color: #ffffff;         // White headings in dark theme
+$adsellers-text-primary: #d0d2d6; // Primary text in dark
+$adsellers-text-secondary: #b4b7bd; // Secondary text in dark
+$adsellers-text-muted: #6e6b7b;   // Muted text in dark
+
+// Dark Theme Borders
+$border-color: #404656;           // Dark border color
+$border-light: #3b4253;          // Light border in dark theme
+
+// Dark Theme Shadows (softer for dark backgrounds)
+$box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.2);
+$box-shadow-sm: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
+$box-shadow-lg: 0 8px 25px -5px rgba(0, 0, 0, 0.3);
+
+// Dark Theme Component Colors
+$sidebar-bg: #3b4253;             // Dark sidebar
+$sidebar-border-color: #404656;   // Dark sidebar border
+
+$nav-link-color: #b4b7bd;         // Navigation link color in dark
+$nav-link-hover-color: $primary;  // Hover color (same)
+
+$table-border-color: #404656;     // Dark table borders
+
+// Input and Form Colors for Dark Theme
+$input-bg: #3b4253;               // Dark input background
+$input-border-color: #404656;     // Dark input border
+$input-color: #d0d2d6;            // Light input text
+$input-placeholder-color: #6e6b7b; // Placeholder text in dark
+
+// Button Colors for Dark Theme
+$btn-secondary-bg: #404656;       // Secondary button background
+$btn-secondary-border: #404656;   // Secondary button border
+$btn-secondary-color: #d0d2d6;    // Secondary button text
+
+// Modal and Dropdown Colors for Dark Theme
+$modal-content-bg: #3b4253;       // Dark modal background
+$modal-header-border-color: #404656; // Dark modal border
+$dropdown-bg: #3b4253;            // Dark dropdown background
+$dropdown-border-color: #404656;  // Dark dropdown border
+$dropdown-link-color: #d0d2d6;    // Dark dropdown text
+$dropdown-link-hover-bg: #404656; // Dark dropdown hover
+
+// Alert Colors for Dark Theme
+$alert-bg-scale: -80%;             // Darker alert backgrounds
+$alert-border-scale: -70%;         // Darker alert borders
+$alert-color-scale: 40%;           // Lighter alert text
