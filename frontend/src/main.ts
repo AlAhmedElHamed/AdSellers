@@ -4,14 +4,12 @@ import { createHead } from '@vueuse/head'
 import App from './App.vue'
 import router from './router'
 
-// Import global styles (using Tailwind CSS in App.vue)
-// import './assets/scss/main.scss' // Removed - using Tailwind CSS
-// import './assets/css/rtl.css' // Commented out for now
+// Import CoreUI styles
+import '@coreui/coreui/dist/css/coreui.min.css'
+import 'bootstrap/dist/css/bootstrap.min.css'
 
-// Bootstrap removed to avoid conflicts with Tailwind CSS
-// import 'bootstrap/dist/css/bootstrap.min.css'
-// import 'bootstrap'
-// import '@popperjs/core'
+// Import CoreUI Icons
+import '@coreui/icons/css/free.min.css'
 
 // Import animations
 import 'animate.css'
@@ -58,6 +56,23 @@ app.use(themePlugin)
 // app.use(apiPlugin) // Temporarily disabled
 // app.use(socketPlugin) // Temporarily disabled
 // app.use(notificationPlugin) // Temporarily disabled
+
+// Register CoreUI components globally for seamless Vuxy migration
+import {
+  VuxyFormButton,
+  VuxyFormInput,
+  VuxyFormSelect,
+  VuxyFormCheckbox,
+  VuxyFormTextarea,
+  VuxyFormRadio
+} from '@/components/coreui'
+
+app.component('VuxyFormButton', VuxyFormButton)
+app.component('VuxyFormInput', VuxyFormInput)
+app.component('VuxyFormSelect', VuxyFormSelect)
+app.component('VuxyFormCheckbox', VuxyFormCheckbox)
+app.component('VuxyFormTextarea', VuxyFormTextarea)
+app.component('VuxyFormRadio', VuxyFormRadio)
 
 // Global properties
 app.config.globalProperties.$aos = AOS
@@ -121,6 +136,15 @@ initializeLanguage()
 
 // Mount the app
 app.mount('#app')
+
+// Add loaded class after Vue mounts
+setTimeout(() => {
+  const appElement = document.getElementById('app')
+  if (appElement) {
+    appElement.classList.add('loaded')
+    console.log('Vue app mounted and loaded class added')
+  }
+}, 100)
 
 // Development helpers
 if (import.meta.env.DEV) {

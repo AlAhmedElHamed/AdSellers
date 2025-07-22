@@ -66,36 +66,59 @@ export function getQueue(name: string): Queue.Queue {
 
 // Initialize all queues
 export async function initializeQueues(): Promise<void> {
-  try {
-    // Define all queue names
-    const queueNames = [
-      'email',
-      'sms',
-      'notifications',
-      'campaigns',
-      'leads',
-      'analytics',
-      'payments',
-      'reports',
-      'cleanup',
-    ];
+  // In development, make queues optional
+  if (config.node.env === 'development') {
+    try {
+      // Define all queue names
+      const queueNames = [
+        'email',
+        'sms',
+        'notifications',
+        'campaigns',
+        'leads',
+        'analytics',
+        'payments',
+        'reports',
+        'cleanup',
+      ];
 
-    // Initialize queues
-    for (const queueName of queueNames) {
-      getQueue(queueName);
-    }
+      // Initialize queues
+      for (const queueName of queueNames) {
+        getQueue(queueName);
+      }
 
-    logger.info('All queues initialized successfully');
-  } catch (error) {
-    logger.error('Failed to initialize queues:', error);
-    
-    // In development, make queues optional
-    if (config.node.env === 'development') {
+      logger.info('All queues initialized successfully');
+    } catch (error) {
       logger.warn('Queues are not available in development mode, continuing without queues...');
+      logger.debug('Queue initialization error:', error);
       return;
     }
-    
-    throw error;
+  } else {
+    // In production, queues are required
+    try {
+      // Define all queue names
+      const queueNames = [
+        'email',
+        'sms',
+        'notifications',
+        'campaigns',
+        'leads',
+        'analytics',
+        'payments',
+        'reports',
+        'cleanup',
+      ];
+
+      // Initialize queues
+      for (const queueName of queueNames) {
+        getQueue(queueName);
+      }
+
+      logger.info('All queues initialized successfully');
+    } catch (error) {
+      logger.error('Failed to initialize queues:', error);
+      throw error;
+    }
   }
 }
 
@@ -195,7 +218,7 @@ export class QueueService {
   static async cleanQueue(
     queueName: string,
     grace: number = 5000,
-    status: 'completed' | 'failed' | 'active' | 'waiting' = 'completed'
+    status: any = 'completed'
   ): Promise<void> {
     const queue = getQueue(queueName);
     await queue.clean(grace, status);

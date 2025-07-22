@@ -7,7 +7,7 @@
         <p class="text-muted mb-0">{{ $t('performance.monitorAndOptimizePerformance') }}</p>
       </div>
       <div class="d-flex gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           variant="outline-secondary"
           @click="refreshData"
           :disabled="isLoading"
@@ -15,8 +15,8 @@
           icon="ti ti-refresh"
         >
           {{ $t('common.refresh') }}
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           variant="success"
           @click="runOptimizations"
           :disabled="isOptimizing"
@@ -24,7 +24,7 @@
           icon="ti ti-wand"
         >
           {{ $t('performance.optimize') }}
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -316,7 +316,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Chart, registerables } from 'chart.js'
-// import VuxyFormButton from '@/components/ui/VuxyFormButton.vue' // TODO: Fix import path during final integration
+// import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue' // TODO: Fix import path during final integration
 
 // Mock types for performance service
 interface PerformanceReport {

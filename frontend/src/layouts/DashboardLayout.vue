@@ -3,7 +3,7 @@
   <div class="layout-wrapper layout-content-navbar">
     <div class="layout-container">
       <!-- Menu -->
-      <aside id="layout-menu" class="layout-menu menu-vertical menu">
+      <aside id="layout-menu" class="layout-menu menu-vertical menu" :class="{'menu-collapsed': isSidebarCollapsed, 'menu-hover': sidebarHover, 'show': !isSidebarCollapsed}" @mouseenter="setSidebarHover(true)" @mouseleave="setSidebarHover(false)">
         <div class="app-brand demo">
           <router-link to="/dashboard" class="app-brand-link">
             <span class="app-brand-logo demo">
@@ -16,7 +16,7 @@
             <span class="app-brand-text demo menu-text fw-bold ms-3">AdSellers</span>
           </router-link>
 
-          <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" @click="toggleSidebar">
+          <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" @click="appStore.toggleSidebar">
             <i class="icon-base ti menu-toggle-icon d-none d-xl-block"></i>
             <i class="icon-base ti tabler-x d-block d-xl-none"></i>
           </a>
@@ -166,10 +166,9 @@
       </aside>
 
       <!-- Mobile menu toggler -->
-      <div class="menu-mobile-toggler d-xl-none rounded-1">
-        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large text-bg-secondary p-2 rounded-1" @click="appStore.toggleSidebar">
-          <i class="ti tabler-menu icon-base"></i>
-          <i class="ti tabler-chevron-right icon-base"></i>
+      <div class="menu-mobile-toggler d-xl-none position-fixed bottom-0 end-0 m-3 z-3">
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link btn btn-primary rounded-circle shadow p-3" @click="appStore.toggleSidebar">
+          <i class="ti tabler-menu icon-base text-white"></i>
         </a>
       </div>
       <!-- / Menu -->
@@ -184,16 +183,22 @@
             </a>
           </div>
 
-          <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+          <div class="navbar-nav-right d-flex align-items-center justify-content-between w-100" id="navbar-collapse">
             <!-- Search -->
             <div class="navbar-nav align-items-center">
               <div class="nav-item navbar-search-wrapper px-md-0 px-2 mb-0">
-                <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
-                  <span class="d-inline-block text-body-secondary fw-normal" id="autocomplete"></span>
-                </a>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ti ti-search"></i></span>
+                  <input 
+                    type="text" 
+                    class="form-control search-input" 
+                    placeholder="Search..." 
+                    v-model="searchQuery"
+                    @keyup.enter="handleSearch"
+                  />
+                </div>
               </div>
             </div>
-
             <!-- /Search -->
 
             <ul class="navbar-nav flex-row align-items-center ms-md-auto">
@@ -272,7 +277,7 @@
                   data-bs-toggle="dropdown"
                 >
                   <div class="avatar avatar-online">
-                    <img :src="user?.avatar || '/default-avatar.png'" alt class="rounded-circle" />
+                    <img :src="user?.avatar || '/default-avatar.png'" alt="User Avatar" class="rounded-circle" />
                   </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -281,7 +286,7 @@
                       <div class="d-flex align-items-center">
                         <div class="flex-shrink-0 me-2">
                           <div class="avatar avatar-online">
-                            <img :src="user?.avatar || '/default-avatar.png'" alt class="rounded-circle" />
+                            <img :src="user?.avatar || '/default-avatar.png'" alt="User Avatar" class="rounded-circle" />
                           </div>
                         </div>
                         <div class="flex-grow-1">
@@ -332,7 +337,7 @@
         <!-- Content wrapper -->
         <div class="content-wrapper">
           <!-- Content -->
-          <div class="container-xxl flex-grow-1 container-p-y">
+          <div class="container-xxl flex-grow-1 container-p-y pb-5">
             <!-- Breadcrumbs -->
             <nav aria-label="breadcrumb" v-if="breadcrumbs.length > 0" class="mb-4">
               <ol class="breadcrumb">
@@ -348,7 +353,7 @@
             <!-- Main Content -->
             <router-view v-slot="{ Component, route }">
               <transition
-                :name="route.meta.transition || 'fade'"
+                :name="(route.meta?.transition as string) || 'fade'"
                 mode="out-in"
                 appear
               >
@@ -360,9 +365,9 @@
 
           <!-- Footer -->
           <footer class="content-footer footer bg-footer-theme">
-            <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+            <div class="container-xxl d-flex flex-wrap justify-content-between py-3 flex-md-row flex-column">
               <div class="mb-2 mb-md-0">
-                {{ currentYear }} AdSellers. Made with for better lead generation.
+                © {{ currentYear }} AdSellers. Made with <i class="ti ti-heart text-danger mx-1"></i> for better lead generation.
               </div>
               <div class="d-none d-lg-inline-block">
                 <a href="javascript:void(0)" class="footer-link me-4">License</a>
@@ -383,25 +388,25 @@
   <!-- / Layout wrapper -->
 
   <!-- Overlay -->
-  <div class="layout-overlay layout-menu-toggle" @click="appStore.toggleSidebar"></div>
+  <div class="layout-overlay layout-menu-toggle d-xl-none" :class="{'show': !isSidebarCollapsed}" @click="appStore.toggleSidebar"></div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useAppStore } from '@/stores/app'
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 // Store imports commented out until stores are implemented
 // import { useAuthStore } from '@/stores/auth'
-// import { useAppStore } from '@/stores/app'
 // import { useNotificationStore } from '@/stores/notifications'
 // import { useAuth } from '@/plugins/auth'
-// import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
-// import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 
 // PerfectScrollbar import (commented out until available)
 // import PerfectScrollbar from 'perfect-scrollbar'
 
-// Stores (commented out until implemented)
+// Stores
+const appStore = useAppStore()
 // const authStore = useAuthStore()
-// const appStore = useAppStore()
 // const notificationStore = useNotificationStore()
 // const { logout } = useAuth()
 
@@ -409,31 +414,43 @@ import { ref, computed, onMounted } from 'vue'
 const searchQuery = ref('')
 const sidebarHover = ref(false)
 
-// Computed (temporary values until stores are implemented)
-const user = computed(() => null) // Temporary
-const isAdmin = computed(() => false) // Temporary
-const isSuperAdmin = computed(() => false) // Temporary
-const hasTeam = computed(() => false) // Temporary
-const canManageTeam = computed(() => false) // Temporary
-const isSidebarCollapsed = computed(() => false) // Temporary
-const isDarkTheme = computed(() => false) // Temporary
-const breadcrumbs = computed(() => []) // Temporary
-const unreadNotifications = computed(() => 0) // Temporary
-const recentNotifications = computed(() => []) // Temporary
+// Computed
+const user = computed(() => ({
+  id: '1',
+  firstName: 'Admin',
+  lastName: 'User',
+  email: 'admin@adsellers.com',
+  avatar: '/avatars/default.png',
+  role: 'admin'
+})) // TODO: Connect to auth store
+const isAdmin = computed(() => false) // TODO: Connect to auth store
+const isSuperAdmin = computed(() => false) // TODO: Connect to auth store
+const hasTeam = computed(() => false) // TODO: Connect to auth store
+const canManageTeam = computed(() => false) // TODO: Connect to auth store
+const isSidebarCollapsed = computed(() => appStore.config.sidebarCollapsed)
+// Theme is now handled by ThemeSwitcher component
+const breadcrumbs = computed(() => appStore.breadcrumbs)
+const unreadNotifications = computed(() => 0) // TODO: Connect to notification store
+const recentNotifications = computed(() => ([
+  {
+    id: '1',
+    type: 'info',
+    title: 'Welcome',
+    message: 'Welcome to AdSellers Dashboard',
+    timestamp: new Date(),
+    read: false
+  }
+])) // TODO: Connect to notification store
 const currentYear = computed(() => new Date().getFullYear())
 
-// Methods (temporary implementations until stores are available)
-const toggleSidebar = () => {
-  console.log('Toggle sidebar - store not implemented yet')
-}
+// Methods are directly using appStore methods
+// No need for a separate toggleSidebar method
 
 const setSidebarHover = (hover: boolean) => {
-  console.log('Set sidebar hover:', hover, '- store not implemented yet')
+  appStore.setSidebarHover(hover)
 }
 
-const toggleTheme = () => {
-  console.log('Toggle theme - store not implemented yet')
-}
+// Theme toggle is handled by ThemeSwitcher component
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
@@ -501,25 +518,125 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-// Import Vuxy layout styles (commented out - using Tailwind CSS)
-// @import '@/assets/scss/vuxy/_components.scss';
-// @import '@/assets/scss/vuxy/_custom-styles.scss';
-
+// Complete layout restructure
 .layout-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+  position: relative;
+}
+
+.layout-container {
+  display: flex;
+  width: 100%;
   min-height: 100vh;
 }
 
-.menu-collapsed {
-  .menu-text,
-  .menu-header-text {
-    opacity: 0;
+.layout-menu {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 260px;
+  height: 100vh;
+  background: #fff;
+  border-right: 1px solid #e0e0e0;
+  overflow-y: auto;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+  
+  &.menu-collapsed {
+    width: 80px;
   }
 }
 
-.menu-hover {
+.layout-page {
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: calc(100% - 260px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+.layout-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 0.75rem 1.5rem;
+  flex-shrink: 0;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+}
+
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  height: calc(100vh - 70px);
+}
+
+.container-xxl {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  
+  @media (max-width: 767.98px) {
+    padding: 1rem;
+  }
+}
+
+.layout-menu.menu-collapsed {
+  width: 80px;
+  
   .menu-text,
-  .menu-header-text {
+  .menu-header-text,
+  .app-brand-text,
+  .menu-sub {
+    opacity: 0;
+    visibility: hidden;
+  }
+  
+  .menu-item > .menu-link {
+    padding-left: 1.25rem !important;
+    justify-content: center;
+  }
+  
+  .menu-header {
+    height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.layout-menu.menu-collapsed + .layout-page {
+  margin-left: 80px;
+  width: calc(100% - 80px);
+}
+
+.menu-hover {
+  width: 260px !important;
+  
+  .menu-text,
+  .menu-header-text,
+  .app-brand-text,
+  .menu-sub {
     opacity: 1;
+    visibility: visible;
+  }
+  
+  .menu-item > .menu-link {
+    padding-left: 1rem !important;
+    justify-content: flex-start;
+  }
+  
+  .menu-header {
+    height: auto;
+    overflow: visible;
+    margin-top: 0.5rem;
+    padding: 0 1rem;
   }
 }
 
@@ -584,15 +701,33 @@ onMounted(() => {
     }
   }
   
-  .layout-overlay {
-    display: block;
-    opacity: 0;
-    visibility: hidden;
-    
-    &.show {
-      opacity: 1;
-      visibility: visible;
-    }
+  .layout-page {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+  
+  .layout-menu.menu-collapsed + .layout-page {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+.layout-overlay {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  
+  &.show {
+    opacity: 1;
+    visibility: visible;
   }
 }
 </style>

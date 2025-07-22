@@ -18,7 +18,7 @@
             
             <div class="row">
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.appearance.theme"
                   label="Theme"
                   icon="ti ti-palette"
@@ -32,7 +32,7 @@
               </div>
               
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.appearance.sidebarStyle"
                   label="Sidebar Style"
                   icon="ti ti-layout-sidebar"
@@ -48,7 +48,7 @@
             
             <div class="row">
               <div class="col-md-6 mb-3">
-                <VuxyFormInput
+                <CoreUIFormInput
                   v-model="form.appearance.primaryColor"
                   type="color"
                   label="Primary Color"
@@ -56,7 +56,7 @@
                   :disabled="isLoading"
                 />
                 <div class="color-presets mt-2">
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     v-for="color in colorPresets"
                     :key="color"
                     variant="outline-secondary"
@@ -70,7 +70,7 @@
               </div>
               
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.appearance.fontSize"
                   label="Font Size"
                   icon="ti ti-typography"
@@ -94,7 +94,7 @@
             
             <div class="row">
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.dashboard.defaultView"
                   label="Default View"
                   icon="ti ti-dashboard"
@@ -109,7 +109,7 @@
               </div>
               
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.dashboard.refreshInterval"
                   label="Auto Refresh"
                   icon="ti ti-refresh"
@@ -129,7 +129,7 @@
               <label class="form-label">Dashboard Widgets</label>
               <div class="widget-options">
                 <div class="widget-item">
-                  <VuxyFormCheckbox
+                  <CoreUIFormCheckbox
                     v-model="form.dashboard.widgets.campaigns"
                     label="Campaign Performance"
                     help="Show campaign metrics and performance data"
@@ -138,7 +138,7 @@
                 </div>
                 
                 <div class="widget-item">
-                  <VuxyFormCheckbox
+                  <CoreUIFormCheckbox
                     v-model="form.dashboard.widgets.leads"
                     label="Recent Leads"
                     help="Display latest lead generation activity"
@@ -147,7 +147,7 @@
                 </div>
                 
                 <div class="widget-item">
-                  <VuxyFormCheckbox
+                  <CoreUIFormCheckbox
                     v-model="form.dashboard.widgets.analytics"
                     label="Analytics Overview"
                     help="Show key analytics and insights"
@@ -156,7 +156,7 @@
                 </div>
                 
                 <div class="widget-item">
-                  <VuxyFormCheckbox
+                  <CoreUIFormCheckbox
                     v-model="form.dashboard.widgets.team"
                     label="Team Activity"
                     help="Display team member activities and updates"
@@ -176,7 +176,7 @@
             
             <div class="privacy-options">
               <div class="privacy-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.privacy.analytics"
                   label="Usage Analytics"
                   help="Help improve AdSellers by sharing anonymous usage data"
@@ -186,7 +186,7 @@
               </div>
               
               <div class="privacy-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.privacy.crashReports"
                   label="Crash Reports"
                   help="Automatically send crash reports to help fix bugs"
@@ -196,7 +196,7 @@
               </div>
               
               <div class="privacy-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.privacy.dataSharing"
                   label="Data Sharing"
                   help="Allow sharing aggregated data with partners for insights"
@@ -216,7 +216,7 @@
             
             <div class="row">
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.localization.language"
                   label="Language"
                   icon="ti ti-language"
@@ -235,7 +235,7 @@
               </div>
               
               <div class="col-md-6 mb-3">
-                <VuxyFormSelect
+                <CoreUIFormSelect
                   v-model="form.localization.currency"
                   label="Currency"
                   icon="ti ti-currency-dollar"
@@ -362,10 +362,10 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
-import VuxyFormCheckbox from '@/components/ui/VuxyFormCheckbox.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue'
 
 // Types
 interface User {

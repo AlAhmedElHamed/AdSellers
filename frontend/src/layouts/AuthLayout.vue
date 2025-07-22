@@ -67,7 +67,7 @@
                       <!-- Router View for Auth Pages -->
                       <router-view v-slot="{ Component, route }">
                         <transition
-                          :name="route.meta.transition || 'fade'"
+                          :name="(typeof route.meta?.transition === 'string' ? route.meta.transition : 'fade')"
                           mode="out-in"
                           appear
                         >
@@ -77,17 +77,6 @@
 
                       <!-- Footer Links -->
                       <div class="auth-footer mt-4 text-center">
-                        <div class="auth-links">
-                          <router-link to="/auth/login" class="auth-link mr-3">
-                            Sign In
-                          </router-link>
-                          <router-link to="/auth/register" class="auth-link mr-3">
-                            Sign Up
-                          </router-link>
-                          <router-link to="/auth/forgot-password" class="auth-link">
-                            Forgot Password?
-                          </router-link>
-                        </div>
                         <div class="auth-copyright mt-3">
                           <small class="text-gray-500">
                             © {{ currentYear }} AdSellers. All rights reserved.
@@ -211,7 +200,7 @@ onUnmounted(() => {
   }
 }
 
-// Vuxy authentication wrapper styling
+// CoreUI authentication wrapper styling
 .authentication-wrapper {
   display: flex;
   flex-basis: 100%;
@@ -254,24 +243,7 @@ onUnmounted(() => {
   }
 }
 
-.auth-links {
-  .auth-link {
-    color: #6c757d;
-    text-decoration: none;
-    font-size: 0.875rem;
-    transition: color 0.2s ease;
 
-    &:hover {
-      color: #3b82f6;
-      text-decoration: none;
-    }
-
-    &.router-link-active {
-      color: #3b82f6;
-      font-weight: 500;
-    }
-  }
-}
 
 .auth-loading-overlay {
   position: fixed;

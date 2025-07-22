@@ -7,7 +7,7 @@
         <p class="text-muted mb-0">{{ $t('webhooks.manageWebhooksAndDeliveries') }}</p>
       </div>
       <div class="d-flex gap-2">
-        <!-- TODO: Replace with VuxyFormButton when types are available -->
+        <!-- TODO: Replace with CoreUIFormButton when types are available -->
         <button class="btn btn-primary" @click="showCreateModal = true">
           <i class="ti ti-plus me-2"></i>
           {{ $t('webhooks.createWebhook') }}

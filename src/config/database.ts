@@ -47,7 +47,7 @@ export function getPrismaClient(): PrismaClient {
     }
 
     // Set up logging
-    prisma.$on('query', (e) => {
+    (prisma as any).$on('query', (e: any) => {
       if (process.env.NODE_ENV === 'development') {
         logger.debug('Query:', e.query);
         logger.debug('Params:', e.params);
@@ -55,15 +55,15 @@ export function getPrismaClient(): PrismaClient {
       }
     });
 
-    prisma.$on('error', (e) => {
+    (prisma as any).$on('error', (e: any) => {
       logger.error('Database error:', e);
     });
 
-    prisma.$on('info', (e) => {
+    (prisma as any).$on('info', (e: any) => {
       logger.info('Database info:', e.message);
     });
 
-    prisma.$on('warn', (e) => {
+    (prisma as any).$on('warn', (e: any) => {
       logger.warn('Database warning:', e.message);
     });
   }

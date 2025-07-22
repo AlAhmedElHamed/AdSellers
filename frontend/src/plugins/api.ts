@@ -5,7 +5,7 @@ import { useNotificationStore } from '@/stores/notifications'
 import { cacheManager, CacheKeys, CacheTags, CacheTTL, type CacheOptions } from '@/utils/cache'
 
 // API configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
@@ -27,7 +27,7 @@ apiClient.interceptors.request.use(
     }
 
     // Add request timestamp for debugging
-    config.metadata = { startTime: new Date() }
+    ;(config as any).metadata = { startTime: new Date() }
 
     // Log request in development
     if (import.meta.env.DEV) {
@@ -46,7 +46,7 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
     // Calculate request duration
-    const duration = new Date().getTime() - response.config.metadata?.startTime?.getTime()
+    const duration = new Date().getTime() - (response.config as any).metadata?.startTime?.getTime()
     
     // Log response in development
     if (import.meta.env.DEV) {

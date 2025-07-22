@@ -12,7 +12,7 @@
         <form @submit.prevent="handlePasswordChange" class="password-form">
           <!-- Current Password -->
           <div class="mb-3">
-            <VuxyFormInput
+            <CoreUIFormInput
               v-model="passwordForm.currentPassword"
               :type="showCurrentPassword ? 'text' : 'password'"
               label="Current Password"
@@ -23,19 +23,19 @@
               :disabled="isLoading"
             >
               <template #append>
-                <VuxyFormButton
+                <CoreUIFormButton
                   variant="outline-secondary"
                   @click="showCurrentPassword = !showCurrentPassword"
                   :icon="showCurrentPassword ? 'ti ti-eye-off' : 'ti ti-eye'"
                   size="small"
                 />
               </template>
-            </VuxyFormInput>
+            </CoreUIFormInput>
           </div>
 
           <!-- New Password -->
           <div class="mb-3">
-            <VuxyFormInput
+            <CoreUIFormInput
               v-model="passwordForm.newPassword"
               :type="showNewPassword ? 'text' : 'password'"
               label="New Password"
@@ -47,14 +47,14 @@
               @input="checkPasswordStrength"
             >
               <template #append>
-                <VuxyFormButton
+                <CoreUIFormButton
                   variant="outline-secondary"
                   @click="showNewPassword = !showNewPassword"
                   :icon="showNewPassword ? 'ti ti-eye-off' : 'ti ti-eye'"
                   size="small"
                 />
               </template>
-            </VuxyFormInput>
+            </CoreUIFormInput>
             
             <!-- Password Strength Indicator -->
             <div v-if="passwordForm.newPassword" class="password-strength mt-2">
@@ -77,7 +77,7 @@
 
           <!-- Confirm New Password -->
           <div class="mb-4">
-            <VuxyFormInput
+            <CoreUIFormInput
               v-model="passwordForm.confirmPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
               label="Confirm New Password"
@@ -88,27 +88,27 @@
               :disabled="isLoading"
             >
               <template #append>
-                <VuxyFormButton
+                <CoreUIFormButton
                   variant="outline-secondary"
                   @click="showConfirmPassword = !showConfirmPassword"
                   :icon="showConfirmPassword ? 'ti ti-eye-off' : 'ti ti-eye'"
                   size="small"
                 />
               </template>
-            </VuxyFormInput>
+            </CoreUIFormInput>
           </div>
 
           <!-- Submit Button -->
           <div class="d-flex justify-content-end gap-2">
-            <VuxyFormButton
+            <CoreUIFormButton
               variant="outline-secondary"
               @click="resetPasswordForm"
               :disabled="isLoading"
               icon="ti ti-refresh"
             >
               Reset
-            </VuxyFormButton>
-            <VuxyFormButton
+            </CoreUIFormButton>
+            <CoreUIFormButton
               type="submit"
               variant="primary"
               :disabled="isLoading || !isPasswordFormValid"
@@ -116,7 +116,7 @@
               icon="ti ti-device-floppy"
             >
               {{ isLoading ? 'Changing...' : 'Change Password' }}
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
         </form>
       </div>
@@ -362,8 +362,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Types
 interface User {

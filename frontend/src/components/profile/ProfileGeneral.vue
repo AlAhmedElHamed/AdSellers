@@ -43,7 +43,7 @@
                 Upload a new avatar. JPG, PNG or GIF. Max size 2MB.
               </p>
               <div class="avatar-actions">
-                <VuxyFormButton
+                <CoreUIFormButton
                   variant="outline-primary"
                   size="small"
                   @click="triggerAvatarUpload"
@@ -52,8 +52,8 @@
                   class="me-2"
                 >
                   Upload New
-                </VuxyFormButton>
-                <VuxyFormButton
+                </CoreUIFormButton>
+                <CoreUIFormButton
                   v-if="user?.avatar"
                   variant="outline-danger"
                   size="small"
@@ -62,7 +62,7 @@
                   icon="ti ti-trash"
                 >
                   Remove
-                </VuxyFormButton>
+                </CoreUIFormButton>
               </div>
             </div>
           </div>
@@ -73,7 +73,7 @@
           <div class="row">
             <!-- First Name -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.firstName"
                 label="First Name"
                 placeholder="Enter your first name"
@@ -86,7 +86,7 @@
 
             <!-- Last Name -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.lastName"
                 label="Last Name"
                 placeholder="Enter your last name"
@@ -101,7 +101,7 @@
           <div class="row">
             <!-- Username -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.username"
                 label="Username"
                 placeholder="Enter your username"
@@ -126,12 +126,12 @@
                     Username is already taken
                   </div>
                 </template>
-              </VuxyFormInput>
+              </CoreUIFormInput>
             </div>
 
             <!-- Email -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.email"
                 type="email"
                 icon="ti ti-mail"
@@ -163,14 +163,14 @@
                     Changing your email will require re-verification
                   </div>
                 </template>
-              </VuxyFormInput>
+              </CoreUIFormInput>
             </div>
           </div>
 
           <div class="row">
             <!-- Phone -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.phone"
                 type="tel"
                 label="Phone Number"
@@ -184,7 +184,7 @@
 
             <!-- Timezone -->
             <div class="col-md-6 mb-3">
-              <VuxyFormSelect
+              <CoreUIFormSelect
                 v-model="form.timezone"
                 label="Timezone"
                 placeholder="Select your timezone"
@@ -198,7 +198,7 @@
 
           <!-- Bio -->
           <div class="mb-3">
-            <VuxyFormTextarea
+            <CoreUIFormTextarea
               v-model="form.bio"
               label="Bio"
               placeholder="Tell us about yourself..."
@@ -215,7 +215,7 @@
           <div class="row">
             <!-- Company -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.company"
                 label="Company"
                 placeholder="Enter your company name"
@@ -227,7 +227,7 @@
 
             <!-- Job Title -->
             <div class="col-md-6 mb-3">
-              <VuxyFormInput
+              <CoreUIFormInput
                 v-model="form.jobTitle"
                 label="Job Title"
                 placeholder="Enter your job title"
@@ -240,15 +240,15 @@
 
           <!-- Form Actions -->
           <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-            <VuxyFormButton
+            <CoreUIFormButton
               variant="outline-secondary"
               @click="resetForm"
               :disabled="isLoading"
               icon="ti ti-refresh"
             >
               Reset
-            </VuxyFormButton>
-            <VuxyFormButton
+            </CoreUIFormButton>
+            <CoreUIFormButton
               type="submit"
               variant="primary"
               :disabled="isLoading || !hasChanges"
@@ -256,7 +256,7 @@
               icon="ti ti-device-floppy"
             >
               {{ isLoading ? 'Saving...' : 'Save Changes' }}
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
         </form>
       </div>
@@ -269,10 +269,10 @@ import { ref, reactive, computed, watch } from 'vue'
 // Note: Store imports will be available once store infrastructure is set up
 // import { useNotificationStore } from '@/stores/notification'
 // import { useAuthStore } from '@/stores/auth'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormTextarea from '@/components/ui/VuxyFormTextarea.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormTextarea from '@/components/coreui/CoreUIFormTextarea.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Types
 interface User {

@@ -741,9 +741,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* Vuxy-specific styles */
+/* CoreUI-specific styles */
 .analytics-dashboard {
-  /* Using Vuxy container padding */
+  /* Using CoreUI container padding */
   padding: 0;
 }
 

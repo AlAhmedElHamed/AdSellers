@@ -7,7 +7,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 // Route components (lazy loaded)
 const AuthLayout = () => import('@/layouts/AuthLayout.vue')
-const DashboardLayout = () => import('@/layouts/DashboardLayout.vue')
+const DashboardLayout = () => import('@/layouts/CoreUIDashboardLayoutSimple.vue')
 
 // Auth pages
 const Login = () => import('@/views/auth/Login.vue')
@@ -37,6 +37,15 @@ const LeadView = () => import('@/views/leads/LeadView.vue')
 // Analytics pages
 const Analytics = () => import('@/views/analytics/Analytics.vue')
 const Reports = () => import('@/views/analytics/Reports.vue')
+
+// AI pages
+const AIDashboard = () => import('@/views/ai/AIDashboard.vue')
+const AIAnalysis = () => import('@/views/ai/AIAnalysis.vue')
+const AdCopyGenerator = () => import('@/views/ai/AdCopyGenerator.vue')
+const CreativeAssetSuggestions = () => import('@/components/ai/CreativeAssetSuggestions.vue')
+
+// Meta Ads Integration
+const MetaAdsIntegration = () => import('@/pages/MetaAdsIntegration.vue')
 
 // Team pages
 const Team = () => import('@/views/team/Team.vue')
@@ -342,6 +351,92 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
+  // AI routes
+  {
+    path: '/ai',
+    component: DashboardLayout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'AIDashboard',
+        component: AIDashboard,
+        meta: {
+          title: 'AI Intelligence Dashboard',
+          description: 'Manage AI-powered website analyses and campaign recommendations',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analysis',
+        name: 'AIAnalysis',
+        component: AIAnalysis,
+        meta: {
+          title: 'AI Website Analysis',
+          description: 'Analyze websites and generate campaign recommendations',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Website Analysis', active: true }
+          ]
+        }
+      },
+      {
+        path: 'ad-copy-generator',
+        name: 'AdCopyGenerator',
+        component: AdCopyGenerator,
+        meta: {
+          title: 'AI Ad Copy Generator',
+          description: 'Generate compelling ad copy variations with AI',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Ad Copy Generator', active: true }
+          ]
+        }
+      },
+      {
+        path: 'creative-asset-suggestions',
+        name: 'CreativeAssetSuggestions',
+        component: CreativeAssetSuggestions,
+        meta: {
+          title: 'Creative Asset Suggestions',
+          description: 'Get AI-powered recommendations for images, videos, and visual design',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Creative Asset Suggestions', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Meta Ads Integration routes
+  {
+    path: '/meta-ads',
+    component: DashboardLayout,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'MetaAdsIntegration',
+        component: MetaAdsIntegration,
+        meta: {
+          title: 'Meta Ads Integration',
+          description: 'Connect and manage your Meta Business account for campaign deployment',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Meta Ads Integration', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
   // Team routes
   {
     path: '/team',
@@ -493,7 +588,7 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else if (to.hash) {

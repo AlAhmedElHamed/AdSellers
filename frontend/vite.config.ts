@@ -37,7 +37,7 @@ export default defineConfig({
       '@types': resolve(__dirname, 'src/types'),
       '@layouts': resolve(__dirname, 'src/layouts'),
       '@plugins': resolve(__dirname, 'src/plugins'),
-      '@vuxy': resolve(__dirname, 'src/assets/vuexy')
+      // Removed Vuxy alias - migrating to CoreUI
     }
   },
   css: {
@@ -52,12 +52,12 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'http://localhost:5001',
         changeOrigin: true,
         secure: false
       },
       '/socket.io': {
-        target: 'http://localhost:5000',
+        target: 'http://localhost:5001',
         changeOrigin: true,
         ws: true
       }

@@ -1,0 +1,1 @@
+{"success":false,"error":"Website analysis failed","details":{"code":"TIMEOUT","message":"Timed out after 30000 ms while waiting for the WS endpoint URL to appear in stdout!","url":"https://example.com"}}

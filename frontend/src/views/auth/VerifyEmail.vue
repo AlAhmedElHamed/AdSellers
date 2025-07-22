@@ -22,7 +22,7 @@
       </p>
       
       <div class="d-grid">
-        <VuxyFormButton
+        <CoreUIFormButton
           type="button"
           variant="primary"
           size="lg"
@@ -31,7 +31,7 @@
           icon="ti ti-dashboard"
         >
           Continue to Dashboard
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -46,7 +46,7 @@
       </p>
       
       <div class="d-grid gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           type="button"
           variant="primary"
           size="lg"
@@ -57,8 +57,8 @@
           icon="ti ti-send"
         >
           {{ resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Send New Verification Email' }}
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           type="button"
           variant="outline-secondary"
           size="lg"
@@ -67,7 +67,7 @@
           icon="ti ti-dashboard"
         >
           Continue to Dashboard
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -99,7 +99,7 @@
       <!-- Action Buttons -->
       <div class="verification-actions">
         <div class="d-grid gap-2 mb-4">
-          <VuxyFormButton
+          <CoreUIFormButton
             type="button"
             variant="primary"
             size="lg"
@@ -110,9 +110,9 @@
             icon="ti ti-send"
           >
             {{ resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Verification Email' }}
-          </VuxyFormButton>
+          </CoreUIFormButton>
           
-          <VuxyFormButton
+          <CoreUIFormButton
             type="button"
             variant="outline-secondary"
             size="lg"
@@ -122,12 +122,12 @@
             icon="ti ti-refresh"
           >
             Check Verification Status
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
 
         <!-- Change Email Option -->
         <div class="text-center">
-          <VuxyFormButton
+          <CoreUIFormButton
             type="button"
             variant="link"
             size="sm"
@@ -136,7 +136,7 @@
             class="text-muted"
           >
             Wrong email address?
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
 
         <!-- Change Email Form -->
@@ -145,7 +145,7 @@
             <div class="card-body">
               <h6 class="card-title">Update Email Address</h6>
               <form @submit.prevent="updateEmail">
-                <VuxyFormInput
+                <CoreUIFormInput
                   id="newEmail"
                   v-model="newEmailForm.email"
                   label="New Email Address"
@@ -160,7 +160,7 @@
                 />
                 
                 <div class="d-flex gap-2">
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     type="submit"
                     variant="primary"
                     size="sm"
@@ -170,8 +170,8 @@
                     class="flex-grow-1"
                   >
                     Update Email
-                  </VuxyFormButton>
-                  <VuxyFormButton
+                  </CoreUIFormButton>
+                  <CoreUIFormButton
                     type="button"
                     variant="outline-secondary"
                     size="sm"
@@ -179,7 +179,7 @@
                     icon="ti ti-x"
                   >
                     Cancel
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                 </div>
               </form>
             </div>
@@ -210,7 +210,7 @@
 
     <!-- Navigation -->
     <p class="text-center">
-      <VuxyFormButton
+      <CoreUIFormButton
         type="button"
         variant="link"
         size="sm"
@@ -219,8 +219,8 @@
         class="text-muted me-3"
       >
         Go to Dashboard
-      </VuxyFormButton>
-      <VuxyFormButton
+      </CoreUIFormButton>
+      <CoreUIFormButton
         type="button"
         variant="link"
         size="sm"
@@ -229,7 +229,7 @@
         class="text-muted p-0"
       >
         Sign Out
-      </VuxyFormButton>
+      </CoreUIFormButton>
     </p>
   </div>
 </template>
@@ -239,8 +239,8 @@ import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Composables
 const authStore = useAuthStore()

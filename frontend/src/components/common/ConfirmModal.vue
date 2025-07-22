@@ -18,15 +18,15 @@
         </div>
 
         <div class="modal-footer">
-          <VuxyFormButton
+          <CoreUIFormButton
             type="button"
             variant="secondary"
             @click="$emit('cancel')"
             icon="ti ti-x"
           >
             {{ cancelText }}
-          </VuxyFormButton>
-          <VuxyFormButton
+          </CoreUIFormButton>
+          <CoreUIFormButton
             type="button"
             :variant="confirmVariant"
             @click="$emit('confirm')"
@@ -34,7 +34,7 @@
             :icon="confirmIconClass"
           >
             {{ confirming ? 'Processing...' : confirmText }}
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
       </div>
     </div>
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Props
 const props = withDefaults(defineProps<{

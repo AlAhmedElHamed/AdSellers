@@ -9,208 +9,243 @@
     <!-- Registration Form -->
     <form @submit.prevent="handleRegister" class="mb-4">
       <!-- Name Fields -->
-      <div class="row mb-6">
-        <div class="col-6">
-          <VuxyFormInput
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="form-group">
+          <label for="firstName" class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+          <input
             id="firstName"
             v-model="form.firstName"
-            label="First Name"
             type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="John"
-            :required="true"
-            autocomplete="given-name"
             :disabled="isLoading"
-            :error="errors.firstName"
+            autocomplete="given-name"
+            required
             autofocus
           />
+          <div v-if="errors.firstName" class="text-red-500 text-sm mt-1">{{ errors.firstName }}</div>
         </div>
-        <div class="col-6">
-          <VuxyFormInput
+        <div class="form-group">
+          <label for="lastName" class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+          <input
             id="lastName"
             v-model="form.lastName"
-            label="Last Name"
             type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Doe"
-            :required="true"
-            autocomplete="family-name"
             :disabled="isLoading"
-            :error="errors.lastName"
+            autocomplete="family-name"
+            required
           />
+          <div v-if="errors.lastName" class="text-red-500 text-sm mt-1">{{ errors.lastName }}</div>
         </div>
       </div>
 
       <!-- Username Field -->
-      <VuxyFormInput
-        id="username"
-        v-model="form.username"
-        label="Username"
-        type="text"
-        placeholder="johndoe"
-        autocomplete="username"
-        :disabled="isLoading"
-        :error="errors.username"
-        prepend="@"
-        :append-loading="usernameChecking"
-        @blur="checkUsernameAvailability"
-      >
-        <template #help>
-          <div v-if="usernameAvailable === true" class="text-success small mt-1">
-            <i class="ti ti-check me-1"></i>Username is available
+      <div class="form-group mb-4">
+        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">@</span>
+          <input
+            id="username"
+            v-model="form.username"
+            type="text"
+            class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="johndoe"
+            :disabled="isLoading"
+            autocomplete="username"
+            @blur="checkUsernameAvailability"
+          />
+          <div v-if="usernameChecking" class="absolute right-3 top-1/2 transform -translate-y-1/2">
+            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
           </div>
-          <div v-if="usernameAvailable === false" class="text-danger small mt-1">
-            <i class="ti ti-x me-1"></i>Username is already taken
-          </div>
-        </template>
-      </VuxyFormInput>
+        </div>
+        <div v-if="errors.username" class="text-red-500 text-sm mt-1">{{ errors.username }}</div>
+        <div v-if="usernameAvailable === true" class="text-green-500 text-sm mt-1">
+          ✓ Username is available
+        </div>
+        <div v-if="usernameAvailable === false" class="text-red-500 text-sm mt-1">
+          ✗ Username is already taken
+        </div>
+      </div>
 
       <!-- Email Field -->
-      <VuxyFormInput
-        id="email"
-        v-model="form.email"
-        label="Email"
-        type="email"
-        placeholder="john@example.com"
-        :required="true"
-        autocomplete="email"
-        :disabled="isLoading"
-        :error="errors.email"
-        icon="ti ti-mail"
-        @blur="checkEmailAvailability"
-      >
-        <template #help>
-          <div v-if="emailChecking" class="text-muted small mt-1">
-            <div class="spinner-border spinner-border-sm me-1" role="status"></div>
+      <div class="form-group mb-4">
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+        <input
+          id="email"
+          v-model="form.email"
+          type="email"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="john@example.com"
+          :disabled="isLoading"
+          autocomplete="email"
+          required
+          @blur="checkEmailAvailability"
+        />
+        <div v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</div>
+        <div v-if="emailChecking" class="text-gray-500 text-sm mt-1">
+          <div class="inline-flex items-center">
+            <div class="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-500 mr-1"></div>
             Checking availability...
           </div>
-          <div v-if="emailAvailable === true" class="text-success small mt-1">
-            <i class="ti ti-check me-1"></i>Email is available
-          </div>
-          <div v-if="emailAvailable === false" class="text-danger small mt-1">
-            <i class="ti ti-x me-1"></i>Email is already registered
-          </div>
-        </template>
-      </VuxyFormInput>
+        </div>
+        <div v-if="emailAvailable === true" class="text-green-500 text-sm mt-1">
+          ✓ Email is available
+        </div>
+        <div v-if="emailAvailable === false" class="text-red-500 text-sm mt-1">
+          ✗ Email is already registered
+        </div>
+      </div>
 
       <!-- Phone Field (Optional) -->
-      <VuxyFormInput
-        id="phone"
-        v-model="form.phone"
-        label="Phone Number"
-        type="tel"
-        placeholder="+1 (555) 123-4567"
-        autocomplete="tel"
-        :disabled="isLoading"
-        :error="errors.phone"
-        icon="ti ti-phone"
-        help="Optional"
-        class="mb-3"
-      />
+      <div class="form-group mb-4">
+        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number <span class="text-gray-400">(Optional)</span></label>
+        <input
+          id="phone"
+          v-model="form.phone"
+          type="tel"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="+1 (555) 123-4567"
+          :disabled="isLoading"
+          autocomplete="tel"
+        />
+        <div v-if="errors.phone" class="text-red-500 text-sm mt-1">{{ errors.phone }}</div>
+      </div>
 
       <!-- Password Field -->
-      <VuxyFormInput
-        id="password"
-        v-model="form.password"
-        label="Password"
-        :type="showPassword ? 'text' : 'password'"
-        placeholder="············"
-        autocomplete="new-password"
-        :disabled="isLoading"
-        :error="errors.password"
-        icon="ti ti-lock"
-        :append-clickable="true"
-        @append-click="showPassword = !showPassword"
-        @input="checkPasswordStrength"
-        class="mb-6"
-      >
-        <template #append>
-          <i :class="showPassword ? 'ti ti-eye-off' : 'ti ti-eye'"></i>
-        </template>
-        <template #help>
-          <!-- Password Strength Indicator -->
-          <div v-if="form.password" class="password-strength mt-2">
-            <div class="d-flex align-items-center">
-              <div class="flex-grow-1">
-                <div class="progress" style="height: 4px;">
-                  <div
-                    class="progress-bar"
-                    :class="passwordStrengthClass"
-                    :style="{ width: passwordStrengthWidth }"
-                  ></div>
-                </div>
+      <div class="form-group mb-4">
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+        <div class="relative">
+          <input
+            id="password"
+            v-model="form.password"
+            :type="showPassword ? 'text' : 'password'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-10"
+            placeholder="············"
+            :disabled="isLoading"
+            autocomplete="new-password"
+            required
+            @input="checkPasswordStrength"
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+            @click="showPassword = !showPassword"
+          >
+            <span v-if="showPassword">👁️</span>
+            <span v-else>🙈</span>
+          </button>
+        </div>
+        <div v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</div>
+        
+        <!-- Password Strength Indicator -->
+        <div v-if="form.password" class="mt-2">
+          <div class="flex items-center">
+            <div class="flex-grow">
+              <div class="w-full bg-gray-200 rounded-full h-1">
+                <div
+                  class="h-1 rounded-full transition-all duration-300"
+                  :class="passwordStrengthClass"
+                  :style="{ width: passwordStrengthWidth }"
+                ></div>
               </div>
-              <small class="ms-2" :class="passwordStrengthClass">
-                {{ passwordStrengthText }}
-              </small>
             </div>
-            <div v-if="passwordFeedback.length > 0" class="small text-muted mt-1">
-              <ul class="mb-0 ps-3">
-                <li v-for="feedback in passwordFeedback" :key="feedback">{{ feedback }}</li>
-              </ul>
-            </div>
+            <span class="ml-2 text-xs" :class="passwordStrengthTextClass">
+              {{ passwordStrengthText }}
+            </span>
           </div>
-        </template>
-      </VuxyFormInput>
+          <div v-if="passwordFeedback.length > 0" class="text-xs text-gray-500 mt-1">
+            <ul class="list-disc list-inside">
+              <li v-for="feedback in passwordFeedback" :key="feedback">{{ feedback }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
 
       <!-- Confirm Password Field -->
-      <VuxyFormInput
-        id="passwordConfirmation"
-        v-model="form.passwordConfirmation"
-        label="Confirm Password"
-        :type="showPasswordConfirmation ? 'text' : 'password'"
-        placeholder="············"
-        autocomplete="new-password"
-        :disabled="isLoading"
-        :error="errors.passwordConfirmation"
-        icon="ti ti-lock"
-        :append-clickable="true"
-        @append-click="showPasswordConfirmation = !showPasswordConfirmation"
-        class="mb-6"
-      >
-        <template #append>
-          <i :class="showPasswordConfirmation ? 'ti ti-eye-off' : 'ti ti-eye'"></i>
-        </template>
-      </VuxyFormInput>
+      <div class="form-group mb-4">
+        <label for="passwordConfirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+        <div class="relative">
+          <input
+            id="passwordConfirmation"
+            v-model="form.passwordConfirmation"
+            :type="showPasswordConfirmation ? 'text' : 'password'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-10"
+            placeholder="············"
+            :disabled="isLoading"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+            @click="showPasswordConfirmation = !showPasswordConfirmation"
+          >
+            <span v-if="showPasswordConfirmation">👁️</span>
+            <span v-else>🙈</span>
+          </button>
+        </div>
+        <div v-if="errors.passwordConfirmation" class="text-red-500 text-sm mt-1">{{ errors.passwordConfirmation }}</div>
+      </div>
 
       <!-- Terms and Conditions -->
-      <div class="my-8">
-        <VuxyFormCheckbox
-          id="agreeToTerms"
-          v-model="form.agreeToTerms"
-          :required="true"
-          :disabled="isLoading"
-          :error="errors.agreeToTerms"
-          class="mb-0 ms-2"
-        >
-          I agree to the
-          <a href="#" class="text-primary">Terms and Conditions</a>
-          and
-          <a href="#" class="text-primary">Privacy Policy</a>
-        </VuxyFormCheckbox>
-        
-        <!-- Newsletter Subscription -->
-        <VuxyFormCheckbox
-          id="subscribeToNewsletter"
-          v-model="form.subscribeToNewsletter"
-          :disabled="isLoading"
-          class="mb-0 ms-2 mt-4"
-        >
-          Subscribe to our newsletter for updates and tips
-        </VuxyFormCheckbox>
+      <div class="form-group mb-4">
+        <div class="flex items-start">
+          <input
+            id="agreeToTerms"
+            v-model="form.agreeToTerms"
+            type="checkbox"
+            class="mt-1 mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            :disabled="isLoading"
+            required
+          />
+          <label for="agreeToTerms" class="text-sm text-gray-700">
+            I agree to the
+            <router-link to="/terms" class="text-blue-600 hover:text-blue-800 underline">
+              Terms and Conditions
+            </router-link>
+            and
+            <router-link to="/privacy" class="text-blue-600 hover:text-blue-800 underline">
+              Privacy Policy
+            </router-link>
+          </label>
+        </div>
+        <div v-if="errors.agreeToTerms" class="text-red-500 text-sm mt-1">{{ errors.agreeToTerms }}</div>
+      </div>
+
+      <!-- Newsletter Subscription -->
+      <div class="form-group mb-6">
+        <div class="flex items-start">
+          <input
+            id="subscribeToNewsletter"
+            v-model="form.subscribeToNewsletter"
+            type="checkbox"
+            class="mt-1 mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            :disabled="isLoading"
+          />
+          <label for="subscribeToNewsletter" class="text-sm text-gray-700">
+            Subscribe to our newsletter for updates and tips
+          </label>
+        </div>
       </div>
 
       <!-- Submit Button -->
       <div class="mb-6">
-        <VuxyFormButton
+        <button
           type="submit"
-          variant="primary"
-          size="lg"
-          :loading="isLoading"
-          :disabled="!canSubmit"
-          block
-          icon="ti ti-user-plus"
+          :disabled="!canSubmit || isLoading"
+          class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-2 px-4 rounded-md transition duration-200"
         >
-          {{ isLoading ? 'Creating Account...' : 'Sign Up' }}
-        </VuxyFormButton>
+          <span v-if="isLoading" class="flex items-center justify-center">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Creating Account...
+          </span>
+          <span v-else>Sign Up</span>
+        </button>
       </div>
 
       <!-- Error Message -->
@@ -220,43 +255,7 @@
       </div>
     </form>
 
-    <!-- Login Link -->
-    <p class="text-center">
-      <span>Already have an account?</span>
-      <router-link to="/auth/login">
-        <span>Sign in instead</span>
-      </router-link>
-    </p>
 
-    <!-- Social Registration -->
-    <div class="divider my-6">
-      <div class="divider-text">or</div>
-    </div>
-
-    <div class="d-flex justify-content-center">
-      <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-facebook me-1_5" @click="handleSocialRegister('facebook')">
-        <i class="icon-base ti tabler-brand-facebook-filled icon-20px"></i>
-      </a>
-      <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-twitter me-1_5" @click="handleSocialRegister('twitter')">
-        <i class="icon-base ti tabler-brand-twitter-filled icon-20px"></i>
-      </a>
-      <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-github me-1_5" @click="handleSocialRegister('github')">
-        <i class="icon-base ti tabler-brand-github-filled icon-20px"></i>
-      </a>
-      <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-google-plus" @click="handleSocialRegister('google')">
-        <i class="icon-base ti tabler-brand-google-filled icon-20px"></i>
-      </a>
-    </div>
-
-    <!-- Login Link -->
-    <div class="text-center mt-4">
-      <p class="mb-0">
-        Already have an account?
-        <router-link to="/auth/login" class="fw-medium text-primary text-decoration-underline">
-          Sign in instead
-        </router-link>
-      </p>
-    </div>
   </div>
 </template>
 
@@ -265,9 +264,9 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormCheckbox from '@/components/ui/VuxyFormCheckbox.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Composables
 const auth = useAuthStore()
@@ -322,15 +321,31 @@ const passwordStrengthClass = computed(() => {
   switch (passwordStrength.value) {
     case 0:
     case 1:
-      return 'text-danger bg-danger'
+      return 'bg-red-500'
     case 2:
-      return 'text-warning bg-warning'
+      return 'bg-yellow-500'
     case 3:
-      return 'text-info bg-info'
+      return 'bg-blue-500'
     case 4:
-      return 'text-success bg-success'
+      return 'bg-green-500'
     default:
-      return 'text-muted bg-secondary'
+      return 'bg-gray-300'
+  }
+})
+
+const passwordStrengthTextClass = computed(() => {
+  switch (passwordStrength.value) {
+    case 0:
+    case 1:
+      return 'text-red-500'
+    case 2:
+      return 'text-yellow-500'
+    case 3:
+      return 'text-blue-500'
+    case 4:
+      return 'text-green-500'
+    default:
+      return 'text-gray-500'
   }
 })
 

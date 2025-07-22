@@ -11,34 +11,8 @@
 @import 'vuxy/_components';
 @import 'vuxy/_custom-styles';
 
-// Import Vuxy Bootstrap Extended Components
-@import 'vuxy/bootstrap-extended/accordion';
-@import 'vuxy/bootstrap-extended/alert';
-@import 'vuxy/bootstrap-extended/avatar';
-@import 'vuxy/bootstrap-extended/badge';
-@import 'vuxy/bootstrap-extended/breadcrumb';
-@import 'vuxy/bootstrap-extended/buttons';
-@import 'vuxy/bootstrap-extended/cards';
-@import 'vuxy/bootstrap-extended/carousel';
-@import 'vuxy/bootstrap-extended/close';
-@import 'vuxy/bootstrap-extended/collapse';
-@import 'vuxy/bootstrap-extended/divider';
-@import 'vuxy/bootstrap-extended/dropdown';
-@import 'vuxy/bootstrap-extended/forms';
-@import 'vuxy/bootstrap-extended/list-group';
-@import 'vuxy/bootstrap-extended/modal';
-@import 'vuxy/bootstrap-extended/nav';
-@import 'vuxy/bootstrap-extended/offcanvas';
-@import 'vuxy/bootstrap-extended/pagination';
-@import 'vuxy/bootstrap-extended/popover';
-@import 'vuxy/bootstrap-extended/progress';
-@import 'vuxy/bootstrap-extended/spinners';
-@import 'vuxy/bootstrap-extended/tables';
-@import 'vuxy/bootstrap-extended/tabs';
-@import 'vuxy/bootstrap-extended/timeline';
-@import 'vuxy/bootstrap-extended/toasts';
-@import 'vuxy/bootstrap-extended/tooltip';
-@import 'vuxy/bootstrap-extended/type';
+// Vuxy Bootstrap Extended Components are included in _bootstrap-extended.scss
+// No need to import individual components
 
 // Import FontAwesome
 @import '@fortawesome/fontawesome-free/scss/fontawesome';

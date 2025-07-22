@@ -1,14 +1,15 @@
+import { Request } from 'express';
+
 // Authentication types and interfaces
 export interface User {
   id: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  name: string;
   avatar?: string;
-  emailVerifiedAt?: Date;
+  emailVerified?: Date;
   twoFactorEnabled: boolean;
-  roles: Role[];
-  teams: TeamMember[];
+  userRoles: UserRole[];
+  teamMemberships: TeamMembership[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,7 +27,15 @@ export interface Permission {
   action: string;
 }
 
-export interface TeamMember {
+export interface UserRole {
+  id: string;
+  userId: string;
+  roleId: string;
+  role: Role;
+  assignedAt: Date;
+}
+
+export interface TeamMembership {
   id: string;
   teamId: string;
   userId: string;
@@ -43,8 +52,7 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   password: string;
   passwordConfirmation: string;
@@ -74,8 +82,7 @@ export interface SocialAuthProfile {
   provider: 'facebook' | 'google' | 'linkedin' | 'twitter';
   providerId: string;
   email: string;
-  firstName: string;
-  lastName: string;
+  name: string;
   avatar?: string;
   accessToken: string;
   refreshToken?: string;
@@ -101,6 +108,7 @@ export interface PasswordResetConfirm {
 export interface AuthenticatedRequest extends Request {
   user?: User;
   token?: string;
+  session?: any;
 }
 
 // Session types

@@ -1,0 +1,323 @@
+import { Router } from 'express';
+import { authenticate } from '../middleware/auth.js';
+import { rateLimit } from 'express-rate-limit';
+import aiController from '../controllers/aiController.js';
+const {
+  analyzeWebsite,
+  quickAnalyze,
+  testWebsiteAccess,
+  getAnalysisById,
+  getAnalysisHistory,
+  getServiceHealth,
+  generateOpenAIRecommendations,
+  analyzeWithOpenAI,
+  initializeServices,
+  performAdvancedContentAnalysis,
+  researchCompetitors,
+  getIndustryBenchmark,
+  generateSmartRecommendations,
+  processAIRequest,
+  getAIUsageStats,
+  getAIProviderStatus,
+  // BETA Phase methods
+  generateAdCopy,
+  generateCreativeAssetSuggestions,
+  optimizeAdCopyForAudience,
+  generatePersonalizedContent
+} = aiController;
+
+const router = Router();
+
+// Apply authentication to all AI routes
+router.use(authenticate as any);
+
+// Rate limiting for AI endpoints
+const aiRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 requests per windowMs
+  message: {
+    success: false,
+    error: 'Too many AI analysis requests, please try again later.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+// Stricter rate limiting for comprehensive analysis
+const comprehensiveAnalysisRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // Limit each IP to 5 comprehensive analyses per hour
+  message: {
+    success: false,
+    error: 'Too many comprehensive analysis requests, please try again later.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+// Quick analysis rate limiting (more lenient)
+const quickAnalysisRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // Limit each IP to 20 quick analyses per 15 minutes
+  message: {
+    success: false,
+    error: 'Too many quick analysis requests, please try again later.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+/**
+ * @route POST /api/ai/analyze
+ * @desc Comprehensive website analysis with AI
+ * @access Private
+ * @body { url: string, options?: { includeBusinessClassification?: boolean, includeBrandVoice?: boolean, includeCompetitorAnalysis?: boolean, includeCampaignRecommendations?: boolean, saveToDatabase?: boolean } }
+ */
+router.post(
+  '/analyze',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  analyzeWebsite as any
+);
+
+/**
+ * @route POST /api/ai/quick-analyze
+ * @desc Quick website content analysis (no AI processing)
+ * @access Private
+ * @body { url: string }
+ */
+router.post(
+  '/quick-analyze',
+  authenticate as any,
+  quickAnalysisRateLimit,
+  quickAnalyze as any
+);
+
+/**
+ * @route POST /api/ai/test-access
+ * @desc Test website accessibility
+ * @access Private
+ * @body { url: string }
+ */
+router.post(
+  '/test-access',
+  authenticate as any,
+  aiRateLimit,
+  testWebsiteAccess as any
+);
+
+/**
+ * @route GET /api/ai/analysis/:analysisId
+ * @desc Get analysis by ID
+ * @access Private
+ */
+router.get(
+  '/analysis/:analysisId',
+  authenticate as any,
+  getAnalysisById as any
+);
+
+/**
+ * @route GET /api/ai/history
+ * @desc Get user's analysis history
+ * @access Private
+ * @query { limit?: number, offset?: number }
+ */
+router.get(
+  '/history',
+  authenticate as any,
+  getAnalysisHistory as any
+);
+
+/**
+ * @route GET /api/ai/health
+ * @desc Get AI service health status
+ * @access Private
+ */
+router.get(
+  '/health',
+  authenticate as any,
+  getServiceHealth as any
+);
+
+/**
+ * @route POST /api/ai/openai/recommendations
+ * @desc Generate campaign recommendations using OpenAI
+ * @access Private
+ * @body { websiteContent: WebsiteContent, businessContext?: any }
+ */
+router.post(
+  '/openai/recommendations',
+  authenticate as any,
+  aiRateLimit,
+  generateOpenAIRecommendations as any
+);
+
+/**
+ * @route POST /api/ai/openai/analyze
+ * @desc Analyze website content using OpenAI
+ * @access Private
+ * @body { websiteContent: WebsiteContent }
+ */
+router.post(
+  '/openai/analyze',
+  authenticate as any,
+  aiRateLimit,
+  analyzeWithOpenAI as any
+);
+
+/**
+ * @route POST /api/ai/initialize
+ * @desc Initialize AI services (admin only)
+ * @access Private (Admin)
+ */
+router.post(
+  '/initialize',
+  authenticate as any,
+  initializeServices as any
+);
+
+// ALPHA PHASE ROUTES
+
+/**
+ * @route POST /api/ai/alpha/advanced-content-analysis
+ * @desc Perform advanced content analysis
+ * @access Private
+ * @body { websiteContent: WebsiteContent }
+ */
+router.post(
+  '/alpha/advanced-content-analysis',
+  authenticate as any,
+  aiRateLimit,
+  performAdvancedContentAnalysis as any
+);
+
+/**
+ * @route POST /api/ai/alpha/competitor-research
+ * @desc Research competitors
+ * @access Private
+ * @body { websiteContent: WebsiteContent, maxCompetitors?: number }
+ */
+router.post(
+  '/alpha/competitor-research',
+  authenticate as any,
+  aiRateLimit,
+  researchCompetitors as any
+);
+
+/**
+ * @route POST /api/ai/alpha/industry-benchmark
+ * @desc Get industry benchmark data
+ * @access Private
+ * @body { industry: string, businessType: string }
+ */
+router.post(
+  '/alpha/industry-benchmark',
+  authenticate as any,
+  aiRateLimit,
+  getIndustryBenchmark as any
+);
+
+/**
+ * @route POST /api/ai/alpha/smart-recommendations
+ * @desc Generate smart recommendations
+ * @access Private
+ * @body { context: RecommendationContext }
+ */
+router.post(
+  '/alpha/smart-recommendations',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  generateSmartRecommendations as any
+);
+
+/**
+ * @route POST /api/ai/alpha/process-request
+ * @desc Process AI request through multi-provider system
+ * @access Private
+ * @body { request: AIRequest }
+ */
+router.post(
+  '/alpha/process-request',
+  authenticate as any,
+  aiRateLimit,
+  processAIRequest as any
+);
+
+/**
+ * @route GET /api/ai/alpha/usage-stats
+ * @desc Get AI usage statistics
+ * @access Private
+ */
+router.get(
+  '/alpha/usage-stats',
+  authenticate as any,
+  getAIUsageStats as any
+);
+
+/**
+ * @route GET /api/ai/alpha/provider-status
+ * @desc Get AI provider status
+ * @access Private
+ */
+router.get(
+  '/alpha/provider-status',
+  authenticate as any,
+  getAIProviderStatus as any
+);
+
+// BETA PHASE ROUTES - AI Content Generation
+
+/**
+ * @route POST /api/ai/beta/generate-ad-copy
+ * @desc Generate platform-optimized ad copy with A/B testing variations
+ * @access Private
+ * @body { request: AdCopyRequest }
+ */
+router.post(
+  '/beta/generate-ad-copy',
+  authenticate as any,
+  aiRateLimit,
+  generateAdCopy as any
+);
+
+/**
+ * @route POST /api/ai/beta/creative-asset-suggestions
+ * @desc Generate creative asset suggestions
+ * @access Private
+ * @body { request: AdCopyRequest }
+ */
+router.post(
+  '/beta/creative-asset-suggestions',
+  authenticate as any,
+  aiRateLimit,
+  generateCreativeAssetSuggestions as any
+);
+
+/**
+ * @route POST /api/ai/beta/optimize-for-audience
+ * @desc Optimize ad copy for specific audience segments
+ * @access Private
+ * @body { copy: any, audienceSegment: string }
+ */
+router.post(
+  '/beta/optimize-for-audience',
+  authenticate as any,
+  aiRateLimit,
+  optimizeAdCopyForAudience as any
+);
+
+/**
+ * @route POST /api/ai/beta/personalize-content
+ * @desc Generate personalized content based on user data
+ * @access Private
+ * @body { baseContent: any, userProfile: any }
+ */
+router.post(
+  '/beta/personalize-content',
+  authenticate as any,
+  aiRateLimit,
+  generatePersonalizedContent as any
+);
+
+export default router;

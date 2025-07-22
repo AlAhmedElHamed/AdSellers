@@ -75,26 +75,40 @@ export function getRedisPublisher(): Redis {
 // Initialize Redis connections
 export async function initializeRedis(): Promise<void> {
   try {
-    // Initialize main client
-    const client = getRedisClient();
-    await client.connect();
-    
-    // Test the connection
-    const pong = await client.ping();
-    if (pong !== 'PONG') {
-      throw new Error('Redis ping failed');
-    }
-    
-    logger.info('Redis initialized successfully');
-  } catch (error) {
-    logger.error('Failed to initialize Redis:', error);
-    
     // In development, make Redis optional
     if (config.node.env === 'development') {
-      logger.warn('Redis is not available in development mode, continuing without Redis...');
-      return;
+      try {
+        // Initialize main client
+        const client = getRedisClient();
+        await client.connect();
+        
+        // Test the connection
+        const pong = await client.ping();
+        if (pong !== 'PONG') {
+          throw new Error('Redis ping failed');
+        }
+        
+        logger.info('Redis initialized successfully');
+      } catch (error) {
+        logger.warn('Redis is not available in development mode, continuing without Redis...');
+        logger.debug('Redis connection error:', error);
+        return;
+      }
+    } else {
+      // In production, Redis is required
+      const client = getRedisClient();
+      await client.connect();
+      
+      // Test the connection
+      const pong = await client.ping();
+      if (pong !== 'PONG') {
+        throw new Error('Redis ping failed');
+      }
+      
+      logger.info('Redis initialized successfully');
     }
-    
+  } catch (error) {
+    logger.error('Failed to initialize Redis:', error);
     throw error;
   }
 }

@@ -97,7 +97,7 @@ export class JWTService {
 
       return decoded;
     } catch (error) {
-      logger.warn('Access token verification failed', { error: error.message });
+      logger.warn('Access token verification failed', { error: error instanceof Error ? error.message : String(error) });
       
       if (error instanceof jwt.TokenExpiredError) {
         const authError: AuthError = new Error('Token expired') as AuthError;
@@ -129,7 +129,7 @@ export class JWTService {
 
       return decoded;
     } catch (error) {
-      logger.warn('Refresh token verification failed', { error: error.message });
+      logger.warn('Refresh token verification failed', { error: error instanceof Error ? error.message : String(error) });
       
       const authError: AuthError = new Error('Invalid refresh token') as AuthError;
       authError.code = AuthErrorCodes.TOKEN_INVALID;
@@ -154,7 +154,7 @@ export class JWTService {
 
       return decoded;
     } catch (error) {
-      logger.warn('Reset token verification failed', { error: error.message });
+      logger.warn('Reset token verification failed', { error: error instanceof Error ? error.message : String(error) });
       
       const authError: AuthError = new Error('Invalid reset token') as AuthError;
       authError.code = AuthErrorCodes.TOKEN_INVALID;
@@ -179,7 +179,7 @@ export class JWTService {
 
       return decoded;
     } catch (error) {
-      logger.warn('Verification token verification failed', { error: error.message });
+      logger.warn('Verification token verification failed', { error: error instanceof Error ? error.message : String(error) });
       
       const authError: AuthError = new Error('Invalid verification token') as AuthError;
       authError.code = AuthErrorCodes.TOKEN_INVALID;

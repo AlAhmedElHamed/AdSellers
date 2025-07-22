@@ -31,12 +31,12 @@ export const authenticate = async (
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
       include: {
-        roles: {
+        userRoles: {
           include: {
-            permissions: true
+            role: true
           }
         },
-        teamMembers: {
+        teamMemberships: {
           include: {
             team: true
           }
@@ -48,13 +48,13 @@ export const authenticate = async (
       throw new AppError('User not found', 401);
     }
 
-    // Check if user is active
-    if (!user.isActive) {
-      throw new AppError('Account is deactivated', 401);
-    }
+    // Note: isActive field doesn't exist in current schema
+    // TODO: Add isActive field to User model if needed
 
+    // Note: emailVerifiedAt field doesn't exist in current schema
+    // TODO: Add emailVerifiedAt field to User model if needed
     // Check if email is verified (if required)
-    if (!user.emailVerifiedAt && process.env.REQUIRE_EMAIL_VERIFICATION === 'true') {
+    if (!user.emailVerified && process.env.REQUIRE_EMAIL_VERIFICATION === 'true') {
       throw new AppError('Email verification required', 401);
     }
 
@@ -68,7 +68,7 @@ export const authenticate = async (
     });
 
     next();
-  } catch (error) {
+  } catch (error: any) {
     logger.warn('Authentication failed', {
       error: error.message,
       ip: req.ip,
@@ -104,12 +104,12 @@ export const optionalAuth = async (
       const user = await prisma.user.findUnique({
         where: { id: payload.userId },
         include: {
-          roles: {
+          userRoles: {
             include: {
-              permissions: true
+              role: true
             }
           },
-          teamMembers: {
+          teamMemberships: {
             include: {
               team: true
             }
@@ -117,14 +117,14 @@ export const optionalAuth = async (
         }
       });
 
-      if (user && user.isActive) {
+      if (user) {
         req.user = user as any;
         req.token = token;
       }
     }
 
     next();
-  } catch (error) {
+  } catch (error: any) {
     // For optional auth, we don't fail on authentication errors
     logger.debug('Optional authentication failed', { error: error.message });
     next();
@@ -141,7 +141,7 @@ export const authorize = (...roles: string[]) => {
       return;
     }
 
-    const userRoles = req.user.roles?.map(role => role.name) || [];
+    const userRoles = req.user.userRoles?.map(ur => ur.role.name) || [];
     const hasRole = roles.some(role => userRoles.includes(role));
 
     if (!hasRole) {
@@ -168,9 +168,15 @@ export const requirePermission = (resource: string, action: string) => {
       return;
     }
 
-    const userPermissions = req.user.roles?.flatMap(role => 
-      role.permissions?.map(p => `${p.resource}:${p.action}`) || []
-    ) || [];
+    const userPermissions = req.user.userRoles?.flatMap(ur => {
+      try {
+        const permissionsStr = typeof ur.role.permissions === 'string' ? ur.role.permissions : '[]';
+        const permissions = JSON.parse(permissionsStr);
+        return permissions.map((p: any) => `${p.resource}:${p.action}`);
+      } catch {
+        return [];
+      }
+    }) || [];
 
     const requiredPermission = `${resource}:${action}`;
     const hasPermission = userPermissions.includes(requiredPermission) || 
@@ -207,7 +213,7 @@ export const requireTeamMembership = (teamIdParam: string = 'teamId') => {
       return;
     }
 
-    const userTeams = req.user.teamMembers?.map(tm => tm.teamId) || [];
+    const userTeams = req.user.teamMemberships?.map(tm => tm.teamId) || [];
     const isMember = userTeams.includes(teamId);
 
     if (!isMember) {
@@ -240,7 +246,7 @@ export const requireTeamRole = (teamIdParam: string = 'teamId', ...roles: string
       return;
     }
 
-    const teamMembership = req.user.teamMembers?.find(tm => tm.teamId === teamId);
+    const teamMembership = req.user.teamMemberships?.find(tm => tm.teamId === teamId);
     if (!teamMembership) {
       next(new AppError('Team membership required', 403));
       return;

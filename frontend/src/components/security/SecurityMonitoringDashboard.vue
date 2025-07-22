@@ -7,7 +7,7 @@
         <p class="text-muted mb-0">{{ $t('security.monitorSecurityThreats') }}</p>
       </div>
       <div class="d-flex gap-2">
-        <VuxyFormButton 
+        <CoreUIFormButton 
           variant="outline-secondary" 
           @click="refreshData" 
           :loading="isLoading"
@@ -15,14 +15,14 @@
           icon="ti ti-refresh"
         >
           {{ $t('common.refresh') }}
-        </VuxyFormButton>
-        <VuxyFormButton 
+        </CoreUIFormButton>
+        <CoreUIFormButton 
           variant="primary" 
           @click="showRulesModal = true"
           icon="ti ti-shield"
         >
           {{ $t('security.manageRules') }}
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -122,7 +122,7 @@
               {{ $t('security.recentSecurityEvents') }}
             </h5>
             <div class="d-flex gap-2">
-              <VuxyFormSelect
+              <CoreUIFormSelect
                 v-model="eventFilter"
                 size="sm"
                 style="width: auto;"
@@ -177,7 +177,7 @@
                     </td>
                     <td>
                       <div class="btn-group btn-group-sm">
-                        <VuxyFormButton 
+                        <CoreUIFormButton 
                           v-if="event.type === 'ip_blocked'"
                           variant="outline-success" 
                           size="sm"
@@ -186,7 +186,7 @@
                           icon="ti ti-lock-open"
                           iconOnly
                         />
-                        <VuxyFormButton 
+                        <CoreUIFormButton 
                           variant="outline-primary" 
                           size="sm"
                           @click="viewEventDetails(event)"
@@ -230,7 +230,7 @@
                 </div>
                 <div>
                   <span class="badge bg-danger me-2">{{ ip.attempts }}</span>
-                  <VuxyFormButton 
+                  <CoreUIFormButton 
                     variant="outline-success" 
                     size="sm"
                     @click="unblockIP(ip.ip)"
@@ -275,7 +275,7 @@
     </div>
 
     <!-- Security Rules Modal -->
-    <div class="modal vuxy-modal fade" :class="{ show: showRulesModal }" :style="{ display: showRulesModal ? 'block' : 'none' }">
+    <div class="modal coreui-modal fade" :class="{ show: showRulesModal }" :style="{ display: showRulesModal ? 'block' : 'none' }">
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
@@ -307,14 +307,14 @@
                       </span>
                     </td>
                     <td>
-                      <VuxyFormSwitch
+                      <CoreUIFormCheckbox
                         :id="`rule-${rule.id}`"
                         v-model="rule.enabled"
                         @change="toggleRule(rule.id, rule.enabled)"
                       />
                     </td>
                     <td>
-                      <VuxyFormButton 
+                      <CoreUIFormButton 
                         variant="outline-primary" 
                         size="sm"
                         @click="editRule(rule)"
@@ -328,13 +328,13 @@
             </div>
           </div>
           <div class="modal-footer">
-            <VuxyFormButton 
+            <CoreUIFormButton 
               variant="secondary" 
               @click="showRulesModal = false"
               icon="ti ti-x"
             >
               {{ $t('common.close') }}
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
         </div>
       </div>
@@ -349,9 +349,9 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Chart, registerables } from 'chart.js'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormSwitch from '@/components/ui/VuxyFormCheckbox.vue' // Using Checkbox as Switch
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue' // Using Checkbox as Switch
 
 // Mock services and stores until proper imports are available
 const useNotificationStore = () => {

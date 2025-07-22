@@ -7,7 +7,7 @@
         <p class="text-muted mb-0">Manage and monitor your marketing campaigns</p>
       </div>
       <div class="d-flex gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           variant="outline-primary"
           @click="refreshData"
           :disabled="loading"
@@ -15,14 +15,14 @@
           icon="ti ti-refresh"
         >
           Refresh
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           variant="primary"
           @click="showCreateCampaign = true"
           icon="ti ti-plus"
         >
           Create Campaign
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -118,7 +118,7 @@
       <div class="card-body">
         <div class="row g-3">
           <div class="col-md-4">
-            <VuxyFormInput
+            <CoreUIFormInput
               v-model="filters.search"
               label="Search Campaigns"
               placeholder="Search by name, type, or platform..."
@@ -128,7 +128,7 @@
           </div>
 
           <div class="col-md-2">
-            <VuxyFormSelect
+            <CoreUIFormSelect
               v-model="filters.status"
               label="Status"
               icon="ti ti-status"
@@ -143,7 +143,7 @@
           </div>
 
           <div class="col-md-2">
-            <VuxyFormSelect
+            <CoreUIFormSelect
               v-model="filters.type"
               label="Type"
               icon="ti ti-category"
@@ -158,7 +158,7 @@
           </div>
 
           <div class="col-md-2">
-            <VuxyFormSelect
+            <CoreUIFormSelect
               v-model="filters.platform"
               label="Platform"
               icon="ti ti-brand-facebook"
@@ -173,14 +173,14 @@
 
           <div class="col-md-2">
             <label class="form-label">Actions</label>
-            <VuxyFormButton
+            <CoreUIFormButton
               variant="outline-secondary"
               @click="clearFilters"
               icon="ti ti-filter-off"
               class="w-100"
             >
               Clear Filters
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
         </div>
       </div>
@@ -210,14 +210,14 @@
           <p class="text-muted mb-3">
             {{ campaigns.length === 0 ? 'Create your first campaign to get started' : 'Try adjusting your filters' }}
           </p>
-          <VuxyFormButton
+          <CoreUIFormButton
             v-if="campaigns.length === 0"
             variant="primary"
             @click="showCreateCampaign = true"
             icon="ti ti-plus"
           >
             Create Your First Campaign
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
 
         <!-- Campaign Table -->
@@ -295,7 +295,7 @@
                 </td>
                 <td>
                   <div class="dropdown">
-                    <VuxyFormButton
+                    <CoreUIFormButton
                       size="sm"
                       variant="outline-secondary"
                       type="button"
@@ -305,7 +305,7 @@
                       class="dropdown-toggle"
                     >
                       Actions
-                    </VuxyFormButton>
+                    </CoreUIFormButton>
                     <ul class="dropdown-menu">
                       <li>
                         <a class="dropdown-item" href="#" @click.prevent="editCampaign(campaign)">
@@ -342,10 +342,10 @@ import { useNotificationStore } from '@/stores/notifications'
 import { campaignService, type Campaign } from '@/services/campaignService'
 import { debounce } from 'lodash-es'
 
-// Vuxy Components
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+// CoreUI Components
+import CoreUIFormInput from '@/components/ui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/ui/CoreUIFormSelect.vue'
+import CoreUIFormButton from '@/components/ui/CoreUIFormButton.vue'
 
 // Stores
 const authStore = useAuthStore()

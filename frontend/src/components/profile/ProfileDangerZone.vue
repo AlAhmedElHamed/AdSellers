@@ -26,7 +26,7 @@
               </p>
             </div>
             <div class="section-action">
-              <VuxyFormButton
+              <CoreUIFormButton
                 variant="outline-primary"
                 @click="handleDataExport"
                 :disabled="isLoading"
@@ -34,7 +34,7 @@
                 icon="ti ti-download"
               >
                 {{ isLoading ? 'Exporting...' : 'Export Data' }}
-              </VuxyFormButton>
+              </CoreUIFormButton>
             </div>
           </div>
           
@@ -84,14 +84,14 @@
               </p>
             </div>
             <div class="section-action">
-              <VuxyFormButton
+              <CoreUIFormButton
                 variant="outline-warning"
                 @click="showDeactivateModal = true"
                 :disabled="isLoading"
                 icon="ti ti-player-pause"
               >
                 Deactivate Account
-              </VuxyFormButton>
+              </CoreUIFormButton>
             </div>
           </div>
           
@@ -117,14 +117,14 @@
               </p>
             </div>
             <div class="section-action">
-              <VuxyFormButton
+              <CoreUIFormButton
                 variant="outline-danger"
                 @click="showDeleteModal = true"
                 :disabled="isLoading"
                 icon="ti ti-trash"
               >
                 Delete Account
-              </VuxyFormButton>
+              </CoreUIFormButton>
             </div>
           </div>
           
@@ -325,9 +325,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormTextarea from '@/components/ui/VuxyFormTextarea.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormTextarea from '@/components/coreui/CoreUIFormTextarea.vue'
 
 // Mock notification service
 const useNotifications = () => ({

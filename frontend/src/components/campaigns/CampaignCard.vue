@@ -25,7 +25,7 @@
         </div>
         
         <div class="dropdown">
-          <VuxyFormButton
+          <CoreUIFormButton
             variant="outline-secondary"
             size="sm"
             type="button"
@@ -33,7 +33,7 @@
             icon="ti ti-dots-vertical"
             class="dropdown-toggle"
           >
-          </VuxyFormButton>
+          </CoreUIFormButton>
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
               <a class="dropdown-item" href="#" @click.prevent="$emit('edit', campaign)">
@@ -177,7 +177,7 @@
 
     <div class="card-footer bg-white border-top-0 pt-0">
       <div class="d-flex gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           variant="primary"
           size="sm"
           @click="$emit('edit', campaign)"
@@ -185,21 +185,21 @@
           class="flex-fill"
         >
           Edit
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           variant="outline-secondary"
           size="sm"
           @click="$emit('view-analytics', campaign.id)"
           icon="ti ti-chart-line"
         >
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           :variant="getToggleButtonVariant(campaign.status)"
           size="sm"
           @click="$emit('toggle-status', campaign)"
           :icon="campaign.status === 'active' ? 'ti ti-player-pause' : 'ti ti-player-play'"
         >
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
   </div>
@@ -208,7 +208,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Campaign } from '@/services/campaignService'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Props
 const props = defineProps<{
