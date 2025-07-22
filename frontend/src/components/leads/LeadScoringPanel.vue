@@ -9,7 +9,7 @@
             Lead Scoring Overview
           </h5>
           <div class="d-flex gap-2">
-            <VuxyFormButton
+            <CoreUIFormButton
               variant="outline-primary"
               size="small"
               @click="recalculateScore"
@@ -18,15 +18,15 @@
               :icon="calculating ? '' : 'ti ti-calculator'"
             >
               {{ calculating ? 'Calculating...' : 'Recalculate' }}
-            </VuxyFormButton>
-            <VuxyFormButton
+            </CoreUIFormButton>
+            <CoreUIFormButton
               variant="outline-secondary"
               size="small"
               @click="showScoringRules = true"
               icon="ti ti-settings"
             >
               Rules
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
         </div>
       </div>
@@ -278,13 +278,13 @@
                 
                 <div class="d-flex justify-content-between align-items-center">
                   <small class="text-muted">Impact: +{{ action.impact }} points</small>
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     variant="outline-primary"
                     size="small"
                     @click="executeAction(action)"
                   >
                     Execute
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                 </div>
               </div>
             </div>
@@ -304,7 +304,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Mock notification service
 const useNotificationStore = () => ({

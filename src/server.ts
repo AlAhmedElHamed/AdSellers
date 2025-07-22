@@ -17,6 +17,8 @@ import { leadRoutes } from './routes/leads.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { paymentRoutes } from './routes/payments.js';
 import { twoFactorRoutes } from './routes/twoFactor.js';
+import aiRoutes from './routes/ai.js';
+import metaAdsRoutes from './routes/metaAds.js';
 import { initializeDatabase } from './config/database.js';
 import { initializeRedis } from './config/redis.js';
 import { initializeSocketIO } from './config/socket.js';
@@ -77,7 +79,9 @@ app.get('/api', (req, res) => {
       campaigns: '/api/v1/campaigns',
       leads: '/api/v1/leads',
       analytics: '/api/v1/analytics',
-      payments: '/api/v1/payments'
+      payments: '/api/v1/payments',
+      ai: '/api/v1/ai',
+      metaAds: '/api/v1/meta-ads'
     },
     documentation: '/api/docs'
   });
@@ -123,6 +127,22 @@ app.get('/api/docs', (req, res) => {
         list: 'GET /api/v1/payments',
         create: 'POST /api/v1/payments',
         status: 'GET /api/v1/payments/:id/status'
+      },
+      ai: {
+        analyze: 'POST /api/v1/ai/analyze',
+        recommendations: 'GET /api/v1/ai/recommendations/:id'
+      },
+      metaAds: {
+        initOAuth: 'POST /api/v1/meta-ads/oauth/init',
+        oauthCallback: 'POST /api/v1/meta-ads/oauth/callback',
+        getAccounts: 'GET /api/v1/meta-ads/accounts/:userId',
+        selectAccount: 'POST /api/v1/meta-ads/accounts/:userId/select',
+        convert: 'POST /api/v1/meta-ads/convert',
+        deploy: 'POST /api/v1/meta-ads/deploy/:userId',
+        performance: 'GET /api/v1/meta-ads/performance/:userId/:campaignId',
+        status: 'GET /api/v1/meta-ads/status/:userId',
+        disconnect: 'POST /api/v1/meta-ads/disconnect/:userId',
+        test: 'GET /api/v1/meta-ads/test/:userId'
       }
     }
   });
@@ -135,6 +155,9 @@ app.use('/api/v1/campaigns', campaignRoutes);
 app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/2fa', twoFactorRoutes);
+app.use('/api/v1/ai', aiRoutes);
+app.use('/api/v1/meta-ads', metaAdsRoutes);
 
 // Serve Vue.js frontend in production
 if (config.node.env === 'production') {

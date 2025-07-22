@@ -1,7 +1,7 @@
 <template>
   <div class="theme-switcher">
     <div class="dropdown">
-      <!-- TODO: Replace with VuxyFormButton when types are available -->
+      <!-- TODO: Replace with CoreUIFormButton when types are available -->
       <button
         class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center"
         type="button"

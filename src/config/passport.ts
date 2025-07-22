@@ -1,7 +1,11 @@
 import passport from 'passport';
+// @ts-ignore
 import { Strategy as FacebookStrategy } from 'passport-facebook';
+// @ts-ignore
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+// @ts-ignore
 import { Strategy as LinkedInStrategy } from 'passport-linkedin-oauth2';
+// @ts-ignore
 import { Strategy as TwitterStrategy } from 'passport-twitter';
 import { PrismaClient } from '@prisma/client';
 import { config } from './index.js';
@@ -26,12 +30,12 @@ export function initializePassport(): void {
       const user = await prisma.user.findUnique({
         where: { id },
         include: {
-          roles: {
+          userRoles: {
             include: {
-              permissions: true
+              role: true
             }
           },
-          teamMembers: {
+          teamMemberships: {
             include: {
               team: true
             }
@@ -58,8 +62,7 @@ export function initializePassport(): void {
           provider: 'facebook',
           providerId: profile.id,
           email: profile.emails?.[0]?.value || '',
-          firstName: profile.name?.givenName || '',
-          lastName: profile.name?.familyName || '',
+          name: `${profile.name?.givenName || ''} ${profile.name?.familyName || ''}`.trim(),
           avatar: profile.photos?.[0]?.value,
           accessToken,
           refreshToken
@@ -94,8 +97,7 @@ export function initializePassport(): void {
           provider: 'google',
           providerId: profile.id,
           email: profile.emails?.[0]?.value || '',
-          firstName: profile.name?.givenName || '',
-          lastName: profile.name?.familyName || '',
+          name: `${profile.name?.givenName || ''} ${profile.name?.familyName || ''}`.trim(),
           avatar: profile.photos?.[0]?.value,
           accessToken,
           refreshToken
@@ -130,8 +132,7 @@ export function initializePassport(): void {
           provider: 'linkedin',
           providerId: profile.id,
           email: profile.emails?.[0]?.value || '',
-          firstName: profile.name?.givenName || '',
-          lastName: profile.name?.familyName || '',
+          name: `${profile.name?.givenName || ''} ${profile.name?.familyName || ''}`.trim(),
           avatar: profile.photos?.[0]?.value,
           accessToken,
           refreshToken
@@ -154,10 +155,10 @@ export function initializePassport(): void {
   }
 
   // Twitter OAuth Strategy
-  if (config.oauth.twitter.clientId && config.oauth.twitter.clientSecret) {
+  if (config.oauth.twitter.consumerKey && config.oauth.twitter.consumerSecret) {
     passport.use(new TwitterStrategy({
-      consumerKey: config.oauth.twitter.clientId,
-      consumerSecret: config.oauth.twitter.clientSecret,
+      consumerKey: config.oauth.twitter.consumerKey,
+      consumerSecret: config.oauth.twitter.consumerSecret,
       callbackURL: config.oauth.twitter.callbackURL,
       includeEmail: true
     }, async (token: string, tokenSecret: string, profile: any, done: any) => {
@@ -166,8 +167,7 @@ export function initializePassport(): void {
           provider: 'twitter',
           providerId: profile.id,
           email: profile.emails?.[0]?.value || '',
-          firstName: profile.displayName?.split(' ')[0] || '',
-          lastName: profile.displayName?.split(' ').slice(1).join(' ') || '',
+          name: profile.displayName || '',
           avatar: profile.photos?.[0]?.value,
           accessToken: token,
           refreshToken: tokenSecret
@@ -201,7 +201,7 @@ export function getAvailableProviders(): string[] {
   if (config.oauth.facebook.clientId) providers.push('facebook');
   if (config.oauth.google.clientId) providers.push('google');
   if (config.oauth.linkedin.clientId) providers.push('linkedin');
-  if (config.oauth.twitter.clientId) providers.push('twitter');
+  if (config.oauth.twitter.consumerKey) providers.push('twitter');
   
   return providers;
 }
@@ -218,7 +218,7 @@ export function isProviderConfigured(provider: string): boolean {
     case 'linkedin':
       return !!(config.oauth.linkedin.clientId && config.oauth.linkedin.clientSecret);
     case 'twitter':
-      return !!(config.oauth.twitter.clientId && config.oauth.twitter.clientSecret);
+      return !!(config.oauth.twitter.consumerKey && config.oauth.twitter.consumerSecret);
     default:
       return false;
   }

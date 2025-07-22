@@ -148,7 +148,7 @@
                     </div>
                     <div class="card-body">
                       <div class="d-grid gap-2">
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           variant="primary"
                           @click="syncNow"
                           :loading="syncing"
@@ -156,9 +156,9 @@
                           block
                         >
                           {{ syncing ? 'Syncing...' : 'Sync Now' }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                         
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           variant="outline-secondary"
                           @click="testConnection"
                           :loading="testing"
@@ -166,7 +166,7 @@
                           block
                         >
                           {{ testing ? 'Testing...' : 'Test Connection' }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -226,7 +226,7 @@
                         <h6 class="mb-0">General Settings</h6>
                       </div>
                       <div class="card-body">
-                        <VuxyFormInput
+                        <CoreUIFormInput
                           v-model="settings.name"
                           label="Integration Name"
                           type="text"
@@ -235,7 +235,7 @@
                           class="mb-3"
                         />
                         
-                        <VuxyFormSelect
+                        <CoreUIFormSelect
                           v-model="settings.syncFrequency"
                           label="Sync Frequency"
                           :options="[
@@ -249,7 +249,7 @@
                           class="mb-3"
                         />
                         
-                        <VuxyFormCheckbox
+                        <CoreUIFormCheckbox
                           v-model="settings.enableWebhooks"
                           label="Enable Webhooks"
                           help="Receive real-time updates when data changes"
@@ -267,19 +267,19 @@
                       <div class="card-body">
                         <div class="mb-3">
                           <label class="form-label mb-3">Data Types to Sync</label>
-                          <VuxyFormCheckbox
+                          <CoreUIFormCheckbox
                             v-model="settings.syncLeads"
                             label="Leads"
                             help="Sync lead information and status"
                             class="mb-2"
                           />
-                          <VuxyFormCheckbox
+                          <CoreUIFormCheckbox
                             v-model="settings.syncContacts"
                             label="Contacts"
                             help="Sync contact details and interactions"
                             class="mb-2"
                           />
-                          <VuxyFormCheckbox
+                          <CoreUIFormCheckbox
                             v-model="settings.syncCompanies"
                             label="Companies"
                             help="Sync company information and relationships"
@@ -292,14 +292,14 @@
                 </div>
                 
                 <div class="mt-4">
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     type="submit"
                     variant="primary"
                     :loading="saving"
                     icon="ti ti-device-floppy"
                   >
                     {{ saving ? 'Saving...' : 'Save Settings' }}
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                 </div>
               </form>
             </div>
@@ -309,7 +309,7 @@
               <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                   <h6 class="mb-0">Sync Logs</h6>
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="logFilter"
                     :options="[
                       { value: '', label: 'All Logs' },
@@ -371,10 +371,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
-import VuxyFormCheckbox from '@/components/ui/VuxyFormCheckbox.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue'
 
 // Props & Emits
 const props = defineProps<{ integration: any }>()

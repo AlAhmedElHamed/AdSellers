@@ -3,10 +3,10 @@
     <!-- Header -->
     <div class="auth-header text-center mb-6">
       <div class="auth-icon mb-4">
-        <i class="icon-base ti tabler-lock-open icon-48px text-primary"></i>
+        <div class="text-blue-600 text-5xl mb-2">🔒</div>
       </div>
-      <h4 class="mb-1">Forgot Password? 🔒</h4>
-      <p class="mb-6">
+      <h4 class="mb-4 text-2xl font-bold text-gray-800">Forgot Password?</h4>
+      <p class="mb-6 text-gray-600">
         Enter your email and we'll send you instructions to reset your password
       </p>
     </div>
@@ -14,103 +14,90 @@
     <!-- Success State -->
     <div v-if="emailSent" class="auth-success text-center">
       <div class="success-icon mb-4">
-        <i class="icon-base ti tabler-mail-check icon-48px text-success"></i>
+        <div class="text-green-600 text-5xl mb-2">📧</div>
       </div>
-      <h4 class="success-title mb-4">Check your email</h4>
-      <p class="success-message mb-6">
+      <h4 class="success-title mb-4 text-2xl font-bold text-gray-800">Check your email</h4>
+      <p class="success-message mb-6 text-gray-600">
         We've sent password reset instructions to
-        <strong>{{ form.email }}</strong>
+        <strong class="text-gray-800">{{ form.email }}</strong>
       </p>
-      <div class="alert alert-info" role="alert">
-        <i class="icon-base ti tabler-info-circle me-2"></i>
+      <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-6">
         Didn't receive the email? Check your spam folder or try again.
       </div>
       
-      <div class="d-grid gap-2 mt-6">
-        <VuxyFormButton
+      <div class="space-y-3 mt-6">
+        <button
           type="button"
-          variant="outline-primary"
-          size="lg"
+          class="w-full bg-white text-blue-600 border border-blue-600 py-2 px-4 rounded-md hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
           @click="resendEmail"
-          :loading="isLoading"
-          :disabled="resendCooldown > 0"
-          block
-          icon="ti ti-refresh"
+          :disabled="resendCooldown > 0 || isLoading"
         >
-          {{ resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Email' }}
-        </VuxyFormButton>
+          <span v-if="isLoading">Sending...</span>
+          <span v-else>{{ resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend Email' }}</span>
+        </button>
         
-        <VuxyFormButton
+        <button
           type="button"
-          variant="primary"
-          size="lg"
+          class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           @click="$router.push('/auth/login')"
-          block
-          icon="ti ti-arrow-left"
         >
           Back to Login
-        </VuxyFormButton>
+        </button>
       </div>
     </div>
 
     <!-- Form State -->
     <div v-else>
-      <form @submit.prevent="handleForgotPassword" class="auth-form">
+      <form @submit.prevent="handleForgotPassword" class="auth-form space-y-4">
         <!-- Email Field -->
-        <VuxyFormInput
-          id="email"
-          v-model="form.email"
-          label="Email"
-          type="email"
-          placeholder="Enter your email"
-          :required="true"
-          autocomplete="email"
-          :disabled="isLoading"
-          :error="errors.email"
-          icon="ti ti-mail"
-          help="We'll send reset instructions to this email address"
-          class="mb-6"
-        />
-
-        <!-- Submit Button -->
-        <div class="mb-6">
-          <VuxyFormButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            :loading="isLoading"
-            :disabled="!canSubmit"
-            block
-            icon="ti ti-send"
-          >
-            {{ isLoading ? 'Sending...' : 'Send Reset Link' }}
-          </VuxyFormButton>
+        <div class="form-group">
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Enter your email"
+            :disabled="isLoading"
+            autocomplete="email"
+            required
+          />
+          <div v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</div>
+          <div class="text-gray-500 text-sm mt-1">We'll send reset instructions to this email address</div>
         </div>
 
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!canSubmit || isLoading"
+        >
+          <span v-if="isLoading">Sending...</span>
+          <span v-else>Send Reset Link</span>
+        </button>
+
         <!-- Error Message -->
-        <div v-if="errorMessage" class="alert alert-danger" role="alert">
-          <i class="icon-base ti tabler-alert-triangle me-2"></i>
+        <div v-if="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
           {{ errorMessage }}
         </div>
       </form>
 
       <!-- Help Text -->
-      <div class="auth-help text-center">
+      <div class="auth-help text-center mt-6">
         <div class="help-section mb-4">
-          <h6 class="help-title">Having trouble?</h6>
-          <ul class="help-list text-muted small">
-            <li>Make sure you entered the correct email address</li>
-            <li>Check your spam or junk folder</li>
-            <li>The reset link expires in 1 hour</li>
+          <h6 class="help-title text-sm font-semibold text-gray-700 mb-2">Having trouble?</h6>
+          <ul class="help-list text-gray-500 text-sm space-y-1">
+            <li>• Make sure you entered the correct email address</li>
+            <li>• Check your spam or junk folder</li>
+            <li>• The reset link expires in 1 hour</li>
           </ul>
         </div>
         
-        <div class="help-contact">
-          <p class="small text-muted mb-2">
+        <div class="help-contact border-t border-gray-200 pt-4">
+          <p class="text-sm text-gray-500 mb-2">
             Still need help?
           </p>
-          <a href="mailto:support@adsellers.com" class="text-primary text-decoration-none">
-            <i class="icon-base ti tabler-headset me-1"></i>
+          <a href="mailto:support@adsellers.com" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
             Contact Support
           </a>
         </div>
@@ -118,10 +105,9 @@
     </div>
 
     <!-- Back to Login -->
-    <p class="text-center">
-      <router-link to="/auth/login">
-        <i class="icon-base ti tabler-chevron-left me-1"></i>
-        <span>Back to login</span>
+    <p class="text-center mt-6">
+      <router-link to="/auth/login" class="text-blue-600 hover:text-blue-800 text-sm">
+        ← Back to login
       </router-link>
     </p>
   </div>
@@ -131,8 +117,6 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
 
 // Composables
 const notifications = useNotificationStore()

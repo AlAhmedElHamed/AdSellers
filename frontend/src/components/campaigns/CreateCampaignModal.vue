@@ -54,7 +54,7 @@
               
               <div class="row g-3">
                 <div class="col-md-8">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="form.name"
                     label="Campaign Name"
                     icon="ti ti-tag"
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="col-md-4">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="form.type"
                     label="Campaign Type"
                     icon="ti ti-category"
@@ -83,7 +83,7 @@
                 </div>
 
                 <div class="col-12">
-                  <VuxyFormTextarea
+                  <CoreUIFormTextarea
                     v-model="form.description"
                     label="Description"
                     icon="ti ti-file-text"
@@ -93,7 +93,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="form.objective"
                     label="Campaign Objective"
                     icon="ti ti-target"
@@ -112,7 +112,7 @@
                 <div class="col-md-6">
                   <label class="form-label">Platforms *</label>
                   <div class="d-flex flex-wrap gap-2">
-                    <VuxyFormCheckbox
+                    <CoreUIFormCheckbox
                       v-for="platform in availablePlatforms" 
                       :key="platform.id"
                       :model-value="form.platforms.includes(platform.id)"
@@ -142,7 +142,7 @@
               
               <div class="row g-3">
                 <div class="col-md-6">
-                  <VuxyFormRadio
+                  <CoreUIFormRadio
                     v-model="form.budget.type"
                     group-label="Budget Type"
                     icon="ti ti-wallet"
@@ -156,7 +156,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="form.budget.amount"
                     :label="`${form.budget.type === 'daily' ? 'Daily' : 'Total'} Budget Amount`"
                     type="number"
@@ -171,7 +171,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="form.budget.bidStrategy"
                     label="Bid Strategy"
                     icon="ti ti-trending-up"
@@ -200,7 +200,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="form.schedule.startDate"
                     label="Start Date"
                     type="datetime-local"
@@ -211,7 +211,7 @@
                 </div>
 
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="form.schedule.endDate"
                     label="End Date"
                     type="datetime-local"
@@ -221,7 +221,7 @@
                 </div>
 
                 <div class="col-12">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="form.schedule.timezone"
                     label="Timezone"
                     icon="ti ti-world"
@@ -246,14 +246,14 @@
                   <label class="form-label mb-3">Age Range</label>
                   <div class="row g-2">
                     <div class="col-6">
-                      <VuxyFormSelect
+                      <CoreUIFormSelect
                         v-model="form.targeting.demographics.ageMin"
                         placeholder="Min Age"
                         :options="ageOptions.map(age => ({ label: age.toString(), value: age }))"
                       />
                     </div>
                     <div class="col-6">
-                      <VuxyFormSelect
+                      <CoreUIFormSelect
                         v-model="form.targeting.demographics.ageMax"
                         placeholder="Max Age"
                         :options="ageOptions.map(age => ({ label: age.toString(), value: age }))"
@@ -265,7 +265,7 @@
                 <div class="col-md-6">
                   <label class="form-label mb-3">Gender</label>
                   <div class="d-flex gap-3">
-                    <VuxyFormCheckbox
+                    <CoreUIFormCheckbox
                       :model-value="form.targeting.demographics.genders.includes('all')"
                       @update:model-value="(checked) => {
                         if (checked) {
@@ -280,7 +280,7 @@
                       label="All"
                       inline
                     />
-                    <VuxyFormCheckbox
+                    <CoreUIFormCheckbox
                       :model-value="form.targeting.demographics.genders.includes('male')"
                       @update:model-value="(checked) => {
                         if (checked) {
@@ -295,7 +295,7 @@
                       label="Male"
                       inline
                     />
-                    <VuxyFormCheckbox
+                    <CoreUIFormCheckbox
                       :model-value="form.targeting.demographics.genders.includes('female')"
                       @update:model-value="(checked) => {
                         if (checked) {
@@ -474,14 +474,14 @@
         </div>
 
         <div class="modal-footer">
-          <VuxyFormButton
+          <CoreUIFormButton
             text="Cancel"
             variant="secondary"
             icon="ti ti-x"
             @click="$emit('close')"
           />
           
-          <VuxyFormButton
+          <CoreUIFormButton
             v-if="currentStep > 0"
             text="Previous"
             variant="outline-primary"
@@ -489,7 +489,7 @@
             @click="previousStep"
           />
           
-          <VuxyFormButton
+          <CoreUIFormButton
             v-if="currentStep < steps.length - 1"
             text="Next"
             variant="primary"
@@ -498,7 +498,7 @@
             @click="nextStep"
           />
           
-          <VuxyFormButton
+          <CoreUIFormButton
             v-if="currentStep === steps.length - 1"
             text="Create Campaign"
             loading-text="Creating..."
@@ -519,11 +519,11 @@ import { ref, reactive, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import { campaignService, type CreateCampaignRequest, type Campaign } from '@/services/campaignService'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormTextarea from '@/components/ui/VuxyFormTextarea.vue'
-import VuxyFormCheckbox from '@/components/ui/VuxyFormCheckbox.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormTextarea from '@/components/coreui/CoreUIFormTextarea.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Emits
 const emit = defineEmits<{

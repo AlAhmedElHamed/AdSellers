@@ -13,6 +13,10 @@
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@coreui/coreui": "^5.4.1",
+    "@coreui/icons": "^3.0.1",
+    "@coreui/icons-vue": "^2.2.0",
+    "@coreui/vue": "^5.5.0",
     "@form-validation/bundle": "^2.4.0",
     "@form-validation/plugin-bootstrap5": "^2.4.0",
     "@fortawesome/fontawesome-free": "^6.7.2",
@@ -52,7 +56,8 @@
     "vue-flatpickr-component": "^11.0.4",
     "vue-i18n": "^9.14.5",
     "vue-router": "^4.2.5",
-    "vue3-apexcharts": "^1.5.0"
+    "vue3-apexcharts": "^1.5.0",
+    "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
     "@types/aos": "^3.0.7",
@@ -75,6 +80,7 @@
     "sass": "^1.76.0",
     "sass-loader": "^14.0.0",
     "tailwindcss": "^3.4.0",
+    "terser": "^5.43.1",
     "typescript": "^5.3.3",
     "unplugin-auto-import": "^0.17.3",
     "unplugin-vue-components": "^0.26.0",

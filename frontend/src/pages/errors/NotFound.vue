@@ -12,7 +12,7 @@
         </router-link>
         <div class="mt-4">
           <img
-            src="@/assets/img/vuxy/illustrations/page-misc-error.png"
+            src="@/assets/img/coreui/illustrations/page-misc-error.png"
             alt="page-misc-error"
             width="225"
             class="img-fluid" />
@@ -23,7 +23,7 @@
     <!-- Background Shape -->
     <div class="container-fluid misc-bg-wrapper">
       <img
-        src="@/assets/img/vuxy/illustrations/bg-shape-image-light.png"
+        src="@/assets/img/coreui/illustrations/bg-shape-image-light.png"
         height="355"
         alt="page-misc-error-bg"
         class="misc-bg-img"

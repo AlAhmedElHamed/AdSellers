@@ -18,7 +18,7 @@
             
             <div class="notification-options">
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.email.campaigns"
                   label="Campaign Updates"
                   help="Get notified about campaign performance and status changes"
@@ -28,7 +28,7 @@
               </div>
 
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.email.leads"
                   label="New Leads"
                   help="Receive notifications when new leads are generated"
@@ -38,7 +38,7 @@
               </div>
 
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.email.team"
                   label="Team Activity"
                   help="Get updates about team member activities and invitations"
@@ -48,7 +48,7 @@
               </div>
 
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.email.security"
                   label="Security Alerts"
                   help="Important security notifications and login alerts"
@@ -58,7 +58,7 @@
               </div>
 
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.email.marketing"
                   label="Marketing Updates"
                   help="Product updates, tips, and promotional content"
@@ -78,7 +78,7 @@
                   Real-time notifications in your browser
                 </p>
               </div>
-              <VuxyFormButton
+              <CoreUIFormButton
                 v-if="!pushPermissionGranted"
                 variant="primary"
                 size="small"
@@ -87,13 +87,13 @@
                 icon="ti ti-bell-plus"
               >
                 Enable Push
-              </VuxyFormButton>
+              </CoreUIFormButton>
               <span v-else class="badge bg-success">Enabled</span>
             </div>
             
             <div v-if="pushPermissionGranted" class="notification-options">
               <div class="notification-item">
-                <VuxyFormCheckbox
+                <CoreUIFormCheckbox
                   v-model="form.push.campaigns"
                   label="Campaign Alerts"
                   help="Instant notifications for important campaign events"
@@ -164,7 +164,7 @@
                 </p>
               </div>
               <span v-if="user?.phone" class="badge bg-success">{{ maskedPhone }}</span>
-              <VuxyFormButton
+              <CoreUIFormButton
                 v-else
                 variant="outline-primary"
                 size="small"
@@ -172,7 +172,7 @@
                 icon="ti ti-phone-plus"
               >
                 Add Phone
-              </VuxyFormButton>
+              </CoreUIFormButton>
             </div>
             
             <div v-if="user?.phone" class="notification-options">
@@ -347,9 +347,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import VuxyFormCheckbox from '@/components/ui/VuxyFormCheckbox.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
-import VuxyFormRadio from '@/components/ui/VuxyFormRadio.vue'
+import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
+import CoreUIFormRadio from '@/components/coreui/CoreUIFormRadio.vue'
 
 // Types
 interface User {

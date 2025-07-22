@@ -94,7 +94,7 @@
             <form @submit.prevent="handleAuthenticate">
               <!-- API Key Method -->
               <div v-if="authMethod === 'api_key'" class="mb-4">
-                <VuxyFormInput
+                <CoreUIFormInput
                   v-model="authData.apiKey"
                   label="API Key"
                   type="password"
@@ -107,7 +107,7 @@
                   You can find your API key in {{ selectedCRM.name }} settings under API & Integrations.
                 </div>
 
-                <VuxyFormInput
+                <CoreUIFormInput
                   v-if="selectedCRM?.id === 'salesforce'"
                   v-model="authData.instanceUrl"
                   label="Instance URL"
@@ -118,7 +118,7 @@
                   class="mb-3"
                 />
 
-                <VuxyFormInput
+                <CoreUIFormInput
                   v-if="selectedCRM?.id === 'hubspot'"
                   v-model="authData.portalId"
                   label="Portal ID"
@@ -138,7 +138,7 @@
                   <p class="text-muted mb-4">
                     Click the button below to authorize AdSellers to access your {{ selectedCRM.name }} account.
                   </p>
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     type="button"
                     variant="primary"
                     size="lg"
@@ -148,7 +148,7 @@
                     block
                   >
                     {{ authenticating ? 'Connecting...' : `Connect with ${selectedCRM.name}` }}
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                 </div>
               </div>
 
@@ -192,7 +192,7 @@
             <form @submit.prevent="handleConfigure">
               <div class="row">
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="config.name"
                     label="Integration Name"
                     type="text"
@@ -203,7 +203,7 @@
                   />
                 </div>
                 <div class="col-md-6">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="config.syncFrequency"
                     label="Sync Frequency"
                     :options="[
@@ -223,7 +223,7 @@
 
               <div class="row">
                 <div class="col-md-6">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="config.syncDirection"
                     label="Sync Direction"
                     :options="[
@@ -446,9 +446,9 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Emits
 const emit = defineEmits<{

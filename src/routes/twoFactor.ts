@@ -8,7 +8,7 @@ import { logger } from '../utils/logger.js';
 const router = Router();
 
 // All 2FA routes require authentication
-router.use(authenticate);
+router.use(authenticate as any);
 
 /**
  * @route GET /api/2fa/status

@@ -8,7 +8,7 @@ import { logger } from '../utils/logger.js';
 const router = Router();
 
 // Apply rate limiting to authentication routes
-router.use(authRateLimit(5, 15 * 60 * 1000)); // 5 attempts per 15 minutes
+router.use(authRateLimit(5, 15 * 60 * 1000) as any); // 5 attempts per 15 minutes
 
 /**
  * @route POST /api/auth/register
@@ -19,7 +19,7 @@ router.post('/register', asyncHandler(async (req: Request, res: Response) => {
   const registerData: RegisterRequest = req.body;
   
   // Basic validation
-  if (!registerData.firstName || !registerData.lastName || !registerData.email || !registerData.password) {
+  if (!registerData.name || !registerData.email || !registerData.password) {
     return res.status(400).json({
       success: false,
       message: 'All fields are required',
@@ -87,7 +87,7 @@ router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
  * @desc Logout user and invalidate token
  * @access Private
  */
-router.post('/logout', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+router.post('/logout', authenticate as any, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const result = await AuthService.logout(req.user!.id, req.token!);
   
   const statusCode = result.success ? 200 : 400;
@@ -141,7 +141,7 @@ router.post('/reset-password', asyncHandler(async (req: Request, res: Response) 
  * @desc Get current user profile
  * @access Private
  */
-router.get('/me', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+router.get('/me', authenticate as any, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   res.json({
     success: true,
     user: req.user,

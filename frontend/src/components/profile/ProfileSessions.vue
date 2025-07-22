@@ -7,7 +7,7 @@
             <i class="ti ti-devices me-2"></i>
             Active Sessions
           </h5>
-          <VuxyFormButton
+          <CoreUIFormButton
             variant="outline-primary"
             size="small"
             @click="refreshSessions"
@@ -16,7 +16,7 @@
             icon="ti ti-refresh"
           >
             Refresh
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
       </div>
       <div class="card-body">
@@ -67,7 +67,7 @@
         <div class="other-sessions">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="section-title mb-0">Other Sessions</h6>
-            <VuxyFormButton
+            <CoreUIFormButton
               v-if="otherSessions.length > 0"
               variant="outline-danger"
               size="small"
@@ -76,7 +76,7 @@
               icon="ti ti-logout"
             >
               Revoke All
-            </VuxyFormButton>
+            </CoreUIFormButton>
           </div>
 
           <div v-if="otherSessions.length === 0" class="no-sessions text-center py-4">
@@ -126,7 +126,7 @@
                   </div>
                 </div>
                 <div class="session-actions">
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     variant="outline-danger"
                     size="small"
                     @click="revokeSession(session.id)"
@@ -134,7 +134,7 @@
                     icon="ti ti-logout"
                   >
                     Revoke
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                 </div>
               </div>
             </div>
@@ -235,7 +235,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Types
 interface Session {

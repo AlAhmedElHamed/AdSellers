@@ -6,7 +6,7 @@
         <h2 class="mb-1">{{ $t('integrations.integrationManagement') }}</h2>
         <p class="text-muted mb-0">{{ $t('integrations.manageThirdPartyIntegrations') }}</p>
       </div>
-      <VuxyFormButton
+      <CoreUIFormButton
         variant="outline-secondary"
         @click="refreshData"
         :disabled="isLoading"
@@ -14,7 +14,7 @@
         icon="ti ti-refresh"
       >
         {{ $t('common.refresh') }}
-      </VuxyFormButton>
+      </CoreUIFormButton>
     </div>
 
     <!-- Integration Categories -->
@@ -43,13 +43,13 @@
                           <i :class="provider.icon" class="me-2"></i>
                           <span>{{ provider.name }}</span>
                         </div>
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           size="small"
                           :variant="isIntegrationActive(provider.id) ? 'success' : 'outline-primary'"
                           @click="toggleIntegration(provider)"
                         >
                           {{ isIntegrationActive(provider.id) ? $t('common.connected') : $t('common.connect') }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -70,13 +70,13 @@
                           <i :class="provider.icon" class="me-2"></i>
                           <span>{{ provider.name }}</span>
                         </div>
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           size="small"
                           :variant="isIntegrationActive(provider.id) ? 'success' : 'outline-primary'"
                           @click="toggleIntegration(provider)"
                         >
                           {{ isIntegrationActive(provider.id) ? $t('common.connected') : $t('common.connect') }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -97,13 +97,13 @@
                           <i :class="provider.icon" class="me-2"></i>
                           <span>{{ provider.name }}</span>
                         </div>
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           size="small"
                           :variant="isIntegrationActive(provider.id) ? 'success' : 'outline-primary'"
                           @click="toggleIntegration(provider)"
                         >
                           {{ isIntegrationActive(provider.id) ? $t('common.connected') : $t('common.connect') }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -124,13 +124,13 @@
                           <i :class="provider.icon" class="me-2"></i>
                           <span>{{ provider.name }}</span>
                         </div>
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           size="small"
                           :variant="isIntegrationActive(provider.id) ? 'success' : 'outline-primary'"
                           @click="toggleIntegration(provider)"
                         >
                           {{ isIntegrationActive(provider.id) ? $t('common.connected') : $t('common.connect') }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -151,13 +151,13 @@
                           <i :class="provider.icon" class="me-2"></i>
                           <span>{{ provider.name }}</span>
                         </div>
-                        <VuxyFormButton
+                        <CoreUIFormButton
                           size="small"
                           :variant="isIntegrationActive(provider.id) ? 'success' : 'outline-primary'"
                           @click="toggleIntegration(provider)"
                         >
                           {{ isIntegrationActive(provider.id) ? $t('common.connected') : $t('common.connect') }}
-                        </VuxyFormButton>
+                        </CoreUIFormButton>
                       </div>
                     </div>
                   </div>
@@ -199,7 +199,7 @@
                       </div>
                       <div class="integration-actions">
                         <div class="dropdown">
-                          <VuxyFormButton
+                          <CoreUIFormButton
                             variant="outline-secondary"
                             size="small"
                             class="dropdown-toggle"
@@ -339,7 +339,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Mock notification service
 const useNotificationStore = () => ({

@@ -7,7 +7,7 @@
         <p class="text-muted mb-0">{{ $t('monitoring.realTimeSystemHealth') }}</p>
       </div>
       <div class="d-flex gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           variant="outline-primary"
           size="small"
           @click="refreshData"
@@ -16,7 +16,7 @@
           icon="ti ti-refresh"
         >
           {{ $t('common.refresh') }}
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -210,7 +210,7 @@
                     </p>
                   </div>
                   <div class="alert-actions">
-                    <VuxyFormButton
+                    <CoreUIFormButton
                       variant="outline-secondary"
                       size="small"
                       @click="acknowledgeAlert(alert.id)"
@@ -274,7 +274,7 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Chart from 'chart.js/auto'
-// import VuxyFormButton from '@/components/ui/VuxyFormButton.vue' // TODO: Fix import path during final integration
+// import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue' // TODO: Fix import path during final integration
 
 // Mock types for monitoring service
 interface SystemHealth {

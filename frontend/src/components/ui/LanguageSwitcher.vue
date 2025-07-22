@@ -1,7 +1,7 @@
 <template>
   <div class="language-switcher">
     <div class="dropdown">
-      <!-- TODO: Replace with VuxyFormButton when types are available -->
+      <!-- TODO: Replace with CoreUIFormButton when types are available -->
       <button
         class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center"
         type="button"
@@ -47,8 +47,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-// TODO: Uncomment when VuxyFormButton types are available
-// import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+// TODO: Uncomment when CoreUIFormButton types are available
+// import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Mock i18n types and functions for integration phase
 type MessageLanguages = 'en' | 'ar' | 'fr' | 'es' | 'de'

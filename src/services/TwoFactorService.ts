@@ -49,7 +49,7 @@ export class TwoFactorService {
         where: { id: userId },
         data: {
           twoFactorSecret: secret.base32,
-          twoFactorBackupCodes: hashedBackupCodes,
+          twoFactorRecoveryCodes: JSON.stringify(hashedBackupCodes),
           twoFactorEnabled: false, // Will be enabled after verification
         }
       });
@@ -95,7 +95,7 @@ export class TwoFactorService {
           where: { id: userId },
           data: {
             twoFactorEnabled: true,
-            twoFactorVerifiedAt: new Date()
+            twoFactorConfirmedAt: new Date()
           }
         });
 
@@ -161,23 +161,23 @@ export class TwoFactorService {
         where: { id: userId }
       });
 
-      if (!user || !user.twoFactorBackupCodes) {
+      if (!user || !user.twoFactorRecoveryCodes) {
         return false;
       }
-
+      const recoveryCodes = JSON.parse(user.twoFactorRecoveryCodes) as string[];
       // Verify backup code
-      const isValid = await PasswordService.verifyBackupCode(code, user.twoFactorBackupCodes);
+      const isValid = await PasswordService.verifyBackupCode(code, recoveryCodes);
 
       if (isValid) {
         // Remove used backup code
-        const updatedCodes = user.twoFactorBackupCodes.filter(async (hashedCode) => {
+        const updatedCodes = recoveryCodes.filter(async (hashedCode) => {
           return !(await PasswordService.verifyPassword(code, hashedCode));
         });
 
         await prisma.user.update({
           where: { id: userId },
           data: {
-            twoFactorBackupCodes: updatedCodes
+            twoFactorRecoveryCodes: JSON.stringify(updatedCodes)
           }
         });
 
@@ -208,6 +208,10 @@ export class TwoFactorService {
       }
 
       // Verify password before disabling 2FA
+      if (!user.password) {
+        return false;
+      }
+
       const isPasswordValid = await PasswordService.verifyPassword(password, user.password);
       if (!isPasswordValid) {
         logger.warn('2FA disable attempt with invalid password', { userId });
@@ -220,8 +224,8 @@ export class TwoFactorService {
         data: {
           twoFactorEnabled: false,
           twoFactorSecret: null,
-          twoFactorBackupCodes: [],
-          twoFactorVerifiedAt: null
+          twoFactorRecoveryCodes: null,
+          twoFactorConfirmedAt: null
         }
       });
 
@@ -255,7 +259,7 @@ export class TwoFactorService {
       await prisma.user.update({
         where: { id: userId },
         data: {
-          twoFactorBackupCodes: hashedBackupCodes
+          twoFactorRecoveryCodes: JSON.stringify(hashedBackupCodes)
         }
       });
 
@@ -291,8 +295,8 @@ export class TwoFactorService {
 
       return {
         enabled: user.twoFactorEnabled,
-        verified: !!user.twoFactorVerifiedAt,
-        backupCodesCount: user.twoFactorBackupCodes?.length || 0
+        verified: !!user.twoFactorConfirmedAt,
+        backupCodesCount: user.twoFactorRecoveryCodes ? JSON.parse(user.twoFactorRecoveryCodes).length : 0
       };
 
     } catch (error) {
@@ -313,12 +317,14 @@ export class TwoFactorService {
       // Generate 6-digit SMS code
       const smsCode = Math.floor(100000 + Math.random() * 900000).toString();
 
-      // Store SMS code with expiration (5 minutes)
-      await prisma.smsVerification.create({
+      // TODO: Create SmsVerification model in schema or use alternative storage
+      // For now, using EmailVerification as temporary storage
+      await prisma.emailVerification.create({
         data: {
           userId,
-          phoneNumber,
-          code: await PasswordService.hashPassword(smsCode),
+          email: phoneNumber, // Using email field for phone number temporarily
+          token: await PasswordService.hashPassword(smsCode),
+          type: 'SMS_2FA',
           expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 minutes
         }
       });
@@ -344,11 +350,12 @@ export class TwoFactorService {
    */
   static async verify2FASMS(userId: string, code: string): Promise<boolean> {
     try {
-      const verification = await prisma.smsVerification.findFirst({
+      const verification = await prisma.emailVerification.findFirst({
         where: {
           userId,
+          type: 'SMS_2FA',
           expiresAt: { gt: new Date() },
-          usedAt: null
+          verified: false
         },
         orderBy: { createdAt: 'desc' }
       });
@@ -357,13 +364,16 @@ export class TwoFactorService {
         return false;
       }
 
-      const isValid = await PasswordService.verifyPassword(code, verification.code);
+      const isValid = await PasswordService.verifyPassword(code, verification.token);
 
       if (isValid) {
-        // Mark as used
-        await prisma.smsVerification.update({
+        // Mark as verified
+        await prisma.emailVerification.update({
           where: { id: verification.id },
-          data: { usedAt: new Date() }
+          data: { 
+            verified: true,
+            verifiedAt: new Date()
+          }
         });
 
         logger.info('2FA SMS code verified', { userId });
@@ -400,7 +410,7 @@ export class TwoFactorService {
         data: {
           userId,
           email: user.email,
-          code: await PasswordService.hashPassword(emailCode),
+          token: await PasswordService.hashPassword(emailCode),
           type: 'TWO_FACTOR',
           expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
         }
@@ -432,7 +442,7 @@ export class TwoFactorService {
           userId,
           type: 'TWO_FACTOR',
           expiresAt: { gt: new Date() },
-          usedAt: null
+          verified: false
         },
         orderBy: { createdAt: 'desc' }
       });
@@ -441,13 +451,16 @@ export class TwoFactorService {
         return false;
       }
 
-      const isValid = await PasswordService.verifyPassword(code, verification.code);
+      const isValid = await PasswordService.verifyPassword(code, verification.token);
 
       if (isValid) {
-        // Mark as used
+        // Mark as verified
         await prisma.emailVerification.update({
           where: { id: verification.id },
-          data: { usedAt: new Date() }
+          data: { 
+            verified: true,
+            verifiedAt: new Date()
+          }
         });
 
         logger.info('2FA email code verified', { userId });

@@ -77,6 +77,17 @@ model User {
   userActivities        UserActivity[]
   sessions              UserSession[]
   
+  // AI & Meta Relations
+  aiWebsiteAnalyses     AiWebsiteAnalysis[]
+  aiRecommendations     AiRecommendation[]
+  aiErrorLogs           AiErrorLog[]
+  metaAdAccounts        MetaAdAccount[]
+  metaCampaigns         MetaCampaign[]
+  metaAdSets            MetaAdSet[]
+  metaAds               MetaAd[]
+  metaInsights          MetaInsight[]
+  emailVerifications    EmailVerification[]
+  
   // Timestamps
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
@@ -611,4 +622,200 @@ model Setting {
   updatedAt DateTime @updatedAt
   
   @@map("settings")
+}
+
+// AI Website Analysis Models
+model AiWebsiteAnalysis {
+  id                      String   @id @default(cuid())
+  url                     String
+  status                  String   // 'completed', 'failed', 'partial'
+  websiteContent          String?  // JSON string of WebsiteContent object
+  businessClassification  String?  // JSON string of BusinessClassification object
+  brandVoice             String?  // JSON string of BrandVoiceAnalysis object
+  competitorAnalysis     String?  // JSON string of CompetitorAnalysis object
+  campaignRecommendations String?  // JSON string of CampaignRecommendations object
+  // ALPHA Phase Analysis Results
+  advancedContentAnalysis String?  // JSON string of AdvancedContentAnalysis object
+  industryBenchmark      String?  // JSON string of IndustryBenchmark object
+  smartRecommendations   String?  // JSON string of SmartRecommendationResult object
+  errors                 String   @default("[]")
+  processingTime         Int      // Processing time in milliseconds
+  userId                 String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recommendations AiRecommendation[]
+
+  @@map("ai_website_analyses")
+}
+
+model AiRecommendation {
+  id               String   @id @default(cuid())
+  type             String   // 'campaign', 'audience', 'budget', 'creative'
+  title            String
+  description      String
+  data             String   // JSON string of recommendation data
+  confidence       Float    // Confidence score 0-1
+  status           String   @default("pending") // 'pending', 'applied', 'dismissed'
+  websiteAnalysisId String?
+  userId           String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  websiteAnalysis AiWebsiteAnalysis? @relation(fields: [websiteAnalysisId], references: [id], onDelete: SetNull)
+
+  @@map("ai_recommendations")
+}
+
+model AiErrorLog {
+  id        String   @id @default(cuid())
+  service   String   // 'openai', 'claude', 'website_analyzer'
+  operation String   // 'analyze_website', 'classify_business', etc.
+  error     String
+  context   String?  // JSON string of additional context data
+  userId    String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("ai_error_logs")
+}
+
+// Meta Business API Models
+model MetaAdAccount {
+  id                String   @id // Meta Ad Account ID
+  name              String
+  accountStatus     String
+  currency          String
+  timezone          String
+  businessId        String?
+  accessToken       String   // Encrypted access token
+  permissions       String   @default("[]")
+  userId            String
+  isActive          Boolean  @default(true)
+  lastSyncAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaigns MetaCampaign[]
+
+  @@map("meta_ad_accounts")
+}
+
+model MetaCampaign {
+  id              String   @id // Meta Campaign ID
+  name            String
+  objective       String
+  status          String
+  dailyBudget     Float?
+  lifetimeBudget  Float?
+  startTime       DateTime?
+  endTime         DateTime?
+  targeting       String?  // JSON string of targeting configuration
+  metaAdAccountId String
+  userId          String
+  lastSyncAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metaAdAccount MetaAdAccount @relation(fields: [metaAdAccountId], references: [id], onDelete: Cascade)
+  adSets       MetaAdSet[]
+
+  @@map("meta_campaigns")
+}
+
+model MetaAdSet {
+  id               String   @id // Meta Ad Set ID
+  name             String
+  status           String
+  dailyBudget      Float?
+  lifetimeBudget   Float?
+  bidStrategy      String?
+  targeting        String?  // JSON string of detailed targeting
+  metaCampaignId   String
+  userId           String
+  lastSyncAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metaCampaign MetaCampaign @relation(fields: [metaCampaignId], references: [id], onDelete: Cascade)
+  ads          MetaAd[]
+
+  @@map("meta_ad_sets")
+}
+
+model MetaAd {
+  id           String   @id // Meta Ad ID
+  name         String
+  status       String
+  creative     String?  // JSON string of creative configuration
+  metaAdSetId  String
+  userId       String
+  lastSyncAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metaAdSet MetaAdSet @relation(fields: [metaAdSetId], references: [id], onDelete: Cascade)
+
+  @@map("meta_ads")
+}
+
+model MetaInsight {
+  id               String   @id @default(cuid())
+  objectId         String   // Campaign, AdSet, or Ad ID
+  objectType       String   // 'campaign', 'adset', 'ad'
+  dateStart        DateTime
+  dateEnd          DateTime
+  impressions      Int?
+  clicks           Int?
+  spend            Float?
+  reach            Int?
+  frequency        Float?
+  cpm              Float?
+  cpc              Float?
+  ctr              Float?
+  conversions      Int?
+  costPerConversion Float?
+  roas             Float?
+  rawData          String   // JSON string of complete insights data
+  userId           String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([objectId, objectType, dateStart, dateEnd])
+  @@map("meta_insights")
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  type      String   // 'registration', 'password_reset', 'email_change'
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  verifiedAt DateTime?
+  userId    String?
+  
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("email_verifications")
 }

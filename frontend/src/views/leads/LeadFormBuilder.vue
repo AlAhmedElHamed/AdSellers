@@ -7,15 +7,15 @@
         <p class="text-muted mb-0">Create and customize lead capture forms for your campaigns</p>
       </div>
       <div class="d-flex gap-2">
-        <VuxyFormButton
+        <CoreUIFormButton
           variant="outline-secondary"
           @click="previewForm"
           :disabled="!currentForm.fields.length"
           icon="ti ti-eye"
         >
           Preview
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           variant="outline-primary"
           @click="saveForm"
           :disabled="saving || !currentForm.name"
@@ -23,15 +23,15 @@
           icon="ti ti-device-floppy"
         >
           {{ saving ? 'Saving...' : 'Save Form' }}
-        </VuxyFormButton>
-        <VuxyFormButton
+        </CoreUIFormButton>
+        <CoreUIFormButton
           variant="primary"
           @click="publishForm"
           :disabled="!currentForm.fields.length || !currentForm.name"
           icon="ti ti-rocket"
         >
           Publish
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -46,16 +46,16 @@
                 Form Builder
               </h5>
               <div class="d-flex gap-2">
-                <VuxyFormButton
+                <CoreUIFormButton
                   size="sm"
                   variant="outline-secondary"
                   @click="clearForm"
                   icon="ti ti-trash"
                 >
                   Clear
-                </VuxyFormButton>
+                </CoreUIFormButton>
                 <div class="dropdown">
-                  <VuxyFormButton
+                  <CoreUIFormButton
                     size="sm"
                     variant="outline-primary"
                     type="button"
@@ -64,7 +64,7 @@
                     class="dropdown-toggle"
                   >
                     Templates
-                  </VuxyFormButton>
+                  </CoreUIFormButton>
                   <ul class="dropdown-menu">
                     <li v-for="template in formTemplates" :key="template.id">
                       <a 
@@ -85,7 +85,7 @@
             <div class="mb-4">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="currentForm.name"
                     label="Form Name *"
                     placeholder="Enter form name"
@@ -94,7 +94,7 @@
                   />
                 </div>
                 <div class="col-md-6">
-                  <VuxyFormSelect
+                  <CoreUIFormSelect
                     v-model="currentForm.type"
                     label="Form Type"
                     icon="ti ti-category"
@@ -108,7 +108,7 @@
                   />
                 </div>
                 <div class="col-12">
-                  <VuxyFormTextarea
+                  <CoreUIFormTextarea
                     v-model="currentForm.description"
                     label="Description"
                     placeholder="Brief description of this form"
@@ -151,13 +151,13 @@
                           <span v-if="field.required" class="text-danger ms-1">*</span>
                         </div>
                         <div class="d-flex gap-1">
-                          <VuxyFormButton
+                          <CoreUIFormButton
                             size="sm"
                             variant="outline-primary"
                             @click="editField(field, index)"
                             icon="ti ti-edit"
                           />
-                          <VuxyFormButton
+                          <CoreUIFormButton
                             size="sm"
                             variant="outline-danger"
                             @click="removeField(index)"
@@ -185,7 +185,7 @@
               <h6 class="mb-3">Form Actions</h6>
               <div class="row g-3">
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="currentForm.submitText"
                     label="Submit Button Text"
                     placeholder="Submit"
@@ -193,7 +193,7 @@
                   />
                 </div>
                 <div class="col-md-6">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="currentForm.successMessage"
                     label="Success Message"
                     placeholder="Thank you for your submission!"
@@ -201,7 +201,7 @@
                   />
                 </div>
                 <div class="col-12">
-                  <VuxyFormInput
+                  <CoreUIFormInput
                     v-model="currentForm.redirectUrl"
                     label="Redirect URL (optional)"
                     type="url"
@@ -344,11 +344,11 @@ import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import draggable from 'vuedraggable'
 
-// Vuxy Components
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormSelect from '@/components/ui/VuxyFormSelect.vue'
-import VuxyFormTextarea from '@/components/ui/VuxyFormTextarea.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+// CoreUI Components
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
+import CoreUIFormTextarea from '@/components/coreui/CoreUIFormTextarea.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Components
 import FieldEditorModal from '@/components/leads/FieldEditorModal.vue'

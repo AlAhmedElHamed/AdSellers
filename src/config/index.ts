@@ -142,6 +142,31 @@ export const config = {
     sentryDsn: process.env.SENTRY_DSN || '',
     googleAnalyticsId: process.env.GOOGLE_ANALYTICS_ID || '',
   },
+  ai: {
+    openai: {
+      apiKey: process.env.OPENAI_API_KEY || '',
+      modelPrimary: process.env.OPENAI_MODEL_PRIMARY || 'gpt-4',
+      modelFallback: process.env.OPENAI_MODEL_FALLBACK || 'gpt-3.5-turbo',
+      maxTokens: parseInt(process.env.OPENAI_MAX_TOKENS || '2000', 10),
+      temperature: parseFloat(process.env.OPENAI_TEMPERATURE || '0.7'),
+    },
+    claude: {
+      apiKey: process.env.ANTHROPIC_API_KEY || '',
+      model: process.env.CLAUDE_MODEL || 'claude-3-sonnet-20240229',
+      maxTokens: parseInt(process.env.CLAUDE_MAX_TOKENS || '2000', 10),
+    },
+    websiteAnalysis: {
+      timeout: parseInt(process.env.WEBSITE_ANALYSIS_TIMEOUT || '30000', 10),
+      maxContentLength: parseInt(process.env.MAX_CONTENT_LENGTH || '10000', 10),
+      userAgent: process.env.SCRAPER_USER_AGENT || 'AdSellers-Bot/1.0',
+    },
+  },
+  meta: {
+    appId: process.env.META_APP_ID || '',
+    appSecret: process.env.META_APP_SECRET || '',
+    apiVersion: process.env.META_API_VERSION || 'v18.0',
+    webhookVerifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN || '',
+  },
   development: {
     debug: process.env.DEBUG || 'app:*',
     swaggerEnabled: process.env.SWAGGER_ENABLED === 'true',

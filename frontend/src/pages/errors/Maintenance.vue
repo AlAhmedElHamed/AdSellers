@@ -49,7 +49,7 @@
         <!-- Illustration -->
         <div class="mt-6">
           <img
-            src="@/assets/img/vuxy/illustrations/page-misc-under-maintenance.png"
+            src="@/assets/img/coreui/illustrations/page-misc-under-maintenance.png"
             alt="maintenance-illustration"
             width="300"
             class="img-fluid" />
@@ -60,7 +60,7 @@
     <!-- Background Shape -->
     <div class="container-fluid misc-bg-wrapper">
       <img
-        src="@/assets/img/vuxy/illustrations/bg-shape-image-light.png"
+        src="@/assets/img/coreui/illustrations/bg-shape-image-light.png"
         height="355"
         alt="maintenance-bg"
         class="misc-bg-img"

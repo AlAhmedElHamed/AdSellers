@@ -206,7 +206,7 @@ const handleSocialLogin = async (provider) => {
   max-width: 400px;
 }
 
-// Vuxy form styling
+// CoreUI form styling
 .form-control-validation {
   .form-control {
     &.is-invalid {
@@ -235,7 +235,7 @@ const handleSocialLogin = async (provider) => {
   }
 }
 
-// Vuxy divider styling
+// CoreUI divider styling
 .divider {
   position: relative;
   text-align: center;

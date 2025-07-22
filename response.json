@@ -1,0 +1,1 @@
+{"success":false,"error":{"code":"APP_ERROR","message":"User not found","statusCode":401,"stack":"Error: User not found\n    at authenticate (/Users/ahmedbedier/Desktop/AdSellers/src/middleware/auth.ts:48:13)"}}

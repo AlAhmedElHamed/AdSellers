@@ -35,7 +35,7 @@
               </div>
               <div class="col-md-4 text-center">
                 <img
-                  src="@/assets/img/vuxy/illustrations/page-misc-blank.png"
+                  src="@/assets/img/coreui/illustrations/page-misc-blank.png"
                   alt="blank-page-illustration"
                   class="img-fluid"
                   style="max-width: 200px;" />

@@ -22,7 +22,7 @@
       </p>
       
       <div class="d-grid">
-        <VuxyFormButton
+        <CoreUIFormButton
           type="button"
           variant="primary"
           size="lg"
@@ -31,7 +31,7 @@
           icon="ti ti-login"
         >
           Continue to Login
-        </VuxyFormButton>
+        </CoreUIFormButton>
       </div>
     </div>
 
@@ -48,7 +48,7 @@
         </p>
         
         <div class="d-grid gap-2">
-          <VuxyFormButton
+          <CoreUIFormButton
             type="button"
             variant="primary"
             size="lg"
@@ -57,8 +57,8 @@
             icon="ti ti-refresh"
           >
             Request New Reset Link
-          </VuxyFormButton>
-          <VuxyFormButton
+          </CoreUIFormButton>
+          <CoreUIFormButton
             type="button"
             variant="outline-secondary"
             size="lg"
@@ -67,14 +67,14 @@
             icon="ti ti-arrow-left"
           >
             Back to Login
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
       </div>
 
       <!-- Reset Form -->
       <form v-else @submit.prevent="handleResetPassword" class="auth-form">
         <!-- New Password Field -->
-        <VuxyFormInput
+        <CoreUIFormInput
           id="password"
           v-model="form.password"
           label="New Password"
@@ -117,10 +117,10 @@
               </div>
             </div>
           </template>
-        </VuxyFormInput>
+        </CoreUIFormInput>
 
         <!-- Confirm Password Field -->
-        <VuxyFormInput
+        <CoreUIFormInput
           id="passwordConfirmation"
           v-model="form.passwordConfirmation"
           label="Confirm New Password"
@@ -138,11 +138,11 @@
           <template #append>
             <i :class="showConfirmPassword ? 'ti ti-eye-off' : 'ti ti-eye'"></i>
           </template>
-        </VuxyFormInput>
+        </CoreUIFormInput>
 
         <!-- Submit Button -->
         <div class="mb-6">
-          <VuxyFormButton
+          <CoreUIFormButton
             type="submit"
             variant="primary"
             size="lg"
@@ -152,7 +152,7 @@
             icon="ti ti-key"
           >
             {{ isLoading ? 'Resetting...' : 'Reset Password' }}
-          </VuxyFormButton>
+          </CoreUIFormButton>
         </div>
 
         <!-- Error Message -->
@@ -189,8 +189,8 @@
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notifications'
-import VuxyFormInput from '@/components/ui/VuxyFormInput.vue'
-import VuxyFormButton from '@/components/ui/VuxyFormButton.vue'
+import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
+import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Composables
 const notifications = useNotificationStore()
