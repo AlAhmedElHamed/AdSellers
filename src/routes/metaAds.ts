@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { MetaAdsController } from '../controllers/metaAdsController.js';
-import { authenticate } from '../middleware/auth.js';
+import { MetaAdsController } from '../controllers/metaAdsController';
+import { authenticate } from '../middleware/auth';
 import { body, param, query } from 'express-validator';
-import { errorHandler } from '../middleware/errorHandler.js';
+import { errorHandler } from '../middleware/errorHandler';
 
 const router = Router();
 

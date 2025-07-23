@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError } from './errorHandler.js';
+import { AppError } from './errorHandler';
 
 export const notFoundHandler = (req: Request, res: Response, next: NextFunction) => {
   const error = new AppError(

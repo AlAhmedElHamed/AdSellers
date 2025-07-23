@@ -1,7 +1,7 @@
-import { OpenAIService } from '../core/OpenAIService.js';
-import { ClaudeService } from '../core/ClaudeService.js';
-import { MultiProviderAISystem } from '../core/MultiProviderAISystem.js';
-import { logger } from '../../../utils/logger.js';
+import { OpenAIService } from '../core/OpenAIService';
+import { ClaudeService } from '../core/ClaudeService';
+import { MultiProviderAISystem } from '../core/MultiProviderAISystem';
+import { logger } from '../../../utils/logger';
 
 export interface AdCopyRequest {
   platform: 'meta' | 'tiktok' | 'snapchat' | 'google';

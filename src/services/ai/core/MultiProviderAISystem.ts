@@ -1,6 +1,6 @@
-import { OpenAIService } from './OpenAIService.js';
-import { ClaudeService } from './ClaudeService.js';
-import { logger } from '../../../utils/logger.js';
+import { OpenAIService } from './OpenAIService';
+import { ClaudeService } from './ClaudeService';
+import { logger } from '../../../utils/logger';
 
 export interface AIProvider {
   name: string;

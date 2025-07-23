@@ -1,7 +1,7 @@
 import puppeteer, { Browser, Page } from 'puppeteer';
 import * as cheerio from 'cheerio';
-import { config } from '../../../config/index.js';
-import { logger } from '../../../utils/logger.js';
+import { config } from '../../../config/index';
+import { logger } from '../../../utils/logger';
 
 export interface WebsiteContent {
   url: string;

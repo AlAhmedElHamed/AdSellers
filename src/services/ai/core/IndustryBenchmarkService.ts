@@ -1,7 +1,7 @@
-import { OpenAIService } from './OpenAIService.js';
-import { WebsiteContent } from './WebsiteAnalyzer.js';
-import { CompetitiveAnalysis } from './CompetitorResearchService.js';
-import { logger } from '../../../utils/logger.js';
+import { OpenAIService } from './OpenAIService';
+import { WebsiteContent } from './WebsiteAnalyzer';
+import { CompetitiveAnalysis } from './CompetitorResearchService';
+import { logger } from '../../../utils/logger';
 
 export interface IndustryBenchmark {
   industry: string;

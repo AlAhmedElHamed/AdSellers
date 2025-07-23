@@ -1,10 +1,10 @@
 import speakeasy from 'speakeasy';
 import QRCode from 'qrcode';
 import { PrismaClient } from '@prisma/client';
-import { logger } from '../utils/logger.js';
-import { PasswordService } from '../utils/password.js';
-import { config } from '../config/index.js';
-import { TwoFactorSetup } from '../types/auth.js';
+import { logger } from '../utils/logger';
+import { PasswordService } from '../utils/password';
+import { config } from '../config/index';
+import { TwoFactorSetup } from '../types/auth';
 
 const prisma = new PrismaClient();
 

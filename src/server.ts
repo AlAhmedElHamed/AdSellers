@@ -4,25 +4,28 @@ import helmet from 'helmet';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
-import { config } from './config/index.js';
-import { logger } from './utils/logger.js';
-import { errorHandler } from './middleware/errorHandler.js';
-import { notFoundHandler } from './middleware/notFoundHandler.js';
+import { config } from './config/index';
+import { logger } from './utils/logger';
+import { errorHandler } from './middleware/errorHandler';
+import { notFoundHandler } from './middleware/notFoundHandler';
 
 // Import routes
-import { authRoutes } from './routes/auth.js';
-import { userRoutes } from './routes/users.js';
-import { campaignRoutes } from './routes/campaigns.js';
-import { leadRoutes } from './routes/leads.js';
-import { analyticsRoutes } from './routes/analytics.js';
-import { paymentRoutes } from './routes/payments.js';
-import { twoFactorRoutes } from './routes/twoFactor.js';
-import aiRoutes from './routes/ai.js';
-import metaAdsRoutes from './routes/metaAds.js';
-import { initializeDatabase } from './config/database.js';
-import { initializeRedis } from './config/redis.js';
-import { initializeSocketIO } from './config/socket.js';
-import { initializeQueues } from './config/queue.js';
+import { authRoutes } from './routes/auth';
+import { userRoutes } from './routes/users';
+import { campaignRoutes } from './routes/campaigns';
+import { leadRoutes } from './routes/leads';
+import { analyticsRoutes } from './routes/analytics';
+import { paymentRoutes } from './routes/payments';
+import { twoFactorRoutes } from './routes/twoFactor';
+import { costRoutes } from './routes/cost';
+import aiRoutes from './routes/ai';
+import metaAdsRoutes from './routes/metaAds';
+import abTestingRoutes from './routes/abTesting';
+import securityRoutes from './routes/security';
+import { initializeDatabase } from './config/database';
+import { initializeRedis } from './config/redis';
+import { initializeSocketIO } from './config/socket';
+import { initializeQueues } from './config/queue';
 
 const app = express();
 
@@ -81,7 +84,9 @@ app.get('/api', (req, res) => {
       analytics: '/api/v1/analytics',
       payments: '/api/v1/payments',
       ai: '/api/v1/ai',
-      metaAds: '/api/v1/meta-ads'
+      metaAds: '/api/v1/meta-ads',
+      abTesting: '/api/v1/ab-testing',
+      security: '/api/v1/security'
     },
     documentation: '/api/docs'
   });
@@ -132,6 +137,16 @@ app.get('/api/docs', (req, res) => {
         analyze: 'POST /api/v1/ai/analyze',
         recommendations: 'GET /api/v1/ai/recommendations/:id'
       },
+      abTesting: {
+        strategy: 'POST /api/v1/ab-testing/strategy',
+        monitor: 'GET /api/v1/ab-testing/monitor/:testId',
+        predict: 'GET /api/v1/ab-testing/predict/:testId',
+        results: 'GET /api/v1/ab-testing/results/:testId',
+        create: 'POST /api/v1/ab-testing/create',
+        start: 'POST /api/v1/ab-testing/start/:testId',
+        stop: 'POST /api/v1/ab-testing/stop/:testId',
+        status: 'GET /api/v1/ab-testing/status/:testId'
+      },
       metaAds: {
         initOAuth: 'POST /api/v1/meta-ads/oauth/init',
         oauthCallback: 'POST /api/v1/meta-ads/oauth/callback',
@@ -143,6 +158,22 @@ app.get('/api/docs', (req, res) => {
         status: 'GET /api/v1/meta-ads/status/:userId',
         disconnect: 'POST /api/v1/meta-ads/disconnect/:userId',
         test: 'GET /api/v1/meta-ads/test/:userId'
+      },
+      security: {
+        permissions: 'GET /api/v1/security/permissions',
+        createPermission: 'POST /api/v1/security/permissions',
+        roles: 'GET /api/v1/security/roles',
+        createRole: 'POST /api/v1/security/roles',
+        assignRole: 'POST /api/v1/security/roles/assign',
+        auditEvents: 'GET /api/v1/security/audit/events',
+        exportAudit: 'GET /api/v1/security/audit/export',
+        complianceReport: 'GET /api/v1/security/audit/reports/compliance',
+        gdprConsent: 'POST /api/v1/security/gdpr/consent',
+        dataRequest: 'POST /api/v1/security/gdpr/data-request',
+        privacyPolicy: 'GET /api/v1/security/gdpr/privacy-policy',
+        detectPII: 'POST /api/v1/security/anonymization/detect-pii',
+        anonymizeData: 'POST /api/v1/security/anonymization/anonymize',
+        securityOverview: 'GET /api/v1/security/dashboard/overview'
       }
     }
   });
@@ -156,8 +187,11 @@ app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/2fa', twoFactorRoutes);
+app.use('/api/v1/cost', costRoutes);
 app.use('/api/v1/ai', aiRoutes);
 app.use('/api/v1/meta-ads', metaAdsRoutes);
+app.use('/api/v1/ab-testing', abTestingRoutes);
+app.use('/api/v1/security', securityRoutes);
 
 // Serve Vue.js frontend in production
 if (config.node.env === 'production') {

@@ -1,6 +1,6 @@
-import { OpenAIService } from './OpenAIService.js';
-import { WebsiteContent } from './WebsiteAnalyzer.js';
-import { logger } from '../../../utils/logger.js';
+import { OpenAIService } from './OpenAIService';
+import { WebsiteContent } from './WebsiteAnalyzer';
+import { logger } from '../../../utils/logger';
 
 export interface ProductService {
   name: string;

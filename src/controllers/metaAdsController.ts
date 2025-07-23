@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
-import { logger } from '../utils/logger.js';
-import MetaAdsService, { MetaAdsConfig, CampaignData } from '../services/ai/MetaAdsService.js';
-import CampaignConverter from '../services/ai/CampaignConverter.js';
-import { config } from '../config/index.js';
+import { logger } from '../utils/logger';
+import MetaAdsService, { MetaAdsConfig, CampaignData } from '../services/ai/MetaAdsService';
+import CampaignConverter from '../services/ai/CampaignConverter';
+import { config } from '../config/index';
 
 // Store user sessions and tokens (in production, use Redis or database)
 const userSessions = new Map<string, { accessToken: string; adAccountId?: string; service: MetaAdsService }>();

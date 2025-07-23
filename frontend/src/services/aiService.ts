@@ -512,6 +512,187 @@ class AIService {
       throw new Error(error.response?.data?.error?.message || 'Failed to generate personalized content')
     }
   }
+
+  // BETA.2 PHASE METHODS - Performance Analytics
+
+  /**
+   * Analyze campaign performance data
+   */
+  async analyzePerformance(campaignData: any[]): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/beta2/analyze-performance', {
+        campaignData
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Performance analysis failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to analyze performance data')
+    }
+  }
+
+  /**
+   * Generate predictive performance models
+   */
+  async generatePredictiveModel(campaignData: any[]): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/beta2/generate-predictive-model', {
+        campaignData
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Predictive model generation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to generate predictive model')
+    }
+  }
+
+  /**
+   * Generate optimization recommendations
+   */
+  async generateOptimizationRecommendations(campaignData: any[]): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/beta2/optimization-recommendations', {
+        campaignData
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Optimization recommendations failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to generate optimization recommendations')
+    }
+  }
+
+  /**
+   * Predict ROI for different budget scenarios
+   */
+  async predictROI(campaignData: any[], budgetScenarios: number[]): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/beta2/predict-roi', {
+        campaignData,
+        budgetScenarios
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('ROI prediction failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to predict ROI')
+    }
+  }
+
+  // CONTINUOUS LEARNING SYSTEM METHODS
+
+  /**
+   * Collect performance feedback for continuous learning
+   */
+  async collectPerformanceFeedback(feedback: {
+    campaignId: string
+    actualPerformance: any
+    predictedPerformance: any
+    userRating?: number
+    comments?: string
+  }): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/collect-feedback', feedback)
+      return response.data
+    } catch (error: any) {
+      console.error('Performance feedback collection failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to collect performance feedback')
+    }
+  }
+
+  /**
+   * Process feedback pipeline for model improvement
+   */
+  async processFeedbackPipeline(): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/process-feedback')
+      return response.data
+    } catch (error: any) {
+      console.error('Feedback pipeline processing failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to process feedback pipeline')
+    }
+  }
+
+  /**
+   * Track user behavior patterns
+   */
+  async trackUserBehavior(behaviorData: {
+    userId: string
+    sessionId: string
+    actions: any[]
+    preferences: any
+    timestamp: string
+  }): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/track-behavior', behaviorData)
+      return response.data
+    } catch (error: any) {
+      console.error('User behavior tracking failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to track user behavior')
+    }
+  }
+
+  /**
+   * Generate personalized recommendations based on learning
+   */
+  async generatePersonalizedRecommendations(userId: string): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/personalized-recommendations', { userId })
+      return response.data
+    } catch (error: any) {
+      console.error('Personalized recommendations generation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to generate personalized recommendations')
+    }
+  }
+
+  /**
+   * Monitor industry trends for adaptive learning
+   */
+  async monitorIndustryTrends(): Promise<any> {
+    try {
+      const response = await apiClient.get('/ai/continuous-learning/industry-trends')
+      return response.data
+    } catch (error: any) {
+      console.error('Industry trends monitoring failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to monitor industry trends')
+    }
+  }
+
+  /**
+   * Adapt to seasonal patterns
+   */
+  async adaptToSeasonalPatterns(): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/seasonal-adaptation')
+      return response.data
+    } catch (error: any) {
+      console.error('Seasonal adaptation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to adapt to seasonal patterns')
+    }
+  }
+
+  /**
+   * Aggregate anonymized cross-client data
+   */
+  async aggregateAnonymizedData(): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/continuous-learning/aggregate-data')
+      return response.data
+    } catch (error: any) {
+      console.error('Anonymized data aggregation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to aggregate anonymized data')
+    }
+  }
+
+  /**
+   * Generate collective intelligence insights
+   */
+  async generateCollectiveIntelligence(): Promise<any> {
+    try {
+      const response = await apiClient.get('/ai/continuous-learning/collective-intelligence')
+      return response.data
+    } catch (error: any) {
+      console.error('Collective intelligence generation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to generate collective intelligence')
+    }
+  }
 }
 
 export const aiService = new AIService()

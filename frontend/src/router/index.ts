@@ -43,6 +43,9 @@ const AIDashboard = () => import('@/views/ai/AIDashboard.vue')
 const AIAnalysis = () => import('@/views/ai/AIAnalysis.vue')
 const AdCopyGenerator = () => import('@/views/ai/AdCopyGenerator.vue')
 const CreativeAssetSuggestions = () => import('@/components/ai/CreativeAssetSuggestions.vue')
+const PerformanceAnalytics = () => import('@/components/PerformanceAnalytics.vue')
+const ContinuousLearning = () => import('@/views/ai/ContinuousLearning.vue')
+const ABTestingIntelligence = () => import('@/views/ai/ABTestingIntelligence.vue')
 
 // Meta Ads Integration
 const MetaAdsIntegration = () => import('@/pages/MetaAdsIntegration.vue')
@@ -57,6 +60,7 @@ const AdminDashboard = () => import('@/views/admin/Dashboard.vue')
 const AdminUsers = () => import('@/views/admin/Users.vue')
 const AdminTeams = () => import('@/views/admin/Teams.vue')
 const AdminSettings = () => import('@/views/admin/Settings.vue')
+const EnterpriseSecurity = () => import('@/components/security/EnterpriseSecurity.vue')
 
 // Error pages
 const NotFound = () => import('@/views/errors/NotFound.vue')
@@ -411,6 +415,48 @@ const routes: RouteRecordRaw[] = [
             { text: 'Creative Asset Suggestions', active: true }
           ]
         }
+      },
+      {
+        path: 'performance-analytics',
+        name: 'PerformanceAnalytics',
+        component: PerformanceAnalytics,
+        meta: {
+          title: 'Performance Analytics',
+          description: 'AI-powered campaign performance analysis and optimization recommendations',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Performance Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'continuous-learning',
+        name: 'ContinuousLearning',
+        component: ContinuousLearning,
+        meta: {
+          title: 'Continuous Learning System',
+          description: 'Monitor and manage AI model learning and adaptation',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Continuous Learning', active: true }
+          ]
+        }
+      },
+      {
+        path: 'ab-testing-intelligence',
+        name: 'ABTestingIntelligence',
+        component: ABTestingIntelligence,
+        meta: {
+          title: 'A/B Testing Intelligence',
+          description: 'Automated test strategy generation, statistical significance monitoring, and intelligent winner prediction',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'A/B Testing Intelligence', active: true }
+          ]
+        }
       }
     ]
   },
@@ -550,8 +596,33 @@ const routes: RouteRecordRaw[] = [
             { text: 'Settings', active: true }
           ]
         }
+      },
+      {
+        path: 'security',
+        name: 'EnterpriseSecurity',
+        component: EnterpriseSecurity,
+        meta: {
+          title: 'Enterprise Security',
+          description: 'Manage enterprise security features',
+          requiresRole: 'admin',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Admin', href: '/admin' },
+            { text: 'Security', active: true }
+          ]
+        }
       }
     ]
+  },
+
+  // Settings route (general)
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: DashboardLayout,
+    meta: { requiresAuth: true },
+    redirect: '/profile/security', // Default redirect to profile security
+    children: []
   },
 
   // Error routes

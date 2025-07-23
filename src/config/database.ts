@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { logger } from '../utils/logger.js';
+import { logger } from '../utils/logger';
 
 // Global Prisma client instance
 let prisma: PrismaClient;

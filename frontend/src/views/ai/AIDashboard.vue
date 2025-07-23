@@ -137,6 +137,76 @@
       </div>
     </div>
 
+    <!-- AI Features -->
+    <div class="ai-features">
+      <div class="section-header">
+        <h2>AI Features</h2>
+        <p class="section-description">Explore our comprehensive AI-powered tools for campaign optimization</p>
+      </div>
+      
+      <div class="features-grid">
+        <!-- Website Analysis -->
+        <router-link to="/ai/analysis" class="feature-card">
+          <div class="feature-icon">
+            <i class="icon-search"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Website Analysis</h3>
+            <p>Analyze websites to extract business insights and generate campaign recommendations</p>
+            <div class="feature-badge alpha">CORE</div>
+          </div>
+        </router-link>
+        
+        <!-- Ad Copy Generator -->
+        <router-link to="/ai/ad-copy-generator" class="feature-card">
+          <div class="feature-icon">
+            <i class="icon-edit"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Ad Copy Generator</h3>
+            <p>Generate compelling ad copy variations optimized for different platforms and audiences</p>
+            <div class="feature-badge beta">BETA</div>
+          </div>
+        </router-link>
+        
+        <!-- Creative Asset Suggestions -->
+        <router-link to="/ai/creative-asset-suggestions" class="feature-card">
+          <div class="feature-icon">
+            <i class="icon-picture"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Creative Assets</h3>
+            <p>Get AI-powered recommendations for images, videos, and visual design elements</p>
+            <div class="feature-badge beta">BETA</div>
+          </div>
+        </router-link>
+        
+        <!-- Performance Analytics -->
+        <router-link to="/ai/performance-analytics" class="feature-card">
+          <div class="feature-icon">
+            <i class="icon-chart"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Performance Analytics</h3>
+            <p>AI-powered campaign performance analysis with predictive models and optimization recommendations</p>
+            <div class="feature-badge beta2">BETA 2.0</div>
+          </div>
+        </router-link>
+        
+        <!-- Continuous Learning System -->
+        <router-link to="/ai/continuous-learning" class="feature-card">
+          <div class="feature-icon">
+            <i class="icon-brain"></i>
+          </div>
+          <div class="feature-content">
+            <h3>Continuous Learning</h3>
+            <p>Monitor AI model performance, collect feedback, and enable adaptive learning for improved recommendations</p>
+            <div class="feature-badge experimental">EXPERIMENTAL</div>
+          </div>
+        </router-link>
+      </div>
+    </div>
+
     <!-- AI Service Status -->
     <div class="service-status">
       <div class="section-header">
@@ -567,6 +637,104 @@ onMounted(async () => {
 .action-btn:disabled {
   background: #a0aec0;
   cursor: not-allowed;
+}
+
+.ai-features {
+  margin-top: 3rem;
+}
+
+.section-description {
+  color: #718096;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.feature-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  text-decoration: none;
+  color: inherit;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.feature-icon i {
+  font-size: 1.5rem;
+  color: white;
+}
+
+.feature-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a202c;
+  margin-bottom: 0.5rem;
+}
+
+.feature-content p {
+  color: #718096;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.feature-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.feature-badge.alpha {
+  background: #e6fffa;
+  color: #234e52;
+}
+
+.feature-badge.beta {
+  background: #fef5e7;
+  color: #744210;
+}
+
+.feature-badge.beta2 {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.feature-badge.experimental {
+  background: #fdf2f8;
+  color: #9d174d;
 }
 
 .service-status {

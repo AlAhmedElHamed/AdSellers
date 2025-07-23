@@ -1,5 +1,5 @@
-import { logger } from '../../utils/logger.js';
-import { CampaignData, AdSetData, AdData } from './MetaAdsService.js';
+import { logger } from '../../utils/logger';
+import { CampaignData, AdSetData, AdData } from './MetaAdsService';
 
 export interface AIRecommendation {
   websiteUrl: string;

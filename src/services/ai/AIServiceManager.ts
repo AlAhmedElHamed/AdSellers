@@ -1,19 +1,21 @@
-import { openAIService } from './core/OpenAIService.js';
-import { claudeService } from './core/ClaudeService.js';
-import { websiteAnalyzer, WebsiteContent, AnalysisError } from './core/WebsiteAnalyzer.js';
-import { AdvancedContentAnalyzer, AdvancedContentAnalysis } from './core/AdvancedContentAnalyzer.js';
-import { MultiProviderAISystem, AIRequest, AIResponse } from './core/MultiProviderAISystem.js';
-import { SmartRecommendationEngine, RecommendationContext, SmartRecommendationResult } from './core/SmartRecommendationEngine.js';
-import { CompetitorResearchService, CompetitiveAnalysis } from './core/CompetitorResearchService.js';
-import { IndustryBenchmarkService, IndustryBenchmark } from './core/IndustryBenchmarkService.js';
-import { ContentGeneratorService, AdCopyRequest, AdCopyResult } from './content/ContentGeneratorService.js';
-import { logger } from '../../utils/logger.js';
-import { db as prisma } from '../../config/database.js';
+import { openAIService } from './core/OpenAIService';
+import { claudeService } from './core/ClaudeService';
+import { websiteAnalyzer, WebsiteContent, AnalysisError } from './core/WebsiteAnalyzer';
+import { AdvancedContentAnalyzer, AdvancedContentAnalysis } from './core/AdvancedContentAnalyzer';
+import { MultiProviderAISystem, AIRequest, AIResponse } from './core/MultiProviderAISystem';
+import { SmartRecommendationEngine, RecommendationContext, SmartRecommendationResult } from './core/SmartRecommendationEngine';
+import { CompetitorResearchService, CompetitiveAnalysis } from './core/CompetitorResearchService';
+import { IndustryBenchmarkService, IndustryBenchmark } from './core/IndustryBenchmarkService';
+import { ContentGeneratorService, AdCopyRequest, AdCopyResult } from './content/ContentGeneratorService';
+import { PerformanceAnalyticsService, CampaignPerformanceData, PerformanceAnalysisResult, PredictiveModelResult, OptimizationRecommendation, ROIPrediction } from './analytics/PerformanceAnalyticsService';
+import { ContinuousLearningService, PerformanceFeedback, UserBehaviorPattern, IndustryTrend, CrossClientInsight, LearningModelUpdate } from './analytics/ContinuousLearningService';
+import { logger } from '../../utils/logger';
+import { db as prisma } from '../../config/database';
 import type {
   BusinessClassification,
   BrandVoiceAnalysis,
   CampaignRecommendations
-} from './core/ClaudeService.js';
+} from './core/ClaudeService';
 
 export interface AIAnalysisResult {
   id: string;
@@ -75,6 +77,8 @@ export class AIServiceManager {
   
   // BETA phase services
   private contentGeneratorService: ContentGeneratorService;
+  private performanceAnalyticsService: PerformanceAnalyticsService;
+  private continuousLearningService: ContinuousLearningService;
 
   private constructor() {
     this.advancedContentAnalyzer = new AdvancedContentAnalyzer();
@@ -85,6 +89,8 @@ export class AIServiceManager {
     
     // BETA phase services
     this.contentGeneratorService = new ContentGeneratorService();
+    this.performanceAnalyticsService = PerformanceAnalyticsService.getInstance();
+    this.continuousLearningService = ContinuousLearningService.getInstance();
   }
 
   static getInstance(): AIServiceManager {
@@ -992,6 +998,266 @@ Return as JSON with personalized headline, copy, and reasoning.
           websiteAnalyzer: { status: 'error', error: 'Health check failed' }
         }
       };
+    }
+  }
+
+  // ============================================================================
+  // BETA.2 PHASE: Performance Analytics & Learning
+  // ============================================================================
+
+  /**
+   * BETA.2: Analyze campaign performance with AI insights
+   */
+  async analyzePerformance(campaignData: CampaignPerformanceData[]): Promise<PerformanceAnalysisResult> {
+    try {
+      logger.info('Starting performance analysis', {
+        campaignCount: campaignData.length
+      });
+
+      const result = await this.performanceAnalyticsService.analyzePerformance(campaignData);
+      
+      logger.info('Performance analysis completed', {
+        overallScore: result.overallScore,
+        grade: result.performanceGrade
+      });
+
+      return result;
+    } catch (error: any) {
+      logger.error('Performance analysis failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Generate predictive performance models
+   */
+  async generatePredictiveModel(campaignData: CampaignPerformanceData[]): Promise<PredictiveModelResult> {
+    try {
+      logger.info('Generating predictive performance model');
+
+      const result = await this.performanceAnalyticsService.generatePredictiveModel(campaignData);
+      
+      logger.info('Predictive model generated successfully');
+      return result;
+    } catch (error: any) {
+      logger.error('Predictive model generation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Generate optimization recommendations
+   */
+  async generateOptimizationRecommendations(campaignData: CampaignPerformanceData[]): Promise<OptimizationRecommendation[]> {
+    try {
+      logger.info('Generating optimization recommendations');
+
+      const result = await this.performanceAnalyticsService.generateOptimizationRecommendations(campaignData);
+      
+      logger.info('Optimization recommendations generated', {
+        recommendationCount: result.length
+      });
+
+      return result;
+    } catch (error: any) {
+      logger.error('Optimization recommendation generation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Predict ROI for different scenarios
+   */
+  async predictROI(campaignData: CampaignPerformanceData[], budgetScenarios: number[]): Promise<ROIPrediction> {
+    try {
+      logger.info('Generating ROI predictions', {
+        scenarioCount: budgetScenarios.length
+      });
+
+      const result = await this.performanceAnalyticsService.predictROI(campaignData, budgetScenarios);
+      
+      logger.info('ROI prediction completed');
+      return result;
+    } catch (error: any) {
+      logger.error('ROI prediction failed:', error);
+      throw error;
+    }
+  }
+
+  // ============================================================================
+  // BETA.2 PHASE: Continuous Learning System
+  // ============================================================================
+
+  /**
+   * BETA.2: Collect performance feedback for continuous learning
+   */
+  async collectPerformanceFeedback(
+    campaignId: string,
+    userId: string,
+    actualPerformance: any,
+    predictedPerformance: any
+  ): Promise<PerformanceFeedback> {
+    try {
+      logger.info('Collecting performance feedback for continuous learning', {
+        campaignId,
+        userId
+      });
+
+      const result = await this.continuousLearningService.collectPerformanceFeedback(
+        campaignId,
+        userId,
+        actualPerformance,
+        predictedPerformance
+      );
+      
+      logger.info('Performance feedback collected successfully');
+      return result;
+    } catch (error: any) {
+      logger.error('Performance feedback collection failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Process feedback pipeline for model improvements
+   */
+  async processFeedbackPipeline(): Promise<void> {
+    try {
+      logger.info('Processing feedback pipeline');
+
+      await this.continuousLearningService.processFeedbackPipeline();
+      
+      logger.info('Feedback pipeline processed successfully');
+    } catch (error: any) {
+      logger.error('Feedback pipeline processing failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Track user behavior patterns
+   */
+  async trackUserBehavior(
+    userId: string,
+    behaviorType: string,
+    behaviorData: any
+  ): Promise<UserBehaviorPattern> {
+    try {
+      logger.info('Tracking user behavior pattern', {
+        userId,
+        behaviorType
+      });
+
+      const result = await this.continuousLearningService.trackUserBehavior(
+        userId,
+        behaviorType,
+        behaviorData
+      );
+      
+      logger.info('User behavior tracked successfully');
+      return result;
+    } catch (error: any) {
+      logger.error('User behavior tracking failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Generate personalized recommendations based on behavior
+   */
+  async generatePersonalizedRecommendations(userId: string): Promise<any[]> {
+    try {
+      logger.info('Generating personalized recommendations', { userId });
+
+      const result = await this.continuousLearningService.generatePersonalizedRecommendations(userId);
+      
+      logger.info('Personalized recommendations generated', {
+        recommendationCount: result.length
+      });
+      return result;
+    } catch (error: any) {
+      logger.error('Personalized recommendation generation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Monitor industry trends for adaptation
+   */
+  async monitorIndustryTrends(): Promise<IndustryTrend[]> {
+    try {
+      logger.info('Monitoring industry trends');
+
+      const result = await this.continuousLearningService.monitorIndustryTrends();
+      
+      logger.info('Industry trends monitored', {
+        trendsDetected: result.length
+      });
+      return result;
+    } catch (error: any) {
+      logger.error('Industry trend monitoring failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Adapt to seasonal patterns
+   */
+  async adaptToSeasonalPatterns(industry: string, timeframe: string): Promise<any> {
+    try {
+      logger.info('Adapting to seasonal patterns', {
+        industry,
+        timeframe
+      });
+
+      const result = await this.continuousLearningService.adaptToSeasonalPatterns(industry, timeframe);
+      
+      logger.info('Seasonal adaptation completed');
+      return result;
+    } catch (error: any) {
+      logger.error('Seasonal pattern adaptation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Aggregate anonymized cross-client data
+   */
+  async aggregateAnonymizedData(): Promise<CrossClientInsight[]> {
+    try {
+      logger.info('Aggregating anonymized cross-client data');
+
+      const result = await this.continuousLearningService.aggregateAnonymizedData();
+      
+      logger.info('Cross-client data aggregated', {
+        insightsGenerated: result.length
+      });
+      return result;
+    } catch (error: any) {
+      logger.error('Cross-client data aggregation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * BETA.2: Generate collective intelligence recommendations
+   */
+  async generateCollectiveIntelligence(industry: string, campaignType: string): Promise<any[]> {
+    try {
+      logger.info('Generating collective intelligence', {
+        industry,
+        campaignType
+      });
+
+      const result = await this.continuousLearningService.generateCollectiveIntelligence(industry, campaignType);
+      
+      logger.info('Collective intelligence generated', {
+        recommendationCount: result.length
+      });
+      return result;
+    } catch (error: any) {
+      logger.error('Collective intelligence generation failed:', error);
+      throw error;
     }
   }
 
