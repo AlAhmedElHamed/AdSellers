@@ -1,9 +1,9 @@
 import { Router, Request, Response } from 'express';
-import { asyncHandler } from '../middleware/errorHandler.js';
-import { authenticate, authRateLimit } from '../middleware/auth.js';
-import { AuthService } from '../services/AuthService.js';
-import { AuthenticatedRequest, LoginRequest, RegisterRequest, PasswordResetRequest, PasswordResetConfirm } from '../types/auth.js';
-import { logger } from '../utils/logger.js';
+import { asyncHandler } from '../middleware/errorHandler';
+import { authenticate, authRateLimit } from '../middleware/auth';
+import { AuthService } from '../services/AuthService';
+import { AuthenticatedRequest, LoginRequest, RegisterRequest, PasswordResetRequest, PasswordResetConfirm } from '../types/auth';
+import { logger } from '../utils/logger';
 
 const router = Router();
 
@@ -150,7 +150,7 @@ router.get('/me', authenticate as any, asyncHandler(async (req: AuthenticatedReq
 
 // Social OAuth routes
 import passport from 'passport';
-import { getAvailableProviders, isProviderConfigured } from '../config/passport.js';
+import { getAvailableProviders, isProviderConfigured } from '../config/passport';
 
 /**
  * @route GET /api/auth/providers

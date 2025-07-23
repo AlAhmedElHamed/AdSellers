@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth';
 import { rateLimit } from 'express-rate-limit';
-import aiController from '../controllers/aiController.js';
+import { trackAIUsage, checkBudgetLimits, requireTier } from '../middleware/usageTracking';
+import aiController from '../controllers/aiController';
 const {
   analyzeWebsite,
   quickAnalyze,
@@ -23,13 +24,28 @@ const {
   generateAdCopy,
   generateCreativeAssetSuggestions,
   optimizeAdCopyForAudience,
-  generatePersonalizedContent
+  generatePersonalizedContent,
+  // BETA.2 Phase methods
+  analyzePerformance,
+  generatePredictiveModel,
+  generateOptimizationRecommendations,
+  predictROI,
+  // BETA.2 Continuous Learning methods
+  collectPerformanceFeedback,
+  processFeedbackPipeline,
+  trackUserBehavior,
+  generatePersonalizedRecommendations,
+  monitorIndustryTrends,
+  adaptToSeasonalPatterns,
+  aggregateAnonymizedData,
+  generateCollectiveIntelligence
 } = aiController;
 
 const router = Router();
 
-// Apply authentication to all AI routes
+// Apply authentication and budget checks to all AI routes
 router.use(authenticate as any);
+router.use(checkBudgetLimits('ai-services') as any);
 
 // Rate limiting for AI endpoints
 const aiRateLimit = rateLimit({
@@ -77,6 +93,7 @@ router.post(
   '/analyze',
   authenticate as any,
   comprehensiveAnalysisRateLimit,
+  trackAIUsage('analysis', 'website_analysis'),
   analyzeWebsite as any
 );
 
@@ -90,6 +107,7 @@ router.post(
   '/quick-analyze',
   authenticate as any,
   quickAnalysisRateLimit,
+  trackAIUsage('analysis', 'quick_analysis'),
   quickAnalyze as any
 );
 
@@ -150,6 +168,7 @@ router.post(
   '/openai/recommendations',
   authenticate as any,
   aiRateLimit,
+  trackAIUsage('openai', 'recommendations'),
   generateOpenAIRecommendations as any
 );
 
@@ -163,6 +182,7 @@ router.post(
   '/openai/analyze',
   authenticate as any,
   aiRateLimit,
+  trackAIUsage('openai', 'analyze'),
   analyzeWithOpenAI as any
 );
 
@@ -318,6 +338,162 @@ router.post(
   authenticate as any,
   aiRateLimit,
   generatePersonalizedContent as any
+);
+
+// BETA.2 PHASE ROUTES - Performance Analytics
+
+/**
+ * @route POST /api/ai/beta2/analyze-performance
+ * @desc Analyze campaign performance data
+ * @access Private
+ * @body { request: PerformanceAnalysisRequest }
+ */
+router.post(
+  '/beta2/analyze-performance',
+  authenticate as any,
+  aiRateLimit,
+  analyzePerformance as any
+);
+
+/**
+ * @route POST /api/ai/beta2/generate-predictive-model
+ * @desc Generate predictive models for campaign performance
+ * @access Private
+ * @body { request: PredictiveModelRequest }
+ */
+router.post(
+  '/beta2/generate-predictive-model',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  generatePredictiveModel as any
+);
+
+/**
+ * @route POST /api/ai/beta2/optimization-recommendations
+ * @desc Generate optimization recommendations based on performance data
+ * @access Private
+ * @body { request: OptimizationRequest }
+ */
+router.post(
+  '/beta2/optimization-recommendations',
+  authenticate as any,
+  aiRateLimit,
+  generateOptimizationRecommendations as any
+);
+
+/**
+ * @route POST /api/ai/beta2/predict-roi
+ * @desc Predict ROI for campaign scenarios
+ * @access Private
+ * @body { request: ROIPredictionRequest }
+ */
+router.post(
+  '/beta2/predict-roi',
+  authenticate as any,
+  aiRateLimit,
+  predictROI as any
+);
+
+// BETA.2 PHASE ROUTES - Continuous Learning System
+
+/**
+ * @route POST /api/ai/beta2/collect-feedback
+ * @desc Collect performance feedback for continuous learning
+ * @access Private
+ * @body { campaignId: string, actualPerformance: any, predictedPerformance: any }
+ */
+router.post(
+  '/beta2/collect-feedback',
+  authenticate as any,
+  aiRateLimit,
+  collectPerformanceFeedback as any
+);
+
+/**
+ * @route POST /api/ai/beta2/process-feedback
+ * @desc Process feedback pipeline for model improvements
+ * @access Private
+ */
+router.post(
+  '/beta2/process-feedback',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  processFeedbackPipeline as any
+);
+
+/**
+ * @route POST /api/ai/beta2/track-behavior
+ * @desc Track user behavior patterns
+ * @access Private
+ * @body { behaviorType: string, behaviorData: any }
+ */
+router.post(
+  '/beta2/track-behavior',
+  authenticate as any,
+  aiRateLimit,
+  trackUserBehavior as any
+);
+
+/**
+ * @route GET /api/ai/beta2/personalized-recommendations
+ * @desc Generate personalized recommendations based on behavior
+ * @access Private
+ */
+router.get(
+  '/beta2/personalized-recommendations',
+  authenticate as any,
+  aiRateLimit,
+  generatePersonalizedRecommendations as any
+);
+
+/**
+ * @route GET /api/ai/beta2/industry-trends
+ * @desc Monitor industry trends for adaptation
+ * @access Private
+ */
+router.get(
+  '/beta2/industry-trends',
+  authenticate as any,
+  aiRateLimit,
+  monitorIndustryTrends as any
+);
+
+/**
+ * @route POST /api/ai/beta2/seasonal-adaptation
+ * @desc Adapt to seasonal patterns
+ * @access Private
+ * @body { industry: string, timeframe: string }
+ */
+router.post(
+  '/beta2/seasonal-adaptation',
+  authenticate as any,
+  aiRateLimit,
+  adaptToSeasonalPatterns as any
+);
+
+/**
+ * @route GET /api/ai/beta2/cross-client-insights
+ * @desc Aggregate anonymized cross-client data
+ * @access Private
+ */
+router.get(
+  '/beta2/cross-client-insights',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  aggregateAnonymizedData as any
+);
+
+/**
+ * @route POST /api/ai/beta2/collective-intelligence
+ * @desc Generate collective intelligence recommendations
+ * @access Private
+ * @body { industry: string, campaignType: string }
+ */
+router.post(
+  '/beta2/collective-intelligence',
+  authenticate as any,
+  aiRateLimit,
+  generateCollectiveIntelligence as any
 );
 
 export default router;

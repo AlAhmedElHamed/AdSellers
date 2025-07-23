@@ -94,6 +94,58 @@
             </ul>
           </li>
 
+          <!-- AI Intelligence -->
+          <li class="menu-header small">
+            <span class="menu-header-text" data-i18n="AI Intelligence">AI Intelligence</span>
+          </li>
+          
+          <li class="menu-item" :class="{ 
+            active: $route.path.startsWith('/ai'),
+            open: $route.path.startsWith('/ai')
+          }">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+              <i class="menu-icon icon-base ti tabler-brain"></i>
+              <div data-i18n="AI Intelligence">AI Intelligence</div>
+            </a>
+            <ul class="menu-sub">
+              <li class="menu-item" :class="{ active: $route.name === 'AIDashboard' }">
+                <router-link to="/ai" class="menu-link">
+                  <div data-i18n="Dashboard">Dashboard</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'AIAnalysis' }">
+                <router-link to="/ai/analysis" class="menu-link">
+                  <div data-i18n="Website Analysis">Website Analysis</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'AdCopyGenerator' }">
+                <router-link to="/ai/ad-copy-generator" class="menu-link">
+                  <div data-i18n="Ad Copy Generator">Ad Copy Generator</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'CreativeAssetSuggestions' }">
+                <router-link to="/ai/creative-asset-suggestions" class="menu-link">
+                  <div data-i18n="Creative Assets">Creative Assets</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'PerformanceAnalytics' }">
+                <router-link to="/ai/performance-analytics" class="menu-link">
+                  <div data-i18n="Performance Analytics">Performance Analytics</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'ContinuousLearning' }">
+                <router-link to="/ai/continuous-learning" class="menu-link">
+                  <div data-i18n="Continuous Learning">Continuous Learning</div>
+                </router-link>
+              </li>
+              <li class="menu-item" :class="{ active: $route.name === 'ABTestingIntelligence' }">
+                <router-link to="/ai/ab-testing-intelligence" class="menu-link">
+                  <div data-i18n="A/B Testing Intelligence">A/B Testing Intelligence</div>
+                </router-link>
+              </li>
+            </ul>
+          </li>
+
           <!-- Team -->
           <li class="menu-header small" v-if="hasTeam">
             <span class="menu-header-text" data-i18n="Team">Team</span>

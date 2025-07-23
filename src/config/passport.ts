@@ -8,10 +8,10 @@ import { Strategy as LinkedInStrategy } from 'passport-linkedin-oauth2';
 // @ts-ignore
 import { Strategy as TwitterStrategy } from 'passport-twitter';
 import { PrismaClient } from '@prisma/client';
-import { config } from './index.js';
-import { logger } from '../utils/logger.js';
-import { AuthService } from '../services/AuthService.js';
-import { SocialAuthProfile } from '../types/auth.js';
+import { config } from './index';
+import { logger } from '../utils/logger';
+import { AuthService } from '../services/AuthService';
+import { SocialAuthProfile } from '../types/auth';
 
 const prisma = new PrismaClient();
 

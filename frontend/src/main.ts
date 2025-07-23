@@ -10,6 +10,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 
 // Import CoreUI Icons
 import '@coreui/icons/css/free.min.css'
+import { iconsSet as icons } from './assets/icons'
 
 // Import animations
 import 'animate.css'
@@ -48,6 +49,9 @@ const head = createHead()
 app.use(pinia)
 app.use(router)
 app.use(head)
+
+// Provide icons globally
+app.provide('icons', icons)
 
 // Install custom plugins
 app.use(i18nPlugin)

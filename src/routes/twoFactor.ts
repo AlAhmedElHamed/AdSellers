@@ -1,9 +1,9 @@
 import { Router, Request, Response } from 'express';
-import { asyncHandler } from '../middleware/errorHandler.js';
-import { authenticate } from '../middleware/auth.js';
-import { TwoFactorService } from '../services/TwoFactorService.js';
-import { AuthenticatedRequest } from '../types/auth.js';
-import { logger } from '../utils/logger.js';
+import { asyncHandler } from '../middleware/errorHandler';
+import { authenticate } from '../middleware/auth';
+import { TwoFactorService } from '../services/TwoFactorService';
+import { AuthenticatedRequest } from '../types/auth';
+import { logger } from '../utils/logger';
 
 const router = Router();
 

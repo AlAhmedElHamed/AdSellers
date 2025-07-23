@@ -1,9 +1,9 @@
-import { MultiProviderAISystem, AIRequest } from './MultiProviderAISystem.js';
-import { AdvancedContentAnalyzer, AdvancedContentAnalysis } from './AdvancedContentAnalyzer.js';
-import { CompetitorResearchService, CompetitiveAnalysis } from './CompetitorResearchService.js';
-import { IndustryBenchmarkService, IndustryBenchmark } from './IndustryBenchmarkService.js';
-import { WebsiteContent } from './WebsiteAnalyzer.js';
-import { logger } from '../../../utils/logger.js';
+import { MultiProviderAISystem, AIRequest } from './MultiProviderAISystem';
+import { AdvancedContentAnalyzer, AdvancedContentAnalysis } from './AdvancedContentAnalyzer';
+import { CompetitorResearchService, CompetitiveAnalysis } from './CompetitorResearchService';
+import { IndustryBenchmarkService, IndustryBenchmark } from './IndustryBenchmarkService';
+import { WebsiteContent } from './WebsiteAnalyzer';
+import { logger } from '../../../utils/logger';
 
 export interface CampaignRecommendation {
   id: string;

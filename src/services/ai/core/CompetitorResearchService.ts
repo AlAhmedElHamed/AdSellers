@@ -1,7 +1,7 @@
-import { OpenAIService } from './OpenAIService.js';
-import { WebsiteAnalyzer, WebsiteContent } from './WebsiteAnalyzer.js';
-import { logger } from '../../../utils/logger.js';
-import { config } from '../../../config/index.js';
+import { OpenAIService } from './OpenAIService';
+import { WebsiteAnalyzer, WebsiteContent } from './WebsiteAnalyzer';
+import { logger } from '../../../utils/logger';
+import { config } from '../../../config/index';
 
 export interface CompetitorInfo {
   name: string;

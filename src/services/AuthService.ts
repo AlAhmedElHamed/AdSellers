@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
-import { JWTService } from '../utils/jwt.js';
-import { PasswordService } from '../utils/password.js';
-import { logger } from '../utils/logger.js';
+import { JWTService } from '../utils/jwt';
+import { PasswordService } from '../utils/password';
+import { logger } from '../utils/logger';
 import { 
   User, 
   LoginRequest, 
@@ -12,7 +12,7 @@ import {
   PasswordResetConfirm,
   AuthError,
   AuthErrorCodes
-} from '../types/auth.js';
+} from '../types/auth';
 
 const prisma = new PrismaClient();
 

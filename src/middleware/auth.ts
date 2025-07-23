@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { JWTService } from '../utils/jwt.js';
-import { logger } from '../utils/logger.js';
-import { AuthenticatedRequest, AuthError, AuthErrorCodes } from '../types/auth.js';
-import { AppError } from './errorHandler.js';
+import { JWTService } from '../utils/jwt';
+import { logger } from '../utils/logger';
+import { AuthenticatedRequest, AuthError, AuthErrorCodes } from '../types/auth';
+import { AppError } from './errorHandler';
 
 const prisma = new PrismaClient();
 

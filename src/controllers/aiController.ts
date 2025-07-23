@@ -1,7 +1,7 @@
 import { Response } from 'express';
-import { AuthenticatedRequest } from '../types/auth.js';
-import { aiServiceManager } from '../services/ai/AIServiceManager.js';
-import { logger } from '../utils/logger.js';
+import { AuthenticatedRequest } from '../types/auth';
+import { aiServiceManager } from '../services/ai/AIServiceManager';
+import { logger } from '../utils/logger';
 import { z } from 'zod';
 
 // Validation schemas
@@ -925,6 +925,493 @@ export const generatePersonalizedContent = async (req: AuthenticatedRequest, res
   }
 };
 
+// ============================================================================
+// BETA.2 PHASE: Performance Analytics & Learning
+// ============================================================================
+
+/**
+ * BETA.2: Analyze campaign performance with AI insights
+ */
+export const analyzePerformance = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { campaignData } = req.body;
+    const userId = req.user?.id;
+
+    if (!campaignData || !Array.isArray(campaignData) || campaignData.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Campaign data array is required'
+      });
+    }
+
+    logger.info('Performance analysis request received', {
+      campaignCount: campaignData.length,
+      userId
+    });
+
+    const analysis = await aiServiceManager.analyzePerformance(campaignData);
+
+    res.json({
+      success: true,
+      data: analysis
+    });
+
+  } catch (error: any) {
+    logger.error('Performance analysis failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to analyze performance',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Generate predictive performance models
+ */
+export const generatePredictiveModel = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { campaignData } = req.body;
+    const userId = req.user?.id;
+
+    if (!campaignData || !Array.isArray(campaignData) || campaignData.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Campaign data array is required'
+      });
+    }
+
+    logger.info('Predictive model generation request received', {
+      campaignCount: campaignData.length,
+      userId
+    });
+
+    const predictions = await aiServiceManager.generatePredictiveModel(campaignData);
+
+    res.json({
+      success: true,
+      data: predictions
+    });
+
+  } catch (error: any) {
+    logger.error('Predictive model generation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate predictive model',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Generate optimization recommendations
+ */
+export const generateOptimizationRecommendations = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { campaignData } = req.body;
+    const userId = req.user?.id;
+
+    if (!campaignData || !Array.isArray(campaignData) || campaignData.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Campaign data array is required'
+      });
+    }
+
+    logger.info('Optimization recommendations request received', {
+      campaignCount: campaignData.length,
+      userId
+    });
+
+    const recommendations = await aiServiceManager.generateOptimizationRecommendations(campaignData);
+
+    res.json({
+      success: true,
+      data: recommendations
+    });
+
+  } catch (error: any) {
+    logger.error('Optimization recommendations failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate optimization recommendations',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Predict ROI for different scenarios
+ */
+export const predictROI = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { campaignData, budgetScenarios } = req.body;
+    const userId = req.user?.id;
+
+    if (!campaignData || !Array.isArray(campaignData) || campaignData.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Campaign data array is required'
+      });
+    }
+
+    if (!budgetScenarios || !Array.isArray(budgetScenarios) || budgetScenarios.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Budget scenarios array is required'
+      });
+    }
+
+    logger.info('ROI prediction request received', {
+      campaignCount: campaignData.length,
+      scenarioCount: budgetScenarios.length,
+      userId
+    });
+
+    const roiPrediction = await aiServiceManager.predictROI(campaignData, budgetScenarios);
+
+    res.json({
+      success: true,
+      data: roiPrediction
+    });
+
+  } catch (error: any) {
+    logger.error('ROI prediction failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to predict ROI',
+      message: error.message
+    });
+  }
+};
+
+// ============================================================================
+// BETA.2 PHASE: Continuous Learning System Controllers
+// ============================================================================
+
+/**
+ * BETA.2: Collect performance feedback for continuous learning
+ */
+export const collectPerformanceFeedback = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { campaignId, actualPerformance, predictedPerformance } = req.body;
+    const userId = req.user?.id;
+
+    if (!campaignId || !actualPerformance || !predictedPerformance) {
+      return res.status(400).json({
+        success: false,
+        error: 'Campaign ID, actual performance, and predicted performance are required'
+      });
+    }
+
+    logger.info('Performance feedback collection request received', {
+      campaignId,
+      userId
+    });
+
+    const feedback = await aiServiceManager.collectPerformanceFeedback(
+      campaignId,
+      userId!,
+      actualPerformance,
+      predictedPerformance
+    );
+
+    res.json({
+      success: true,
+      data: feedback
+    });
+
+  } catch (error: any) {
+    logger.error('Performance feedback collection failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to collect performance feedback',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Process feedback pipeline for model improvements
+ */
+export const processFeedbackPipeline = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    logger.info('Feedback pipeline processing request received', { userId });
+
+    await aiServiceManager.processFeedbackPipeline();
+
+    res.json({
+      success: true,
+      message: 'Feedback pipeline processed successfully'
+    });
+
+  } catch (error: any) {
+    logger.error('Feedback pipeline processing failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to process feedback pipeline',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Track user behavior patterns
+ */
+export const trackUserBehavior = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { behaviorType, behaviorData } = req.body;
+    const userId = req.user?.id;
+
+    if (!behaviorType || !behaviorData) {
+      return res.status(400).json({
+        success: false,
+        error: 'Behavior type and behavior data are required'
+      });
+    }
+
+    logger.info('User behavior tracking request received', {
+      behaviorType,
+      userId
+    });
+
+    const behaviorPattern = await aiServiceManager.trackUserBehavior(
+      userId!,
+      behaviorType,
+      behaviorData
+    );
+
+    res.json({
+      success: true,
+      data: behaviorPattern
+    });
+
+  } catch (error: any) {
+    logger.error('User behavior tracking failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to track user behavior',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Generate personalized recommendations based on behavior
+ */
+export const generatePersonalizedRecommendations = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    logger.info('Personalized recommendations request received', { userId });
+
+    const recommendations = await aiServiceManager.generatePersonalizedRecommendations(userId!);
+
+    res.json({
+      success: true,
+      data: recommendations
+    });
+
+  } catch (error: any) {
+    logger.error('Personalized recommendations generation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate personalized recommendations',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Monitor industry trends for adaptation
+ */
+export const monitorIndustryTrends = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    logger.info('Industry trends monitoring request received', { userId });
+
+    const trends = await aiServiceManager.monitorIndustryTrends();
+
+    res.json({
+      success: true,
+      data: trends
+    });
+
+  } catch (error: any) {
+    logger.error('Industry trends monitoring failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to monitor industry trends',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Adapt to seasonal patterns
+ */
+export const adaptToSeasonalPatterns = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { industry, timeframe } = req.body;
+    const userId = req.user?.id;
+
+    if (!industry || !timeframe) {
+      return res.status(400).json({
+        success: false,
+        error: 'Industry and timeframe are required'
+      });
+    }
+
+    logger.info('Seasonal adaptation request received', {
+      industry,
+      timeframe,
+      userId
+    });
+
+    const adaptation = await aiServiceManager.adaptToSeasonalPatterns(industry, timeframe);
+
+    res.json({
+      success: true,
+      data: adaptation
+    });
+
+  } catch (error: any) {
+    logger.error('Seasonal adaptation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to adapt to seasonal patterns',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Aggregate anonymized cross-client data
+ */
+export const aggregateAnonymizedData = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    logger.info('Cross-client data aggregation request received', { userId });
+
+    const insights = await aiServiceManager.aggregateAnonymizedData();
+
+    res.json({
+      success: true,
+      data: insights
+    });
+
+  } catch (error: any) {
+    logger.error('Cross-client data aggregation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to aggregate cross-client data',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * BETA.2: Generate collective intelligence recommendations
+ */
+export const generateCollectiveIntelligence = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { industry, campaignType } = req.body;
+    const userId = req.user?.id;
+
+    if (!industry || !campaignType) {
+      return res.status(400).json({
+        success: false,
+        error: 'Industry and campaign type are required'
+      });
+    }
+
+    logger.info('Collective intelligence request received', {
+      industry,
+      campaignType,
+      userId
+    });
+
+    const intelligence = await aiServiceManager.generateCollectiveIntelligence(industry, campaignType);
+
+    res.json({
+      success: true,
+      data: intelligence
+    });
+
+  } catch (error: any) {
+    logger.error('Collective intelligence generation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate collective intelligence',
+      message: error.message
+    });
+  }
+};
+
 // Export all controller functions
 export default {
   analyzeWebsite,
@@ -948,5 +1435,19 @@ export default {
   generateAdCopy,
   generateCreativeAssetSuggestions,
   optimizeAdCopyForAudience,
-  generatePersonalizedContent
+  generatePersonalizedContent,
+  // BETA.2 Phase endpoints
+  analyzePerformance,
+  generatePredictiveModel,
+  generateOptimizationRecommendations,
+  predictROI,
+  // BETA.2 Continuous Learning endpoints
+  collectPerformanceFeedback,
+  processFeedbackPipeline,
+  trackUserBehavior,
+  generatePersonalizedRecommendations,
+  monitorIndustryTrends,
+  adaptToSeasonalPatterns,
+  aggregateAnonymizedData,
+  generateCollectiveIntelligence
 };

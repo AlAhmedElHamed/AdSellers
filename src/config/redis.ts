@@ -1,6 +1,6 @@
 import Redis from 'ioredis';
-import { config } from './index.js';
-import { logger } from '../utils/logger.js';
+import { config } from './index';
+import { logger } from '../utils/logger';
 
 // Redis client instances
 let redisClient: Redis;

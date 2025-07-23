@@ -1,7 +1,7 @@
 import Queue from 'bull';
-import { getRedisClient } from './redis.js';
-import { config } from './index.js';
-import { logger } from '../utils/logger.js';
+import { getRedisClient } from './redis';
+import { config } from './index';
+import { logger } from '../utils/logger';
 
 // Queue instances
 const queues: Map<string, Queue.Queue> = new Map();

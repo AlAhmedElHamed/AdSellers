@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
-import { logger } from './logger.js';
+import { logger } from './logger';
 
 export class PasswordService {
   private static readonly SALT_ROUNDS = 12;

@@ -1,7 +1,7 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
-import { config } from './index.js';
-import { logger } from '../utils/logger.js';
+import { config } from './index';
+import { logger } from '../utils/logger';
 
 let io: SocketIOServer;
 

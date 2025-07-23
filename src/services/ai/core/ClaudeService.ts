@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { config } from '../../../config/index.js';
-import { logger } from '../../../utils/logger.js';
-import { WebsiteContent } from './WebsiteAnalyzer.js';
+import { config } from '../../../config/index';
+import { logger } from '../../../utils/logger';
+import { WebsiteContent } from './WebsiteAnalyzer';
 
 export interface ClaudeAnalysisRequest {
   websiteContent: WebsiteContent;

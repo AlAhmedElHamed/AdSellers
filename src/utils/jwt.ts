@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
-import { config } from '../config/index.js';
-import { JwtPayload, AuthError, AuthErrorCodes } from '../types/auth.js';
-import { logger } from './logger.js';
+import { config } from '../config/index';
+import { JwtPayload, AuthError, AuthErrorCodes } from '../types/auth';
+import { logger } from './logger';
 
 export class JWTService {
   private static readonly ACCESS_TOKEN_EXPIRY = '15m';
