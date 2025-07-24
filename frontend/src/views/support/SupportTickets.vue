@@ -669,7 +669,7 @@ const toggleSelectAll = () => {
 
 const bulkAssign = () => {
   // Implementation for bulk assign
-  console.log('Bulk assign tickets:', selectedTickets.value)
+  // Bulk assign tickets
 }
 
 const bulkClose = async () => {

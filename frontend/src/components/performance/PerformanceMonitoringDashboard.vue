@@ -409,14 +409,14 @@ const performanceService = {
     }
   },
   async runOptimizations(): Promise<void> {
-    console.log('Running performance optimizations...')
+    // Running performance optimizations
   }
 }
 
 // Mock notification store
 const notificationStore = {
   addNotification: (notification: any) => {
-    console.log('Notification:', notification)
+    // Notification sent
   }
 }
 

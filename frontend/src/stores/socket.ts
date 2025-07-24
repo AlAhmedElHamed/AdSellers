@@ -62,7 +62,7 @@ export const useSocketStore = defineStore('socket', () => {
       setupEventListeners()
 
     } catch (err: any) {
-      console.error('Socket connection error:', err)
+      // Socket connection error
       error.value = err.message
       connecting.value = false
     }
@@ -83,7 +83,7 @@ export const useSocketStore = defineStore('socket', () => {
     if (socket.value?.connected) {
       socket.value.emit(event, data)
     } else {
-      console.warn('Socket not connected, cannot emit event:', event)
+      // Socket not connected, cannot emit event
     }
   }
 
@@ -106,7 +106,7 @@ export const useSocketStore = defineStore('socket', () => {
 
     // Connection events
     socket.value.on('connect', () => {
-      console.log('Socket connected')
+      // Socket connected
       connected.value = true
       connecting.value = false
       error.value = null
@@ -114,7 +114,7 @@ export const useSocketStore = defineStore('socket', () => {
     })
 
     socket.value.on('disconnect', (reason) => {
-      console.log('Socket disconnected:', reason)
+      // Socket disconnected
       connected.value = false
       connecting.value = false
       
@@ -125,7 +125,7 @@ export const useSocketStore = defineStore('socket', () => {
     })
 
     socket.value.on('connect_error', (err) => {
-      console.error('Socket connection error:', err)
+      // Socket connection error
       connected.value = false
       connecting.value = false
       error.value = err.message
@@ -133,7 +133,7 @@ export const useSocketStore = defineStore('socket', () => {
     })
 
     socket.value.on('reconnect', (attemptNumber) => {
-      console.log('Socket reconnected after', attemptNumber, 'attempts')
+      // Socket reconnected
       connected.value = true
       connecting.value = false
       error.value = null
@@ -141,18 +141,18 @@ export const useSocketStore = defineStore('socket', () => {
     })
 
     socket.value.on('reconnect_attempt', (attemptNumber) => {
-      console.log('Socket reconnection attempt:', attemptNumber)
+      // Socket reconnection attempt
       connecting.value = true
       reconnectAttempts.value = attemptNumber
     })
 
     socket.value.on('reconnect_error', (err) => {
-      console.error('Socket reconnection error:', err)
+      // Socket reconnection error
       error.value = err.message
     })
 
     socket.value.on('reconnect_failed', () => {
-      console.error('Socket reconnection failed')
+      // Socket reconnection failed
       connecting.value = false
       error.value = 'Failed to reconnect after maximum attempts'
     })
@@ -164,23 +164,23 @@ export const useSocketStore = defineStore('socket', () => {
 
     socket.value.on('campaign_update', (data) => {
       // Handle campaign updates
-      console.log('Campaign update received:', data)
+      // Campaign update received
     })
 
     socket.value.on('lead_update', (data) => {
       // Handle lead updates
-      console.log('Lead update received:', data)
+      // Lead update received
     })
 
     socket.value.on('system_alert', (data) => {
       // Handle system alerts
-      console.log('System alert received:', data)
+      // System alert received
       notificationStore.warning(data.message)
     })
 
     socket.value.on('user_activity', (data) => {
       // Handle user activity updates
-      console.log('User activity received:', data)
+      // User activity received
     })
   }
 

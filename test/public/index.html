@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdSellers Test Suite Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .test-output {
+            background: #1e1e1e;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        .log-timestamp {
+            color: #888;
+            font-size: 0.9em;
+        }
+        .log-error {
+            color: #ff6b6b;
+        }
+        .log-success {
+            color: #51cf66;
+        }
+        .log-warning {
+            color: #ffd43b;
+        }
+        .log-info {
+            color: #74c0fc;
+        }
+        .status-badge {
+            font-size: 0.8em;
+            padding: 4px 8px;
+        }
+        .metric-card {
+            transition: transform 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+        .recommendation-card {
+            border-left: 4px solid #007bff;
+        }
+        .recommendation-card.high {
+            border-left-color: #dc3545;
+        }
+        .recommendation-card.medium {
+            border-left-color: #ffc107;
+        }
+        .recommendation-card.low {
+            border-left-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-bug"></i> AdSellers Test Suite Dashboard
+            </span>
+            <div class="d-flex">
+                <button id="runTestsBtn" class="btn btn-primary me-2">
+                    <i class="fas fa-play"></i> Run Tests
+                </button>
+                <button id="refreshLogsBtn" class="btn btn-outline-light">
+                    <i class="fas fa-refresh"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Status Row -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-info" id="statusAlert" style="display: none;">
+                    <i class="fas fa-info-circle"></i> <span id="statusMessage">Ready to run tests</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card metric-card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 id="totalFiles">0</h4>
+                                <p class="mb-0">Total Files</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-file-code fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 id="passedTests">0</h4>
+                                <p class="mb-0">Passed</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 id="warnings">0</h4>
+                                <p class="mb-0">Warnings</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card bg-danger text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 id="errors">0</h4>
+                                <p class="mb-0">Errors</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-times-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Test Output -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-terminal"></i> Test Output</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="testOutput" class="test-output">
+                            <div class="log-entry">
+                                <span class="log-timestamp">[Ready]</span> 
+                                <span class="log-info">Click "Run Tests" to start the automated test suite</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test History -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Test History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="testHistory">
+                            <p class="text-muted">No test history available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations & Details -->
+            <div class="col-md-4">
+                <!-- Current Test Details -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Test Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="testDetails">
+                            <p class="text-muted">Run tests to see detailed analysis</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recommendations</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recommendations">
+                            <p class="text-muted">Run tests to get recommendations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Results Modal -->
+    <div class="modal fade" id="testResultsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detailed Test Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="detailedResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

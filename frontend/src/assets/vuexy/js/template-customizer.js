@@ -499,32 +499,58 @@ class TemplateCustomizer {
         ? 'custom-option custom-option-icon'
         : 'custom-option custom-option-image custom-option-image-radio'
 
-      // Create the inner HTML structure
-      divElement.innerHTML = `
-        <div class="form-check ${optionClass} mb-0">
-          <label class="form-check-label custom-option-content p-0" for="${inputName}${nameVal}">
-            <span class="custom-option-body mb-0 scaleX-n1-rtl"></span>
-          </label>
-          <input
-            name="${inputName}"
-            class="form-check-input d-none"
-            type="radio"
-            value="${nameVal}"
-            id="${inputName}${nameVal}" />
-        </div>
-        <label class="form-check-label small text-nowrap text-body" for="${inputName}${nameVal}">${title}</label>
-      `
+      // Create the inner structure using safe DOM methods
+      const formCheckDiv = document.createElement('div')
+      formCheckDiv.className = `form-check ${optionClass} mb-0`
+      
+      const label = document.createElement('label')
+      label.className = 'form-check-label custom-option-content p-0'
+      label.setAttribute('for', `${inputName}${nameVal}`)
+      
+      const span = document.createElement('span')
+      span.className = 'custom-option-body mb-0 scaleX-n1-rtl'
+      label.appendChild(span)
+      
+      const input = document.createElement('input')
+      input.name = inputName
+      input.className = 'form-check-input d-none'
+      input.type = 'radio'
+      input.value = nameVal
+      input.id = `${inputName}${nameVal}`
+      
+      formCheckDiv.appendChild(label)
+      formCheckDiv.appendChild(input)
+      
+      const titleLabel = document.createElement('label')
+      titleLabel.className = 'form-check-label small text-nowrap text-body'
+      titleLabel.setAttribute('for', `${inputName}${nameVal}`)
+      titleLabel.textContent = title
+      
+      divElement.appendChild(formCheckDiv)
+      divElement.appendChild(titleLabel)
 
       if (isIcon) {
-        // If it's an icon, insert the icon HTML directly
-        divElement.querySelector('.custom-option-body').innerHTML = image
+        // If it's an icon, insert the icon HTML safely
+        const optionBody = divElement.querySelector('.custom-option-body')
+        const parser = new DOMParser()
+        const doc = parser.parseFromString(image, 'text/html')
+        const iconElement = doc.body.firstChild
+        if (iconElement) {
+          optionBody.appendChild(iconElement.cloneNode(true))
+        }
       } else {
         // Otherwise, assume it's an SVG file name and fetch its content
         fetch(`${assetsPath}img/customizer/${image}`)
           .then(response => response.text())
           .then(svgContent => {
-            // Insert the SVG content into the HTML
-            divElement.querySelector('.custom-option-body').innerHTML = svgContent
+            // Insert the SVG content safely
+            const optionBody = divElement.querySelector('.custom-option-body')
+            const parser = new DOMParser()
+            const doc = parser.parseFromString(svgContent, 'image/svg+xml')
+            const svgElement = doc.documentElement
+            if (svgElement && svgElement.nodeName === 'svg') {
+              optionBody.appendChild(svgElement.cloneNode(true))
+            }
           })
           .catch(error => console.error('Error loading SVG:', error))
       }
@@ -961,7 +987,13 @@ class TemplateCustomizer {
 
   _getElementFromString(str) {
     const wrapper = document.createElement('div')
-    wrapper.innerHTML = str
+    // Use DOMParser for safer HTML parsing
+    const parser = new DOMParser()
+    const doc = parser.parseFromString(str, 'text/html')
+    const element = doc.body.firstChild
+    if (element) {
+      wrapper.appendChild(element.cloneNode(true))
+    }
     return wrapper.firstChild
   }
 

@@ -564,7 +564,7 @@ const submitOfflineMessage = async () => {
   submittingOffline.value = true
   try {
     // Submit offline message (implement API call)
-    console.log('Offline message submitted:', offlineForm.value)
+    // Offline message submitted
     
     showOfflineForm.value = false
     offlineForm.value = { name: '', email: '', message: '' }
@@ -655,12 +655,12 @@ const downloadFile = async (attachment: any) => {
 
 const openImageModal = (attachment: any) => {
   // Implementation for image modal
-  console.log('Open image modal:', attachment)
+  // Open image modal
 }
 
 const toggleEmojiPicker = () => {
   // Implementation for emoji picker
-  console.log('Toggle emoji picker')
+  // Toggle emoji picker
 }
 
 // Lifecycle

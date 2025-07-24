@@ -375,9 +375,9 @@ const emit = defineEmits<{
 // Composables
 // Mock notification store for demonstration
 const notifications = {
-  success: (title: string, message: string) => console.log(`Success: ${title} - ${message}`),
-  error: (title: string, message: string) => console.log(`Error: ${title} - ${message}`),
-  info: (title: string, message: string) => console.log(`Info: ${title} - ${message}`)
+  success: (title: string, message: string) => { /* Success notification */ },
+  error: (title: string, message: string) => { /* Error notification */ },
+  info: (title: string, message: string) => { /* Info notification */ }
 }
 
 // State

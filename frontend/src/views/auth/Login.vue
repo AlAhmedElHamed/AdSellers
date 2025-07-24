@@ -119,9 +119,11 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 // Composables
 const router = useRouter()
+const authStore = useAuthStore()
 
 // State
 const showPassword = ref(false)
@@ -178,14 +180,19 @@ const handleLogin = async () => {
   errorMessage.value = ''
   
   try {
-    // Simulate login API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    const response = await authStore.login({
+      email: form.email,
+      password: form.password,
+      remember: form.remember
+    })
     
-    // For now, just redirect to dashboard
-    console.log('Login attempt:', { email: form.email, remember: form.remember })
-    
-    // Redirect to dashboard
-    router.push('/dashboard')
+    if (response.requiresTwoFactor) {
+      // Handle 2FA redirect if needed
+      router.push('/auth/two-factor')
+    } else if (response.user && response.accessToken) {
+      // Successful login - redirect to dashboard
+      router.push('/dashboard')
+    }
     
   } catch (error) {
     errorMessage.value = error.message || 'Login failed'
@@ -195,7 +202,7 @@ const handleLogin = async () => {
 }
 
 const handleSocialLogin = async (provider) => {
-  console.log(`${provider} login clicked - coming soon!`)
+  // Social login clicked - coming soon
   errorMessage.value = `${provider} login coming soon!`
 }
 </script>

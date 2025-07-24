@@ -151,7 +151,7 @@ export class MonitoringService {
     // Start performance monitoring
     this.startPerformanceMonitoring()
     
-    console.log('System monitoring started')
+    // System monitoring started
   }
 
   /**
@@ -164,7 +164,7 @@ export class MonitoringService {
       this.performanceObserver.disconnect()
     }
     
-    console.log('System monitoring stopped')
+    // System monitoring stopped
   }
 
   /**

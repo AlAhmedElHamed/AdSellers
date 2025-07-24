@@ -116,7 +116,7 @@ const cssTarget = path.resolve(__dirname, '../../' + conf.distPath.replace(/^\.\
 
     // Write the generated CSS to the target file
     await fs.writeFile(cssTarget, cssContent, 'utf8');
-    console.log(`Saved CSS to ${cssTarget}`);
+    // Saved CSS to target
   } catch (err) {
     console.error('Error during icon CSS generation:', err);
   }

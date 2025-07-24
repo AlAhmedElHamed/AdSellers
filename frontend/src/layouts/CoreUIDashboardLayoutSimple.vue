@@ -32,7 +32,7 @@
           <div class="ms-auto d-flex align-items-center">
             <CDropdown>
               <CDropdownToggle color="link" class="py-0">
-                <CAvatar size="md" src="/api/placeholder/32/32" />
+                <CAvatar size="md" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236c757d'/%3E%3Ctext x='16' y='20' text-anchor='middle' fill='white' font-family='Arial' font-size='14'%3EU%3C/text%3E%3C/svg%3E" />
               </CDropdownToggle>
               <CDropdownMenu>
                 <CDropdownItem>

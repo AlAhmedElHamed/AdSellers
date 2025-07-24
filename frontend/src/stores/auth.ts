@@ -77,10 +77,6 @@ export const useAuthStore = defineStore('auth', () => {
         // Reset login attempts on successful login
         loginAttempts.value = 0
         twoFactorRequired.value = false
-        
-        // Navigate to dashboard
-        const router = useRouter()
-        router.push('/dashboard')
       }
 
       return response
@@ -108,10 +104,6 @@ export const useAuthStore = defineStore('auth', () => {
           accessToken: response.accessToken,
           refreshToken: response.refreshToken
         })
-        
-        // Navigate to dashboard
-        const router = useRouter()
-        router.push('/dashboard')
       }
 
       return response
@@ -136,10 +128,6 @@ export const useAuthStore = defineStore('auth', () => {
         
         twoFactorRequired.value = false
         loginAttempts.value = 0
-        
-        // Navigate to dashboard
-        const router = useRouter()
-        router.push('/dashboard')
       }
 
       return response
@@ -158,17 +146,13 @@ export const useAuthStore = defineStore('auth', () => {
         await authService.logout()
       }
     } catch (error) {
-      console.error('Logout error:', error)
+      // Logout error
     } finally {
       clearTokens()
       clearUser()
       twoFactorRequired.value = false
       twoFactorSetup.value = null
       isLoading.value = false
-      
-      // Navigate to login
-      const router = useRouter()
-      router.push('/auth/login')
     }
   }
 

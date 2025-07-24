@@ -283,7 +283,7 @@ class KnowledgeBaseService {
       await this.api.post(`/api/knowledge-base/articles/${articleId}/view`)
     } catch (error) {
       // Silently fail for analytics
-      console.warn('Failed to track article view:', error)
+      // Failed to track article view
     }
   }
 

@@ -390,7 +390,7 @@ const toggleRule = async (rule: any) => {
 }
 
 const editRule = (rule: any) => {
-  console.log('Edit rule:', rule)
+  // Edit rule
 }
 
 const duplicateRule = async (rule: any) => {

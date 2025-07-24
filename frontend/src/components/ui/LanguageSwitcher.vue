@@ -70,7 +70,7 @@ const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 ]
 
 const setLanguage = (locale: MessageLanguages) => {
-  console.log('Setting language to:', locale)
+  // Setting language
 }
 
 const getLanguageInfo = (code: MessageLanguages): LanguageInfo | undefined => {
@@ -79,8 +79,8 @@ const getLanguageInfo = (code: MessageLanguages): LanguageInfo | undefined => {
 
 // Mock notification store
 const notificationStore = {
-  success: (message: string) => console.log('Success:', message),
-  error: (message: string) => console.log('Error:', message)
+  success: (message: string) => { /* Success notification */ },
+  error: (message: string) => { /* Error notification */ }
 }
 
 // Composables

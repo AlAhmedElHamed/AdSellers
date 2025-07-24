@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { AIServiceManager } from './ai/AIServiceManager';
+import { logger } from '../utils/logger';
 
 interface TestHypothesis {
   id: string;
@@ -125,7 +126,7 @@ export class ABTestingService {
         estimatedDuration: duration
       };
     } catch (error) {
-      console.error('Error generating test strategy:', error);
+      logger.error('Error generating test strategy:', error);
       throw error;
     }
   }
@@ -302,7 +303,7 @@ export class ABTestingService {
         estimatedTimeToSignificance: estimatedTime
       };
     } catch (error) {
-      console.error('Error monitoring test significance:', error);
+      logger.error('Error monitoring test significance:', error);
       throw error;
     }
   }
@@ -481,7 +482,7 @@ export class ABTestingService {
         riskAssessment
       };
     } catch (error) {
-      console.error('Error predicting winner:', error);
+      logger.error('Error predicting winner:', error);
       throw error;
     }
   }
@@ -604,7 +605,7 @@ export class ABTestingService {
         recommendations
       };
     } catch (error) {
-      console.error('Error interpreting test results:', error);
+      logger.error('Error interpreting test results:', error);
       throw error;
     }
   }
@@ -723,12 +724,12 @@ export class ABTestingService {
 
   async startTest(testId: string): Promise<void> {
     // Implementation for starting a test
-    console.log(`Starting test ${testId}`);
+    logger.info(`Starting test ${testId}`);
   }
 
   async stopTest(testId: string): Promise<void> {
     // Implementation for stopping a test
-    console.log(`Stopping test ${testId}`);
+    logger.info(`Stopping test ${testId}`);
   }
 
   async getTestStatus(testId: string): Promise<ABTest | null> {

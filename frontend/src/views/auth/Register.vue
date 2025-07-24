@@ -390,7 +390,7 @@ const checkEmailAvailability = async () => {
     await new Promise(resolve => setTimeout(resolve, 1000))
     emailAvailable.value = Math.random() > 0.5
   } catch (error) {
-    console.error('Error checking email availability:', error)
+    // Error checking email availability
     emailAvailable.value = null
   } finally {
     emailChecking.value = false
@@ -409,7 +409,7 @@ const checkUsernameAvailability = async () => {
     await new Promise(resolve => setTimeout(resolve, 1000))
     usernameAvailable.value = Math.random() > 0.5
   } catch (error) {
-    console.error('Error checking username availability:', error)
+    // Error checking username availability
     usernameAvailable.value = null
   } finally {
     usernameChecking.value = false

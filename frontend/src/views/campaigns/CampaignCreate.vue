@@ -250,10 +250,14 @@ const form = ref({
 
 const createCampaign = () => {
   // Here you would send the form data to your API
-  console.log('Creating campaign:', form.value)
+  // Creating campaign
   
   // Redirect to campaigns list
   router.push('/campaigns')
+}
+
+const saveDraft = () => {
+  // Save draft
 }
 </script>
 

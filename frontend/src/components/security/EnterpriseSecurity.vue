@@ -741,7 +741,7 @@ const createPermission = async () => {
 
 const editRole = (role: any) => {
   // Implementation for editing role
-  console.log('Edit role:', role);
+  // Edit role
 };
 
 const deleteRole = async (roleId: string) => {
@@ -758,7 +758,7 @@ const deleteRole = async (roleId: string) => {
 
 const editPermission = (permission: any) => {
   // Implementation for editing permission
-  console.log('Edit permission:', permission);
+  // Edit permission
 };
 
 const deletePermission = async (permissionId: string) => {
@@ -887,7 +887,7 @@ const generatePrivacyPolicy = async () => {
 
 const viewEventDetails = (event: any) => {
   // Implementation for viewing event details
-  console.log('View event details:', event);
+  // View event details
 };
 
 const formatDate = (date: string | Date) => {

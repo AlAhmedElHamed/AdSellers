@@ -1,119 +1,475 @@
 <template>
-  <div class="dashboard">
-    <div class="dashboard-header">
-      <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
-      <p class="text-gray-600">Welcome to your AdSellers dashboard</p>
-    </div>
-    
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
-      <!-- Stats Cards -->
-      <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex items-center">
-          <div class="p-2 bg-blue-100 rounded-lg">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-            </svg>
-          </div>
-          <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Total Campaigns</p>
-            <p class="text-2xl font-semibold text-gray-900">12</p>
-          </div>
+  <div class="dashboard-wrapper">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header mb-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h2 mb-2 text-heading fw-bold">Dashboard</h1>
+          <p class="text-body mb-0">Welcome back! Here's what's happening with your campaigns.</p>
         </div>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex items-center">
-          <div class="p-2 bg-green-100 rounded-lg">
-            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
-            </svg>
-          </div>
-          <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Revenue</p>
-            <p class="text-2xl font-semibold text-gray-900">$24,500</p>
-          </div>
-        </div>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex items-center">
-          <div class="p-2 bg-yellow-100 rounded-lg">
-            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-            </svg>
-          </div>
-          <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Total Leads</p>
-            <p class="text-2xl font-semibold text-gray-900">1,234</p>
-          </div>
-        </div>
-      </div>
-      
-      <div class="bg-white rounded-lg shadow p-6">
-        <div class="flex items-center">
-          <div class="p-2 bg-purple-100 rounded-lg">
-            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 00-2-2z"></path>
-            </svg>
-          </div>
-          <div class="ml-4">
-            <p class="text-sm font-medium text-gray-600">Conversion Rate</p>
-            <p class="text-2xl font-semibold text-gray-900">3.2%</p>
-          </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm">
+            <i class="ti ti-calendar me-1"></i>
+            This Week
+          </button>
+          <button class="btn btn-primary btn-sm">
+            <i class="ti ti-plus me-1"></i>
+            New Campaign
+          </button>
         </div>
       </div>
     </div>
     
-    <!-- Quick Actions -->
-    <div class="mt-8">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <router-link to="/campaigns/create" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-center">
-            <div class="mx-auto w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-              </svg>
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-primary-subtle">
+                <i class="ti ti-chart-line text-primary"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">$12,426</div>
+                <div class="stats-label">Total Revenue</div>
+                <div class="stats-change text-success">
+                  <i class="ti ti-arrow-up"></i>
+                  +12% from last month
+                </div>
+              </div>
             </div>
-            <h3 class="text-sm font-medium text-gray-900">Create Campaign</h3>
-            <p class="text-xs text-gray-500 mt-1">Start a new marketing campaign</p>
           </div>
-        </router-link>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-success-subtle">
+                <i class="ti ti-target text-success"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">1,426</div>
+                <div class="stats-label">Active Campaigns</div>
+                <div class="stats-change text-success">
+                  <i class="ti ti-arrow-up"></i>
+                  +8% from last week
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-info-subtle">
+                <i class="ti ti-percentage text-info"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">89.2%</div>
+                <div class="stats-label">Success Rate</div>
+                <div class="stats-change text-warning">
+                  <i class="ti ti-arrow-down"></i>
+                  -2% from last week
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-warning-subtle">
+                <i class="ti ti-clock text-warning"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">24</div>
+                <div class="stats-label">Pending Reviews</div>
+                <div class="stats-change text-muted">
+                  <i class="ti ti-minus"></i>
+                  No change
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Dashboard Content -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Campaign Performance</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-placeholder">
+              <div class="text-center py-5">
+                <i class="ti ti-chart-bar display-4 text-muted mb-3"></i>
+                <p class="text-body">Campaign performance charts will be displayed here</p>
+                <small class="text-muted">Including revenue trends, conversion rates, and ROI metrics</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Quick Actions</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-2">
+              <button class="btn btn-primary">
+                <i class="ti ti-plus me-2"></i>
+                Create Campaign
+              </button>
+              <button class="btn btn-outline-secondary">
+                <i class="ti ti-chart-bar me-2"></i>
+                View Analytics
+              </button>
+              <button class="btn btn-outline-info">
+                <i class="ti ti-settings me-2"></i>
+                Manage Settings
+              </button>
+              <button class="btn btn-outline-warning">
+                <i class="ti ti-help me-2"></i>
+                Get Support
+              </button>
+            </div>
+          </div>
+        </div>
         
-        <router-link to="/leads" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-center">
-            <div class="mx-auto w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-              <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-              </svg>
-            </div>
-            <h3 class="text-sm font-medium text-gray-900">View Leads</h3>
-            <p class="text-xs text-gray-500 mt-1">Manage your leads</p>
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Recent Activity</h5>
           </div>
-        </router-link>
-        
-        <router-link to="/analytics" class="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow">
-          <div class="text-center">
-            <div class="mx-auto w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 00-2-2z"></path>
-              </svg>
+          <div class="card-body">
+            <div class="activity-timeline">
+              <div class="activity-item d-flex align-items-start mb-3">
+                <div class="activity-icon bg-success-subtle me-3">
+                  <i class="ti ti-check text-success"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="activity-title">Campaign "Summer Sale" approved</div>
+                  <small class="text-muted">2 hours ago</small>
+                </div>
+              </div>
+              <div class="activity-item d-flex align-items-start mb-3">
+                <div class="activity-icon bg-info-subtle me-3">
+                  <i class="ti ti-edit text-info"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="activity-title">Updated targeting settings</div>
+                  <small class="text-muted">4 hours ago</small>
+                </div>
+              </div>
+              <div class="activity-item d-flex align-items-start mb-3">
+                <div class="activity-icon bg-warning-subtle me-3">
+                  <i class="ti ti-alert-triangle text-warning"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="activity-title">Budget limit reached for "Holiday Promo"</div>
+                  <small class="text-muted">6 hours ago</small>
+                </div>
+              </div>
             </div>
-            <h3 class="text-sm font-medium text-gray-900">Analytics</h3>
-            <p class="text-xs text-gray-500 mt-1">View performance metrics</p>
           </div>
-        </router-link>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// Dashboard component
+import { ref, computed, onMounted } from 'vue'
+
+// Dashboard state
+const isLoading = ref(false)
+
+// Computed properties
+const currentDate = computed(() => {
+  return new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
+})
+
+// Methods
+const refreshData = () => {
+  isLoading.value = true
+  // Simulate data refresh
+  setTimeout(() => {
+    isLoading.value = false
+  }, 1000)
+}
+
+// Lifecycle
+onMounted(() => {
+  // Initialize dashboard data
+})
 </script>
 
-<style scoped>
-.dashboard {
-  @apply p-6;
+<style lang="scss" scoped>
+.dashboard-wrapper {
+  // Clean, modern dashboard styling
 }
+
+.dashboard-header {
+  .text-heading {
+    color: var(--bs-heading-color);
+  }
+  
+  .text-body {
+    color: var(--bs-body-color);
+    opacity: 0.8;
+  }
+}
+
+// Stats Cards
+.stats-card {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+  
+  .stats-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--bs-border-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    i {
+      font-size: 1.5rem;
+    }
+  }
+  
+  .stats-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--bs-heading-color);
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+  }
+  
+  .stats-label {
+    font-size: 0.875rem;
+    color: var(--bs-body-color);
+    opacity: 0.8;
+    margin-bottom: 0.5rem;
+  }
+  
+  .stats-change {
+    font-size: 0.75rem;
+    font-weight: 500;
+    
+    i {
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+    }
+  }
+}
+
+// Quick Actions
+.quick-action-card {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  background: var(--bs-body-bg);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    border-color: var(--bs-primary);
+    text-decoration: none;
+    color: inherit;
+    
+    .quick-action-arrow {
+      transform: translateX(4px);
+    }
+  }
+  
+  .quick-action-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--bs-border-radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    
+    i {
+      font-size: 1.5rem;
+    }
+  }
+  
+  .quick-action-content {
+    flex: 1;
+    
+    .quick-action-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--bs-heading-color);
+      margin-bottom: 0.25rem;
+    }
+    
+    .quick-action-desc {
+      font-size: 0.875rem;
+      color: var(--bs-body-color);
+      opacity: 0.8;
+      margin-bottom: 0;
+      line-height: 1.4;
+    }
+  }
+  
+  .quick-action-arrow {
+    color: var(--bs-body-color);
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    
+    i {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+// Activity Timeline
+.activity-timeline {
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+    
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--bs-border-radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+      flex-shrink: 0;
+      
+      i {
+        font-size: 1.25rem;
+      }
+    }
+    
+    .activity-content {
+      flex: 1;
+      
+      .activity-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--bs-heading-color);
+        margin-bottom: 0.25rem;
+      }
+      
+      .activity-desc {
+        font-size: 0.8125rem;
+        color: var(--bs-body-color);
+        opacity: 0.8;
+        margin-bottom: 0.25rem;
+        line-height: 1.4;
+      }
+    }
+  }
+}
+
+// Chart Placeholder
+.chart-placeholder {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-gray-50);
+  border-radius: var(--bs-border-radius);
+  border: 2px dashed var(--bs-border-color);
+}
+
+// Responsive adjustments
+@media (max-width: 767.98px) {
+  .dashboard-header {
+    .d-flex {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 1rem;
+    }
+  }
+  
+  .stats-card {
+    margin-bottom: 1rem;
+  }
+  
+  .quick-action-card {
+    .quick-action-content {
+      .quick-action-desc {
+        display: none;
+      }
+    }
+  }
+}
+
+// Dark theme support
+:global(.theme-dark) {
+  .stats-card,
+  .quick-action-card {
+    background: var(--bs-dark);
+    border-color: var(--bs-border-color-dark);
+  }
+  
+  .chart-placeholder {
+    background: var(--bs-gray-900);
+    border-color: var(--bs-border-color-dark);
+  }
+}
+
+// Animation for cards
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stats-card,
+.quick-action-card {
+  animation: slideUp 0.6s ease-out;
+}
+
+// Stagger animation for multiple cards
+.stats-card:nth-child(1) { animation-delay: 0.1s; }
+.stats-card:nth-child(2) { animation-delay: 0.2s; }
+.stats-card:nth-child(3) { animation-delay: 0.3s; }
+.stats-card:nth-child(4) { animation-delay: 0.4s; }
 </style>

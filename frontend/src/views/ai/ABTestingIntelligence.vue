@@ -327,8 +327,11 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { showNotification } from '@/composables/useNotifications'
+import { useNotifications } from '@/composables/useNotifications'
 import { abTestingService } from '@/services/abTestingService'
+
+// Composables
+const { showNotification } = useNotifications()
 
 // Reactive data
 const loading = ref(false)
@@ -515,7 +518,6 @@ const createTest = async () => {
 
 const viewTestDetails = (testId: string) => {
   // Navigate to test details page
-  console.log('View test details:', testId)
 }
 
 const stopTest = async (testId: string) => {
@@ -556,7 +558,7 @@ const formatDate = (date: Date) => {
 // Lifecycle
 onMounted(() => {
   // Load initial data
-  console.log('A/B Testing Intelligence component mounted')
+  // A/B Testing Intelligence component mounted
 })
 </script>
 

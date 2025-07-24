@@ -75,7 +75,7 @@ const initializeTheme = () => {
 const initializePerfectScrollbar = () => {
   // Initialize perfect scrollbar for main content areas
   // This will be implemented when PerfectScrollbar is available
-  console.log('PerfectScrollbar initialization placeholder')
+  // PerfectScrollbar initialization placeholder
 }
 
 // Watch for route changes to update page title

@@ -343,7 +343,7 @@ import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Mock notification service
 const useNotificationStore = () => ({
-  addNotification: (notification: any) => console.log('Notification:', notification)
+  addNotification: (notification: any) => { /* Notification */ }
 })
 
 // Mock webhook service and types
@@ -538,7 +538,7 @@ async function syncIntegration(integrationId: string): Promise<void> {
 }
 
 function configureIntegration(integration: IntegrationConfig): void {
-  console.log('Configure integration:', integration)
+  // Configure integration
 }
 
 async function disconnectIntegration(integrationId: string): Promise<void> {

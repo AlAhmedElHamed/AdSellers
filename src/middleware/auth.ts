@@ -48,11 +48,11 @@ export const authenticate = async (
       throw new AppError('User not found', 401);
     }
 
-    // Note: isActive field doesn't exist in current schema
-    // TODO: Add isActive field to User model if needed
+    // Note: isActive field not implemented in current schema
+    // Consider adding isActive field to User model for user status management
 
-    // Note: emailVerifiedAt field doesn't exist in current schema
-    // TODO: Add emailVerifiedAt field to User model if needed
+    // Note: emailVerifiedAt field not implemented in current schema
+    // Using emailVerified boolean field instead
     // Check if email is verified (if required)
     if (!user.emailVerified && process.env.REQUIRE_EMAIL_VERIFICATION === 'true') {
       throw new AppError('Email verification required', 401);

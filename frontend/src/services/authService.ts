@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { apiClient } from '@/plugins/api'
 import type { 
   User, 
   LoginRequest, 
@@ -8,11 +9,11 @@ import type {
   SocialAuthResponse 
 } from '@/types/auth'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 
 // Create axios instance for auth service
 const authApi = axios.create({
-  baseURL: `${API_BASE_URL}/api/auth`,
+  baseURL: `${API_BASE_URL}/api/v1/auth`,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -111,12 +112,12 @@ export const authService = {
 
   // Profile Management
   async getProfile(): Promise<User> {
-    const response = await authApi.get('/profile')
+    const response = await apiClient.get('/v1/users/profile')
     return response.data
   },
 
   async updateProfile(profileData: Partial<User>): Promise<User> {
-    const response = await authApi.put('/profile', profileData)
+    const response = await apiClient.put('/v1/users/profile', profileData)
     return response.data
   },
 
@@ -124,7 +125,7 @@ export const authService = {
     const formData = new FormData()
     formData.append('avatar', file)
     
-    const response = await authApi.post('/profile/avatar', formData, {
+    const response = await apiClient.post('/v1/users/profile/avatar', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -133,7 +134,7 @@ export const authService = {
   },
 
   async deleteAccount(password: string): Promise<void> {
-    await authApi.delete('/profile', { data: { password } })
+    await apiClient.delete('/v1/users/profile', { data: { password } })
   },
 
   // Two-Factor Authentication

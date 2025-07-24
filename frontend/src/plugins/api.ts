@@ -31,7 +31,7 @@ apiClient.interceptors.request.use(
 
     // Log request in development
     if (import.meta.env.DEV) {
-      console.log(`🚀 API Request: ${config.method?.toUpperCase()} ${config.url}`, config.data)
+      // API Request logged
     }
 
     return config
@@ -50,7 +50,7 @@ apiClient.interceptors.response.use(
     
     // Log response in development
     if (import.meta.env.DEV) {
-      console.log(`✅ API Response: ${response.config.method?.toUpperCase()} ${response.config.url} (${duration}ms)`, response.data)
+      // API Response logged
     }
 
     return response

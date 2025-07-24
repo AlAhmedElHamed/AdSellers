@@ -1,0 +1,35 @@
+{
+  "name": "adsellers-test-suite",
+  "version": "1.0.0",
+  "description": "Automated test suite for AdSellers project",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test-runner.js",
+    "test:watch": "nodemon test-runner.js",
+    "test:web": "node web-interface.js",
+    "install-deps": "npm install"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.4",
+    "fs-extra": "^11.1.1",
+    "glob": "^10.3.10",
+    "chalk": "^4.1.2",
+    "eslint": "^8.55.0",
+    "typescript": "^5.3.3",
+    "@typescript-eslint/parser": "^6.13.1",
+    "@typescript-eslint/eslint-plugin": "^6.13.1",
+    "axios": "^1.6.2",
+    "cheerio": "^1.1.2",
+    "moment": "^2.29.4",
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "testing",
+    "automation",
+    "code-analysis",
+    "bug-detection"
+  ],
+  "author": "AdSellers Team",
+  "license": "MIT"
+}

@@ -395,7 +395,7 @@ const topCampaigns = ref([
   {
     id: 1,
     name: 'Summer Sale 2024',
-    avatar: '/api/placeholder/40/40',
+    avatar: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" fill="%2328a745"/%3E%3Ctext x="20" y="25" text-anchor="middle" fill="white" font-family="Arial" font-size="12"%3ESS%3C/text%3E%3C/svg%3E',
     revenue: 25430,
     conversions: 145,
     roas: 5.2
@@ -403,7 +403,7 @@ const topCampaigns = ref([
   {
     id: 2,
     name: 'Black Friday Special',
-    avatar: '/api/placeholder/40/40',
+    avatar: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" fill="%23dc3545"/%3E%3Ctext x="20" y="25" text-anchor="middle" fill="white" font-family="Arial" font-size="12"%3EBF%3C/text%3E%3C/svg%3E',
     revenue: 18920,
     conversions: 98,
     roas: 4.8
@@ -411,7 +411,7 @@ const topCampaigns = ref([
   {
     id: 3,
     name: 'Product Launch',
-    avatar: '/api/placeholder/40/40',
+    avatar: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" fill="%23007bff"/%3E%3Ctext x="20" y="25" text-anchor="middle" fill="white" font-family="Arial" font-size="12"%3EPL%3C/text%3E%3C/svg%3E',
     revenue: 15680,
     conversions: 87,
     roas: 4.1

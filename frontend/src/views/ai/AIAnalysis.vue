@@ -279,11 +279,19 @@ const applyRecommendation = async (recommendation) => {
   try {
     // Navigate to campaign creation with pre-filled data
     // This would integrate with the campaign creation flow
-    console.log('Applying recommendation:', recommendation)
+    // Apply recommendation logic here
     // TODO: Implement campaign creation integration
   } catch (err) {
     error.value = err.message || 'Failed to apply recommendation'
   }
+}
+
+const runAnalysis = () => {
+  // Run analysis
+}
+
+const exportResults = () => {
+  // Export results
 }
 
 const startNewAnalysis = () => {

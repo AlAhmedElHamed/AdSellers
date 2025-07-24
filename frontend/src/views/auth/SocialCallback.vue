@@ -95,7 +95,7 @@ const handleSocialCallback = async () => {
     }, 2000)
 
   } catch (err: any) {
-    console.error('Social callback error:', err)
+    // Social callback error
     
     // Show error state
     error.value = true

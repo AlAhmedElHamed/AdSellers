@@ -669,7 +669,7 @@ const clearErrors = () => {
 
 const searchLocations = () => {
   // TODO: Implement location search API
-  console.log('Searching locations:', locationSearch.value)
+  // Searching locations
 }
 
 const removeLocation = (location: any) => {

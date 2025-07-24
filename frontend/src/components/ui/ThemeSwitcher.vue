@@ -136,32 +136,32 @@ const theme = {
   getEffectiveTheme: () => mockTheme,
   setMode: (mode: ThemeMode) => {
     mockTheme.mode = mode
-    console.log('Setting theme mode to:', mode)
+    // Setting theme mode
   },
   setPrimaryColor: (color: string) => {
     mockTheme.primaryColor = color
-    console.log('Setting primary color to:', color)
+    // Setting primary color
   },
   setFontFamily: (fontFamily: string) => {
     mockTheme.fontFamily = fontFamily
-    console.log('Setting font family to:', fontFamily)
+    // Setting font family
   },
   resetTheme: () => {
     mockTheme.mode = 'light'
     mockTheme.primaryColor = 'blue'
     mockTheme.fontFamily = 'system'
-    console.log('Theme reset to defaults')
+    // Theme reset to defaults
   },
   addListener: (callback: (theme: ThemeConfig) => void) => {
-    console.log('Theme listener added')
-    return () => console.log('Theme listener removed')
+    // Theme listener added
+  return () => { /* Theme listener removed */ }
   }
 }
 
 // Mock notification store
 const notificationStore = {
-  success: (message: string) => console.log('Success:', message),
-  error: (message: string) => console.log('Error:', message)
+  success: (message: string) => { /* Success notification */ },
+  error: (message: string) => { /* Error notification */ }
 }
 
 // Mock translation function

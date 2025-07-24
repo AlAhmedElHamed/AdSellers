@@ -297,7 +297,7 @@ export class CacheManager {
         console.debug(`Cache LOAD: ${items.length} entries from localStorage`)
       }
     } catch (error) {
-      console.warn('Failed to load cache from localStorage:', error)
+      // Failed to load cache from localStorage
     }
   }
 
@@ -322,7 +322,7 @@ export class CacheManager {
       
       localStorage.setItem(this.storageKey, JSON.stringify(items))
     } catch (error) {
-      console.warn('Failed to save cache to localStorage:', error)
+      // Failed to save cache to localStorage
     }
   }
 
@@ -335,7 +335,7 @@ export class CacheManager {
         localStorage.setItem(this.storageKey, JSON.stringify(filtered))
       }
     } catch (error) {
-      console.warn('Failed to remove cache from localStorage:', error)
+      // Failed to remove cache from localStorage
     }
   }
 
@@ -343,7 +343,7 @@ export class CacheManager {
     try {
       localStorage.removeItem(this.storageKey)
     } catch (error) {
-      console.warn('Failed to clear cache from localStorage:', error)
+      // Failed to clear cache from localStorage
     }
   }
 }

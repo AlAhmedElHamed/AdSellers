@@ -259,7 +259,7 @@ const initiateConnection = async () => {
       name: 'John Doe',
       username: '@johndoe',
       email: 'john@example.com',
-      avatar: 'https://via.placeholder.com/50x50'
+      avatar: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"%3E%3Crect width="50" height="50" fill="%236c757d"/%3E%3Ctext x="25" y="30" text-anchor="middle" fill="white" font-family="Arial" font-size="20"%3E?%3C/text%3E%3C/svg%3E'
     }
     
     connectedAccount.value = mockAccount

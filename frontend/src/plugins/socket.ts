@@ -40,20 +40,20 @@ export const useSocketStore = defineStore('socket', () => {
 
       // Connection events
       socket.value.on('connect', () => {
-        console.log('🔌 Socket connected:', socket.value?.id)
+        // Socket connected
         isConnected.value = true
         isConnecting.value = false
         reconnectAttempts.value = 0
       })
 
       socket.value.on('disconnect', (reason) => {
-        console.log('🔌 Socket disconnected:', reason)
+        // Socket disconnected
         isConnected.value = false
         isConnecting.value = false
       })
 
       socket.value.on('connect_error', (error) => {
-        console.error('🔌 Socket connection error:', error)
+        // Socket error occurred
         isConnecting.value = false
         reconnectAttempts.value++
 
@@ -63,28 +63,29 @@ export const useSocketStore = defineStore('socket', () => {
       })
 
       socket.value.on('reconnect', (attemptNumber) => {
-        console.log('🔌 Socket reconnected after', attemptNumber, 'attempts')
+        // Socket reconnected after attemptNumber attempts
         reconnectAttempts.value = 0
       })
 
       socket.value.on('reconnect_failed', () => {
-        console.error('🔌 Socket reconnection failed')
+        // Socket reconnection failed
         notificationStore.error('Connection Failed', 'Failed to reconnect to real-time service')
       })
 
       // Authentication events
       socket.value.on('authenticated', (data) => {
-        console.log('🔐 Socket authenticated:', data)
+        // Socket authenticated
       })
 
       socket.value.on('unauthorized', (error) => {
-        console.error('🔐 Socket unauthorized:', error)
+        // Socket unauthorized
         disconnect()
         authStore.logout()
       })
 
       // Real-time notifications
       socket.value.on('notification', (notification) => {
+        // Received notification
         notificationStore.addNotification({
           type: notification.type || 'info',
           title: notification.title,
@@ -95,50 +96,50 @@ export const useSocketStore = defineStore('socket', () => {
 
       // Campaign updates
       socket.value.on('campaign:updated', (data) => {
-        console.log('📊 Campaign updated:', data)
+        // Received campaign update
         // Emit event for components to listen to
         window.dispatchEvent(new CustomEvent('campaign:updated', { detail: data }))
       })
 
       socket.value.on('campaign:status_changed', (data) => {
-        console.log('📊 Campaign status changed:', data)
+        // Campaign status changed
         notificationStore.info('Campaign Update', `Campaign "${data.name}" status changed to ${data.status}`)
         window.dispatchEvent(new CustomEvent('campaign:status_changed', { detail: data }))
       })
 
       // Lead updates
       socket.value.on('lead:new', (data) => {
-        console.log('🎯 New lead:', data)
+        // New lead received
         notificationStore.success('New Lead', `New lead: ${data.name || data.email}`)
         window.dispatchEvent(new CustomEvent('lead:new', { detail: data }))
       })
 
       socket.value.on('lead:updated', (data) => {
-        console.log('🎯 Lead updated:', data)
+        // Received lead update
         window.dispatchEvent(new CustomEvent('lead:updated', { detail: data }))
       })
 
       // Team updates
       socket.value.on('team:member_joined', (data) => {
-        console.log('👥 Team member joined:', data)
+        // Team member joined
         notificationStore.info('Team Update', `${data.user.name} joined the team`)
         window.dispatchEvent(new CustomEvent('team:member_joined', { detail: data }))
       })
 
       socket.value.on('team:member_left', (data) => {
-        console.log('👥 Team member left:', data)
+        // Team member left
         notificationStore.info('Team Update', `${data.user.name} left the team`)
         window.dispatchEvent(new CustomEvent('team:member_left', { detail: data }))
       })
 
       // System updates
       socket.value.on('system:maintenance', (data) => {
-        console.log('🔧 System maintenance:', data)
+        // System maintenance notification
         notificationStore.warning('System Maintenance', data.message)
       })
 
       socket.value.on('system:announcement', (data) => {
-        console.log('📢 System announcement:', data)
+        // System announcement received
         notificationStore.info('Announcement', data.message)
       })
 

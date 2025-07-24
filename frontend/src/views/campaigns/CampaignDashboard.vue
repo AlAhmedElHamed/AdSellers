@@ -454,7 +454,7 @@ const viewCampaign = (campaignId: string) => {
 
 const editCampaign = (campaign: Campaign) => {
   // TODO: Implement edit modal
-  console.log('Edit campaign:', campaign)
+  // Edit campaign
 }
 
 const duplicateCampaign = async (campaign: Campaign) => {

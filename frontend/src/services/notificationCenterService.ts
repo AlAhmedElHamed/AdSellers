@@ -413,7 +413,7 @@ class NotificationCenterService {
   // Push Notifications (Browser)
   async requestPushPermission(): Promise<boolean> {
     if (!('Notification' in window)) {
-      console.warn('This browser does not support notifications')
+      // This browser does not support notifications
       return false
     }
 
@@ -431,7 +431,7 @@ class NotificationCenterService {
 
   async registerPushSubscription(): Promise<void> {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      console.warn('Push messaging is not supported')
+      // Push messaging is not supported
       return
     }
 
@@ -446,7 +446,7 @@ class NotificationCenterService {
         subscription: subscription.toJSON()
       })
     } catch (error) {
-      console.error('Failed to register push subscription:', error)
+      // Failed to register push subscription
     }
   }
 
@@ -463,7 +463,7 @@ class NotificationCenterService {
         }
       }
     } catch (error) {
-      console.error('Failed to unregister push subscription:', error)
+      // Failed to unregister push subscription
     }
   }
 

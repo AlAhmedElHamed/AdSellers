@@ -367,24 +367,24 @@ interface WebhookDelivery {
 const webhookService = {
   getWebhooks: () => Promise.resolve([]),
   createWebhook: (config: Partial<WebhookConfig>) => {
-    console.log('Creating webhook:', config)
+    // Creating webhook
     return Promise.resolve({ id: 'new-webhook', ...config })
   },
   updateWebhook: (id: string, config: Partial<WebhookConfig>) => {
-    console.log('Updating webhook:', id, config)
+    // Updating webhook
     return Promise.resolve({ id, ...config })
   },
   deleteWebhook: (id: string) => {
-    console.log('Deleting webhook:', id)
+    // Deleting webhook
     return Promise.resolve()
   },
   testWebhook: (id: string) => {
-    console.log('Testing webhook:', id)
+    // Testing webhook
     return Promise.resolve({ success: true, responseTime: 150 })
   },
   getDeliveries: () => Promise.resolve([]),
   retryDelivery: (id: string) => {
-    console.log('Retrying delivery:', id)
+    // Retrying delivery: id
     return Promise.resolve()
   },
   getStats: () => Promise.resolve({
@@ -401,7 +401,7 @@ const webhookService = {
 // Mock notification store
 const notificationStore = {
   addNotification: (notification: any) => {
-    console.log('Notification:', notification)
+    // Notification added
   }
 }
 
@@ -595,11 +595,11 @@ async function retryDelivery(deliveryId: string): Promise<void> {
 }
 
 function viewDeliveries(webhookId: string): void {
-  console.log('View deliveries for webhook:', webhookId)
+  // View deliveries for webhook
 }
 
 function viewDeliveryDetails(delivery: WebhookDelivery): void {
-  console.log('View delivery details:', delivery)
+  // View delivery details
 }
 
 function closeModal(): void {

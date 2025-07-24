@@ -331,9 +331,9 @@ import CoreUIFormTextarea from '@/components/coreui/CoreUIFormTextarea.vue'
 
 // Mock notification service
 const useNotifications = () => ({
-  success: (message: string) => console.log('Success:', message),
-  error: (message: string) => console.log('Error:', message),
-  info: (message: string) => console.log('Info:', message)
+  success: (message: string) => { /* Success notification */ },
+  error: (message: string) => { /* Error notification */ },
+  info: (message: string) => { /* Info notification */ }
 })
 
 // Types

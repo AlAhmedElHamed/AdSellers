@@ -376,7 +376,7 @@ const monitoringService = {
     }))
   },
   async acknowledgeAlert(alertId: string): Promise<boolean> {
-    console.log('Alert acknowledged:', alertId)
+    // Alert acknowledged
     return true
   }
 }

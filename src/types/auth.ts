@@ -63,7 +63,7 @@ export interface AuthResponse {
   success: boolean;
   message: string;
   user?: User;
-  token?: string;
+  accessToken?: string;
   refreshToken?: string;
   expiresIn?: number;
   requiresTwoFactor?: boolean;

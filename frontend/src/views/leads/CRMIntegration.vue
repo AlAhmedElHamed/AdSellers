@@ -643,7 +643,7 @@ const editIntegration = (integration: any) => {
 }
 
 const viewLogs = (integration: any) => {
-  console.log('View logs for:', integration)
+  // View logs for integration
 }
 
 const removeIntegration = async (integration: any) => {
@@ -668,7 +668,7 @@ const viewIntegrationDetails = (integration: any) => {
 const connectCRM = (crm: any) => {
   if (crm.connected) return
   
-  console.log('Connect to:', crm)
+  // Connect to CRM
   notificationStore.info(`Connecting to ${crm.name}...`)
 }
 
@@ -683,7 +683,7 @@ const exportSyncHistory = () => {
 }
 
 const viewSyncDetails = (sync: any) => {
-  console.log('View sync details:', sync)
+  // View sync details
 }
 
 const retrySyncSync = async (sync: any) => {

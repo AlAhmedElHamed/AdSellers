@@ -528,7 +528,7 @@ export class AuditService {
   subscribeToEvents(callback: (event: AuditEvent) => void): () => void {
     // This would typically use WebSocket for real-time events
     // For now, we'll return a no-op unsubscribe function
-    console.log('Event subscription not implemented yet')
+    // Event subscription not implemented yet
     return () => {}
   }
 

@@ -92,7 +92,7 @@ class AILeadScoringService {
   async initialize(): Promise<void> {
     try {
       this.currentModel = await this.getCurrentModel()
-      console.log('AI Lead Scoring Service initialized with model:', this.currentModel?.name)
+      // AI Lead Scoring Service initialized with model
     } catch (error) {
       console.error('Failed to initialize AI Lead Scoring Service:', error)
       // Use fallback rule-based scoring

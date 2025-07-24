@@ -138,7 +138,7 @@ class SmartLeadAssignmentService {
       // Load assignment rules
       await this.loadAssignmentRules()
       
-      console.log('Smart Lead Assignment Service initialized')
+      // Smart Lead Assignment Service initialized
     } catch (error) {
       console.error('Failed to initialize Smart Lead Assignment Service:', error)
     }
@@ -195,7 +195,7 @@ class SmartLeadAssignmentService {
       // Send notification to assigned rep
       await this.notifyAssignment(assignment)
       
-      console.log(`Lead ${lead.id} assigned to ${bestAssignment.userId}`)
+      // Lead assigned to user
       return assignment
 
     } catch (error) {

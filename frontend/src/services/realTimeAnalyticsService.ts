@@ -203,7 +203,7 @@ class RealTimeAnalyticsService {
    * Handle WebSocket open event
    */
   private handleOpen(event: Event): void {
-    console.log('WebSocket connected')
+    // WebSocket connected
     
     this.connected.value = true
     this.connecting.value = false
@@ -262,7 +262,7 @@ class RealTimeAnalyticsService {
    * Handle WebSocket close event
    */
   private handleClose(event: CloseEvent): void {
-    console.log('WebSocket disconnected:', event.code, event.reason)
+    // WebSocket disconnected
     
     this.connected.value = false
     this.connecting.value = false
@@ -381,7 +381,7 @@ class RealTimeAnalyticsService {
     this.reconnectAttempts++
     const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1)
 
-    console.log(`Attempting to reconnect (${this.reconnectAttempts}/${this.maxReconnectAttempts}) in ${delay}ms`)
+    // Attempting to reconnect
 
     setTimeout(async () => {
       try {

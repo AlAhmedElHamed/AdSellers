@@ -357,7 +357,7 @@ import CoreUIFormCheckbox from '@/components/coreui/CoreUIFormCheckbox.vue' // U
 const useNotificationStore = () => {
   return {
     addNotification: (notification: any) => {
-      console.log('Notification:', notification)
+      // Handle notification
     }
   }
 }
@@ -393,15 +393,15 @@ const securityService = {
     }))
   },
   unblockIP: (ip: string) => {
-    console.log(`Unblocking IP: ${ip}`)
+    // Unblocking IP
     return true
   },
   enableRule: (ruleId: string) => {
-    console.log(`Enabling rule: ${ruleId}`)
+    // Enabling rule
     return true
   },
   disableRule: (ruleId: string) => {
-    console.log(`Disabling rule: ${ruleId}`)
+    // Disabling rule
     return true
   }
 }
@@ -630,7 +630,7 @@ async function unblockIP(ip: string): Promise<void> {
 }
 
 function viewEventDetails(event: SecurityEvent): void {
-  console.log('View event details:', event)
+  // View event details
   // TODO: Implement event details modal
 }
 
@@ -657,7 +657,7 @@ function toggleRule(ruleId: string, enabled: boolean): void {
 }
 
 function editRule(rule: SecurityRule): void {
-  console.log('Edit rule:', rule)
+  // Edit rule
   // TODO: Implement rule editing modal
 }
 

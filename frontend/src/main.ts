@@ -8,6 +8,9 @@ import router from './router'
 import '@coreui/coreui/dist/css/coreui.min.css'
 import 'bootstrap/dist/css/bootstrap.min.css'
 
+// Import Bootstrap JavaScript
+import 'bootstrap/dist/js/bootstrap.bundle.min.js'
+
 // Import CoreUI Icons
 import '@coreui/icons/css/free.min.css'
 import { iconsSet as icons } from './assets/icons'
@@ -146,13 +149,13 @@ setTimeout(() => {
   const appElement = document.getElementById('app')
   if (appElement) {
     appElement.classList.add('loaded')
-    console.log('Vue app mounted and loaded class added')
+    // App loaded successfully
   }
 }, 100)
 
 // Development helpers
 if (import.meta.env.DEV) {
-  console.log('🚀 AdSellers Frontend - Development Mode')
-  console.log('📡 API Base URL:', import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000')
-  console.log('🔌 Socket URL:', import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000')
+  // Development mode configuration loaded
+  // API Base URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+  // Socket URL: import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'
 }

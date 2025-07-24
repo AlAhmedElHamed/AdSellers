@@ -53,7 +53,7 @@ export class PerformanceMonitor {
         navigationObserver.observe({ entryTypes: ['navigation'] })
         this.observers.push(navigationObserver)
       } catch (error) {
-        console.warn('Navigation observer not supported:', error)
+        // Navigation observer not supported
       }
 
       // Resource timing observer
@@ -73,7 +73,7 @@ export class PerformanceMonitor {
         resourceObserver.observe({ entryTypes: ['resource'] })
         this.observers.push(resourceObserver)
       } catch (error) {
-        console.warn('Resource observer not supported:', error)
+        // Resource observer not supported
       }
 
       // Long task observer
@@ -82,7 +82,7 @@ export class PerformanceMonitor {
           const entries = list.getEntries()
           entries.forEach((entry) => {
             if (entry.entryType === 'longtask') {
-              console.warn('Long task detected:', entry.duration, 'ms')
+              // Long task detected
             }
           })
         })
@@ -90,7 +90,7 @@ export class PerformanceMonitor {
         longTaskObserver.observe({ entryTypes: ['longtask'] })
         this.observers.push(longTaskObserver)
       } catch (error) {
-        console.warn('Long task observer not supported:', error)
+        // Long task observer not supported
       }
     }
   }
@@ -115,7 +115,7 @@ export class PerformanceMonitor {
     const result = fn()
     const end = performance.now()
     
-    console.log(`${name} execution time: ${end - start}ms`)
+    // Execution time measured
     return result
   }
 
@@ -127,7 +127,7 @@ export class PerformanceMonitor {
     const result = await fn()
     const end = performance.now()
     
-    console.log(`${name} execution time: ${end - start}ms`)
+    // Execution time measured
     return result
   }
 

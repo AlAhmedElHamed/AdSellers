@@ -123,7 +123,7 @@ class CampaignOptimizationService {
         this.startAutomation(settings)
       }
 
-      console.log('Campaign Optimization Service initialized')
+      // Campaign Optimization Service initialized
     } catch (error) {
       console.error('Failed to initialize Campaign Optimization Service:', error)
     }
@@ -179,7 +179,7 @@ class CampaignOptimizationService {
   async applyRecommendation(recommendationId: string): Promise<void> {
     try {
       const response = await this.api.post(`/api/campaigns/recommendations/${recommendationId}/apply`)
-      console.log('Recommendation applied successfully:', response)
+      // Recommendation applied successfully
     } catch (error) {
       console.error('Failed to apply recommendation:', error)
       throw error
@@ -477,7 +477,7 @@ class CampaignOptimizationService {
       }
     }, 60 * 60 * 1000) // 1 hour
 
-    console.log('Campaign automation started')
+    // Campaign automation started
   }
 
   /**
@@ -488,14 +488,14 @@ class CampaignOptimizationService {
       clearInterval(this.automationInterval)
       this.automationInterval = null
     }
-    console.log('Campaign automation stopped')
+    // Campaign automation stopped
   }
 
   /**
    * Run single automation cycle
    */
   private async runAutomationCycle(settings: AutomationSettings): Promise<void> {
-    console.log('Running automation cycle...')
+    // Running automation cycle
 
     // Get all active campaigns
     const campaigns = await this.getActiveCampaigns()
@@ -568,7 +568,7 @@ class CampaignOptimizationService {
     }
 
     await this.api.post('/api/campaigns/automation/execute', actionData)
-    console.log(`Executed rule action: ${rule.action} for campaign ${campaignId}`)
+    // Executed rule action
   }
 
   /**

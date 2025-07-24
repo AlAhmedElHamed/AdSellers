@@ -514,7 +514,7 @@ const changePeriod = (period: { value: string; label: string }) => {
 
 const exportReport = () => {
   // Implement export functionality
-  console.log('Exporting report...')
+  // Exporting report...
 }
 
 const initializeCharts = () => {

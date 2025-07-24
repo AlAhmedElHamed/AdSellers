@@ -101,7 +101,7 @@ class PredictiveAnalyticsService {
   async initialize(): Promise<void> {
     try {
       await this.loadModels()
-      console.log('Predictive Analytics Service initialized')
+      // Predictive Analytics Service initialized
     } catch (error) {
       console.error('Failed to initialize Predictive Analytics Service:', error)
     }

@@ -456,28 +456,23 @@ const downloadAttachment = async (attachment: any) => {
 }
 
 const editTicket = () => {
-  // Implementation for editing ticket
-  console.log('Edit ticket')
+  // Edit ticket
 }
 
 const changeStatus = () => {
-  // Implementation for changing status
-  console.log('Change status')
+  // Change status
 }
 
 const changePriority = () => {
-  // Implementation for changing priority
-  console.log('Change priority')
+  // Change priority
 }
 
 const assignTicket = () => {
-  // Implementation for assigning ticket
-  console.log('Assign ticket')
+  // Assign ticket
 }
 
-const addTags = () => {
-  // Implementation for managing tags
-  console.log('Manage tags')
+const manageTags = () => {
+  // Manage tags
 }
 
 const resolveTicket = async () => {

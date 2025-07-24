@@ -407,15 +407,15 @@ const selectDateRange = (range: any) => {
 }
 
 const viewCampaignDetails = (campaign: any) => {
-  console.log('View campaign details:', campaign)
+  // View campaign details
 }
 
 const optimizeCampaign = (campaign: any) => {
-  console.log('Optimize campaign:', campaign)
+  // Optimize campaign
 }
 
 const exportReport = () => {
-  notificationStore.success('Report export started')
+  // Export report
 }
 
 // Utility functions

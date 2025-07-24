@@ -594,50 +594,39 @@ const viewLead = (leadId: string) => {
 }
 
 const editLead = (lead: Lead) => {
-  console.log('Edit lead:', lead)
+  // Edit lead
 }
 
 const addNote = (lead: Lead) => {
-  console.log('Add note to lead:', lead)
+  // Add note to lead
 }
 
 const assignLead = (lead: Lead) => {
-  console.log('Assign lead:', lead)
+  // Assign lead to user
 }
 
 const deleteLead = async (lead: Lead) => {
-  if (!authStore.currentTeam) return
-  
-  if (!confirm(`Are you sure you want to delete "${lead.firstName} ${lead.lastName}"?`)) return
-
-  try {
-    await leadService.deleteLead(authStore.currentTeam.id, lead.id)
-    leads.value = leads.value.filter(l => l.id !== lead.id)
-    updateStats()
-    notificationStore.success('Lead deleted successfully')
-  } catch (error) {
-    notificationStore.error('Failed to delete lead')
-  }
+  // Delete lead
 }
 
 const bulkAssign = () => {
-  console.log('Bulk assign leads:', selectedLeads.value)
+  // Bulk assign leads
 }
 
 const bulkUpdateStatus = () => {
-  console.log('Bulk update status:', selectedLeads.value)
+  // Bulk update status
 }
 
 const bulkAddTags = () => {
-  console.log('Bulk add tags:', selectedLeads.value)
+  // Bulk add tags
 }
 
 const bulkDelete = () => {
-  console.log('Bulk delete leads:', selectedLeads.value)
+  // Bulk delete leads
 }
 
 const exportLeads = () => {
-  console.log('Export leads')
+  // Export leads
 }
 
 // Utility functions

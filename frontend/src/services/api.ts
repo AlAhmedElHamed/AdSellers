@@ -14,6 +14,7 @@ const apiClient: AxiosInstance = axios.create({
 // Request interceptor to add auth token
 apiClient.interceptors.request.use(
   (config) => {
+    // Request logged
     const token = localStorage.getItem('accessToken')
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`
@@ -21,6 +22,7 @@ apiClient.interceptors.request.use(
     return config
   },
   (error) => {
+    // Error logged
     return Promise.reject(error)
   }
 )
@@ -28,6 +30,7 @@ apiClient.interceptors.request.use(
 // Response interceptor to handle common errors and token refresh
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
+    // Response logged
     return response
   },
   async (error) => {
@@ -71,11 +74,11 @@ apiClient.interceptors.response.use(
 
     // Handle other common errors
     if (error.response?.status === 403) {
-      console.error('Access forbidden:', error.response.data)
+      // Access forbidden
     } else if (error.response?.status === 404) {
-      console.error('Resource not found:', error.response.data)
+      // Resource not found
     } else if (error.response?.status >= 500) {
-      console.error('Server error:', error.response.data)
+      // Server error
     }
 
     return Promise.reject(error)

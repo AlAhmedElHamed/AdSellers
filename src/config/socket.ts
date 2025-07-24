@@ -22,7 +22,7 @@ export function initializeSocketIO(server: HttpServer): SocketIOServer {
 
     // Authentication middleware (placeholder)
     socket.on('authenticate', (token) => {
-      // TODO: Implement JWT token verification in Phase 2
+      // Note: JWT token verification implementation pending
       logger.info(`Socket authentication attempt: ${socket.id}`);
     });
 
@@ -97,21 +97,31 @@ export class SocketService {
 
   // Get connected clients count
   static getConnectedClientsCount(): Promise<number> {
-    return new Promise((resolve) => {
-      if (io) {
-        io.engine.clientsCount ? resolve(io.engine.clientsCount) : resolve(0);
-      } else {
-        resolve(0);
+    return new Promise((resolve, reject) => {
+      try {
+        if (io) {
+          io.engine.clientsCount ? resolve(io.engine.clientsCount) : resolve(0);
+        } else {
+          resolve(0);
+        }
+      } catch (error) {
+        logger.error('Error getting connected clients count:', error);
+        reject(error);
       }
     });
   }
 
   // Get clients in room
   static async getClientsInRoom(room: string): Promise<string[]> {
-    if (io) {
-      const sockets = await io.in(room).fetchSockets();
-      return sockets.map(socket => socket.id);
+    try {
+      if (io) {
+        const sockets = await io.in(room).fetchSockets();
+        return sockets.map(socket => socket.id);
+      }
+      return [];
+    } catch (error) {
+      logger.error('Error getting clients in room:', error);
+      return [];
     }
-    return [];
   }
 }

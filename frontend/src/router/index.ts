@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-// Store imports commented out until stores are implemented
-// import { useAuthStore } from '@/stores/auth'
-// import { useAppStore } from '@/stores/app'
-// import { useNotificationStore } from '@/stores/notifications'
+// Store imports
+import { useAuthStore } from '@/stores/auth'
+import { useAppStore } from '@/stores/app'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Route components (lazy loaded)
 const AuthLayout = () => import('@/layouts/AuthLayout.vue')
@@ -670,101 +670,101 @@ const router = createRouter({
   }
 })
 
-// Navigation guards (commented out until stores are implemented)
-// router.beforeEach(async (to, from, next) => {
-//   const authStore = useAuthStore()
-//   const appStore = useAppStore()
-//   const notificationStore = useNotificationStore()
+// Navigation guards
+router.beforeEach(async (to, from, next) => {
+  const authStore = useAuthStore()
+  const appStore = useAppStore()
+  const notificationStore = useNotificationStore()
 
-//   // Show loading
-//   appStore.setLoading(true)
+  // Show loading
+  appStore.setLoading(true)
 
-//   try {
-//     // Check authentication if required
-//     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-//       const isAuthenticated = await authStore.checkAuth()
-//       if (!isAuthenticated) {
-//         next('/auth/login')
-//         return
-//       }
-//     }
+  try {
+    // Check authentication if required
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+      const isAuthenticated = await authStore.checkAuth()
+      if (!isAuthenticated) {
+        next('/auth/login')
+        return
+      }
+    }
 
-//     // Redirect authenticated users away from guest pages
-//     if (to.meta.requiresGuest && authStore.isAuthenticated) {
-//       next('/dashboard')
-//       return
-//     }
+    // Redirect authenticated users away from guest pages
+    if (to.meta.requiresGuest && authStore.isAuthenticated) {
+      next('/dashboard')
+      return
+    }
 
-//     // Check role requirements
-//     if (to.meta.requiresRole && authStore.user) {
-//       const requiredRoles = Array.isArray(to.meta.requiresRole) 
-//         ? to.meta.requiresRole 
-//         : [to.meta.requiresRole]
+    // Check role requirements
+    if (to.meta.requiresRole && authStore.user) {
+      const requiredRoles = Array.isArray(to.meta.requiresRole) 
+        ? to.meta.requiresRole 
+        : [to.meta.requiresRole]
       
-//       if (!requiredRoles.includes(authStore.user.role)) {
-//         next('/unauthorized')
-//         return
-//       }
-//     }
+      if (!requiredRoles.includes(authStore.user.role)) {
+        next('/unauthorized')
+        return
+      }
+    }
 
-//     // Check permission requirements
-//     if (to.meta.requiresPermission && authStore.user) {
-//       const requiredPermissions = Array.isArray(to.meta.requiresPermission)
-//         ? to.meta.requiresPermission
-//         : [to.meta.requiresPermission]
+    // Check permission requirements
+    if (to.meta.requiresPermission && authStore.user) {
+      const requiredPermissions = Array.isArray(to.meta.requiresPermission)
+        ? to.meta.requiresPermission
+        : [to.meta.requiresPermission]
       
-//       const hasPermission = requiredPermissions.some(permission =>
-//         authStore.user?.permissions.includes(permission)
-//       )
+      const hasPermission = requiredPermissions.some(permission =>
+        authStore.user?.permissions.includes(permission)
+      )
       
-//       if (!hasPermission) {
-//         next('/unauthorized')
-//         return
-//       }
-//     }
+      if (!hasPermission) {
+        next('/unauthorized')
+        return
+      }
+    }
 
-//     // Check team requirements
-//     if (to.meta.requiresTeam && authStore.user && !authStore.user.teamId) {
-//       notificationStore.warning('Team Required', 'You need to be part of a team to access this page.')
-//       next('/dashboard')
-//       return
-//     }
+    // Check team requirements
+    if (to.meta.requiresTeam && authStore.user && !authStore.user.teamId) {
+      notificationStore.warning('Team Required', 'You need to be part of a team to access this page.')
+      next('/dashboard')
+      return
+    }
 
-//     // Check email verification
-//     if (to.meta.requiresVerification && authStore.user && !authStore.user.emailVerified) {
-//       notificationStore.warning('Email Verification Required', 'Please verify your email address to continue.')
-//       next('/auth/verify-email')
-//       return
-//     }
+    // Check email verification
+    if (to.meta.requiresVerification && authStore.user && !authStore.user.emailVerified) {
+      notificationStore.warning('Email Verification Required', 'Please verify your email address to continue.')
+      next('/auth/verify-email')
+      return
+    }
 
-//     next()
-//   } catch (error) {
-//     console.error('Navigation guard error:', error)
-//     notificationStore.error('Navigation Error', 'An error occurred while navigating.')
-//     next('/server-error')
-//   }
-// })
+    next()
+  } catch (error) {
+    // Navigation guard error handling
+    notificationStore.error('Navigation Error', 'An error occurred while navigating.')
+    next('/server-error')
+  }
+})
 
-// router.afterEach((to) => {
-//   const appStore = useAppStore()
+router.afterEach((to) => {
+  const appStore = useAppStore()
 
-//   // Hide loading
-//   appStore.setLoading(false)
+  // Hide loading
+  appStore.setLoading(false)
 
-//   // Set page title and breadcrumbs
-//   if (to.meta.title) {
-//     appStore.setPageTitle(to.meta.title as string, to.meta.description as string)
-//   }
+  // Set page title and breadcrumbs
+  if (to.meta.title) {
+    appStore.setPageTitle(to.meta.title as string, to.meta.description as string)
+  }
 
-//   if (to.meta.breadcrumbs) {
-//     appStore.setBreadcrumbs(to.meta.breadcrumbs as any[])
-//   }
+  if (to.meta.breadcrumbs) {
+    appStore.setBreadcrumbs(to.meta.breadcrumbs as any[])
+  }
 
-//   // Track page view (analytics)
-//   if (import.meta.env.PROD) {
-//     // Add analytics tracking here
-//     console.log('Page view:', to.path)
-//   }
-// })
+  // Track page view (analytics)
+  if (import.meta.env.PROD) {
+    // Add analytics tracking here
+    // Page view tracked: to.path
+  }
+})
 
 export default router

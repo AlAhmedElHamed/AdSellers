@@ -308,8 +308,8 @@ const emit = defineEmits<{
 // Composables
 // Mock notification store for demonstration
 const notifications = {
-  success: (title: string, message: string) => console.log(`Success: ${title} - ${message}`),
-  error: (title: string, message: string) => console.log(`Error: ${title} - ${message}`)
+  success: (title: string, message: string) => { /* Success notification */ },
+  error: (title: string, message: string) => { /* Error notification */ }
 }
 
 // Mock auth store for demonstration

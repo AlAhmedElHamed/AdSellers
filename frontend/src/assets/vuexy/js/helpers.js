@@ -724,15 +724,17 @@ const Helpers = {
     // Calculate contrast color based on YIQ and ratio
     const contrastColor = yiq >= ratio ? '#000' : '#fff' // window.config.colors.black : window.config.colors.white
 
-    // Set CSS custom properties
+    // Set CSS custom properties safely
     if (defaultColor) {
-      styleSheet.innerHTML = `:root, [data-bs-theme=light], [data-bs-theme=dark] {
+      const cssText = `:root, [data-bs-theme=light], [data-bs-theme=dark] {
     --bs-primary: ${color};
     --bs-primary-rgb: ${r}, ${g}, ${b};
     --bs-primary-bg-subtle: color-mix(in sRGB, ${window.config.colors.cardColor} ${subtleRatio}, ${color});
     --bs-primary-border-subtle: rgba(${r}, ${g}, ${b}, ${calculateRatio(borderSubtleRatio)});
     --bs-primary-contrast: ${contrastColor}
   }`
+      // Use textContent instead of innerHTML for security
+      styleSheet.textContent = cssText
     }
   },
 

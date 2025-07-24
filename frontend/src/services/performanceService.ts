@@ -517,9 +517,9 @@ class PerformanceService {
 
     try {
       const registration = await navigator.serviceWorker.register('/sw.js')
-      console.log('Service Worker registered:', registration)
+      // Service Worker registered successfully
     } catch (error) {
-      console.error('Service Worker registration failed:', error)
+      // Service Worker registration failed
     }
   }
 

@@ -79,8 +79,7 @@ export class AssetOptimizer {
           this.canvas.toBlob(
             (blob) => {
               if (blob) {
-                console.log(`Image optimized: ${file.name}`)
-                console.log(`Original: ${(file.size / 1024).toFixed(2)}KB → Optimized: ${(blob.size / 1024).toFixed(2)}KB`)
+                // Image optimized
                 resolve(blob)
               } else {
                 reject(new Error('Failed to optimize image'))
@@ -121,7 +120,7 @@ export class AssetOptimizer {
           onProgress(((i + 1) / files.length) * 100, i + 1, files.length)
         }
       } catch (error) {
-        console.error(`Failed to optimize image ${files[i].name}:`, error)
+        // Failed to optimize image
         // Add original file as fallback
         results.push(files[i])
       }
@@ -259,7 +258,7 @@ export class AssetOptimizer {
     try {
       await attemptLoad()
     } catch (error) {
-      console.error('Image loading failed:', originalSrc, error)
+      // Image loading failed
     }
   }
 

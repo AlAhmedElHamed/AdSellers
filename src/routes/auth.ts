@@ -16,27 +16,35 @@ router.use(authRateLimit(5, 15 * 60 * 1000) as any); // 5 attempts per 15 minute
  * @access Public
  */
 router.post('/register', asyncHandler(async (req: Request, res: Response) => {
-  const registerData: RegisterRequest = req.body;
-  
-  // Basic validation
-  if (!registerData.name || !registerData.email || !registerData.password) {
-    return res.status(400).json({
+  try {
+    const registerData: RegisterRequest = req.body;
+    
+    // Basic validation
+    if (!registerData.name || !registerData.email || !registerData.password) {
+      return res.status(400).json({
+        success: false,
+        message: 'All fields are required',
+      });
+    }
+
+    if (!registerData.acceptTerms) {
+      return res.status(400).json({
+        success: false,
+        message: 'You must accept the terms and conditions',
+      });
+    }
+
+    const result = await AuthService.register(registerData);
+    
+    const statusCode = result.success ? 201 : 400;
+    res.status(statusCode).json(result);
+  } catch (error) {
+    logger.error('Registration error:', error);
+    res.status(500).json({
       success: false,
-      message: 'All fields are required',
+      message: 'Internal server error during registration'
     });
   }
-
-  if (!registerData.acceptTerms) {
-    return res.status(400).json({
-      success: false,
-      message: 'You must accept the terms and conditions',
-    });
-  }
-
-  const result = await AuthService.register(registerData);
-  
-  const statusCode = result.success ? 201 : 400;
-  res.status(statusCode).json(result);
 }));
 
 /**
@@ -45,20 +53,28 @@ router.post('/register', asyncHandler(async (req: Request, res: Response) => {
  * @access Public
  */
 router.post('/login', asyncHandler(async (req: Request, res: Response) => {
-  const loginData: LoginRequest = req.body;
-  
-  // Basic validation
-  if (!loginData.email || !loginData.password) {
-    return res.status(400).json({
+  try {
+    const loginData: LoginRequest = req.body;
+    
+    // Basic validation
+    if (!loginData.email || !loginData.password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and password are required',
+      });
+    }
+
+    const result = await AuthService.login(loginData);
+    
+    const statusCode = result.success ? 200 : (result.requiresTwoFactor ? 202 : 401);
+    res.status(statusCode).json(result);
+  } catch (error) {
+    logger.error('Login error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Email and password are required',
+      message: 'Internal server error during login'
     });
   }
-
-  const result = await AuthService.login(loginData);
-  
-  const statusCode = result.success ? 200 : (result.requiresTwoFactor ? 202 : 401);
-  res.status(statusCode).json(result);
 }));
 
 /**
@@ -67,19 +83,27 @@ router.post('/login', asyncHandler(async (req: Request, res: Response) => {
  * @access Public
  */
 router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
-  const { refreshToken } = req.body;
-  
-  if (!refreshToken) {
-    return res.status(400).json({
+  try {
+    const { refreshToken } = req.body;
+    
+    if (!refreshToken) {
+      return res.status(400).json({
+        success: false,
+        message: 'Refresh token is required',
+      });
+    }
+
+    const result = await AuthService.refreshToken(refreshToken);
+    
+    const statusCode = result.success ? 200 : 401;
+    res.status(statusCode).json(result);
+  } catch (error) {
+    logger.error('Token refresh error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Refresh token is required',
+      message: 'Internal server error during token refresh'
     });
   }
-
-  const result = await AuthService.refreshToken(refreshToken);
-  
-  const statusCode = result.success ? 200 : 401;
-  res.status(statusCode).json(result);
 }));
 
 /**
@@ -88,10 +112,18 @@ router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
  * @access Private
  */
 router.post('/logout', authenticate as any, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-  const result = await AuthService.logout(req.user!.id, req.token!);
-  
-  const statusCode = result.success ? 200 : 400;
-  res.status(statusCode).json(result);
+  try {
+    const result = await AuthService.logout(req.user!.id, req.token!);
+    
+    const statusCode = result.success ? 200 : 400;
+    res.status(statusCode).json(result);
+  } catch (error) {
+    logger.error('Logout error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error during logout'
+    });
+  }
 }));
 
 /**
@@ -100,19 +132,27 @@ router.post('/logout', authenticate as any, asyncHandler(async (req: Authenticat
  * @access Public
  */
 router.post('/forgot-password', asyncHandler(async (req: Request, res: Response) => {
-  const resetData: PasswordResetRequest = req.body;
-  
-  if (!resetData.email) {
-    return res.status(400).json({
+  try {
+    const resetData: PasswordResetRequest = req.body;
+    
+    if (!resetData.email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email is required',
+      });
+    }
+
+    const result = await AuthService.requestPasswordReset(resetData);
+    
+    // Always return 200 to prevent email enumeration
+    res.status(200).json(result);
+  } catch (error) {
+    logger.error('Password reset request error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Email is required',
+      message: 'Internal server error during password reset request'
     });
   }
-
-  const result = await AuthService.requestPasswordReset(resetData);
-  
-  // Always return 200 to prevent email enumeration
-  res.status(200).json(result);
 }));
 
 /**
@@ -121,19 +161,27 @@ router.post('/forgot-password', asyncHandler(async (req: Request, res: Response)
  * @access Public
  */
 router.post('/reset-password', asyncHandler(async (req: Request, res: Response) => {
-  const resetData: PasswordResetConfirm = req.body;
-  
-  if (!resetData.token || !resetData.password || !resetData.passwordConfirmation) {
-    return res.status(400).json({
+  try {
+    const resetData: PasswordResetConfirm = req.body;
+    
+    if (!resetData.token || !resetData.password || !resetData.passwordConfirmation) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token, password, and password confirmation are required',
+      });
+    }
+
+    const result = await AuthService.resetPassword(resetData);
+    
+    const statusCode = result.success ? 200 : 400;
+    res.status(statusCode).json(result);
+  } catch (error) {
+    logger.error('Password reset error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Token, password, and password confirmation are required',
+      message: 'Internal server error during password reset'
     });
   }
-
-  const result = await AuthService.resetPassword(resetData);
-  
-  const statusCode = result.success ? 200 : 400;
-  res.status(statusCode).json(result);
 }));
 
 /**
@@ -142,10 +190,18 @@ router.post('/reset-password', asyncHandler(async (req: Request, res: Response) 
  * @access Private
  */
 router.get('/me', authenticate as any, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-  res.json({
-    success: true,
-    user: req.user,
-  });
+  try {
+    res.json({
+      success: true,
+      user: req.user,
+    });
+  } catch (error) {
+    logger.error('Get user profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while fetching user profile'
+    });
+  }
 }));
 
 // Social OAuth routes
@@ -158,12 +214,20 @@ import { getAvailableProviders, isProviderConfigured } from '../config/passport'
  * @access Public
  */
 router.get('/providers', asyncHandler(async (req: Request, res: Response) => {
-  const providers = getAvailableProviders();
-  res.json({
-    success: true,
-    providers,
-    message: `${providers.length} OAuth providers available`
-  });
+  try {
+    const providers = getAvailableProviders();
+    res.json({
+      success: true,
+      providers,
+      message: `${providers.length} OAuth providers available`
+    });
+  } catch (error) {
+    logger.error('Get providers error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while fetching OAuth providers'
+    });
+  }
 }));
 
 // Facebook OAuth
@@ -180,12 +244,17 @@ router.get('/facebook', (req: Request, res: Response, next) => {
 router.get('/facebook/callback', 
   passport.authenticate('facebook', { failureRedirect: '/login?error=oauth_failed' }),
   asyncHandler(async (req: Request, res: Response) => {
-    // Successful authentication
-    const user = req.user as any;
-    if (user) {
-      // In a real app, you'd redirect to frontend with token
-      res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=facebook`);
-    } else {
+    try {
+      // Successful authentication
+      const user = req.user as any;
+      if (user) {
+        // In a real app, you'd redirect to frontend with token
+        res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=facebook`);
+      } else {
+        res.redirect('/login?error=oauth_failed');
+      }
+    } catch (error) {
+      logger.error('Facebook OAuth callback error:', error);
       res.redirect('/login?error=oauth_failed');
     }
   })
@@ -205,11 +274,16 @@ router.get('/google', (req: Request, res: Response, next) => {
 router.get('/google/callback',
   passport.authenticate('google', { failureRedirect: '/login?error=oauth_failed' }),
   asyncHandler(async (req: Request, res: Response) => {
-    // Successful authentication
-    const user = req.user as any;
-    if (user) {
-      res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=google`);
-    } else {
+    try {
+      // Successful authentication
+      const user = req.user as any;
+      if (user) {
+        res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=google`);
+      } else {
+        res.redirect('/login?error=oauth_failed');
+      }
+    } catch (error) {
+      logger.error('Google OAuth callback error:', error);
       res.redirect('/login?error=oauth_failed');
     }
   })
@@ -229,11 +303,16 @@ router.get('/linkedin', (req: Request, res: Response, next) => {
 router.get('/linkedin/callback',
   passport.authenticate('linkedin', { failureRedirect: '/login?error=oauth_failed' }),
   asyncHandler(async (req: Request, res: Response) => {
-    // Successful authentication
-    const user = req.user as any;
-    if (user) {
-      res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=linkedin`);
-    } else {
+    try {
+      // Successful authentication
+      const user = req.user as any;
+      if (user) {
+        res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=linkedin`);
+      } else {
+        res.redirect('/login?error=oauth_failed');
+      }
+    } catch (error) {
+      logger.error('LinkedIn OAuth callback error:', error);
       res.redirect('/login?error=oauth_failed');
     }
   })
@@ -253,11 +332,16 @@ router.get('/twitter', (req: Request, res: Response, next) => {
 router.get('/twitter/callback',
   passport.authenticate('twitter', { failureRedirect: '/login?error=oauth_failed' }),
   asyncHandler(async (req: Request, res: Response) => {
-    // Successful authentication
-    const user = req.user as any;
-    if (user) {
-      res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=twitter`);
-    } else {
+    try {
+      // Successful authentication
+      const user = req.user as any;
+      if (user) {
+        res.redirect(`${process.env.FRONTEND_URL}/auth/success?provider=twitter`);
+      } else {
+        res.redirect('/login?error=oauth_failed');
+      }
+    } catch (error) {
+      logger.error('Twitter OAuth callback error:', error);
       res.redirect('/login?error=oauth_failed');
     }
   })

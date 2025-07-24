@@ -639,7 +639,7 @@ const refreshReports = async () => {
 const exportReport = async (format: string) => {
   try {
     // Mock export - replace with actual implementation
-    console.log(`Exporting report as ${format}`)
+    // Export report functionality
     
     // Generate mock data based on format
     let content = ''
@@ -662,7 +662,7 @@ const exportReport = async (format: string) => {
       window.URL.revokeObjectURL(url)
     } else {
       // For PDF and Excel, you would typically call an API endpoint
-      console.log(`${format.toUpperCase()} export would be handled by backend API`)
+      // Export would be handled by backend API
     }
   } catch (error) {
     console.error(`Failed to export report as ${format}:`, error)
@@ -671,7 +671,7 @@ const exportReport = async (format: string) => {
 
 const viewAllTransactions = () => {
   // Navigate to detailed transactions view
-  console.log('Navigate to all transactions')
+  // Navigate to all transactions
 }
 
 // Utility methods

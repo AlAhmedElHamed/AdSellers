@@ -308,9 +308,9 @@ import CoreUIFormButton from '@/components/coreui/CoreUIFormButton.vue'
 
 // Mock notification service
 const useNotificationStore = () => ({
-  success: (message: string) => console.log('Success:', message),
-  error: (message: string) => console.log('Error:', message),
-  info: (message: string) => console.log('Info:', message)
+  success: (message: string) => { /* Success notification */ },
+  error: (message: string) => { /* Error notification */ },
+  info: (message: string) => { /* Info notification */ }
 })
 
 // Mock lead service

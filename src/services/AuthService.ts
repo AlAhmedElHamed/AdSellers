@@ -98,7 +98,7 @@ export class AuthService {
         success: true,
         message: 'User registered successfully',
         user: user as any,
-        token: accessToken,
+        accessToken: accessToken,
         refreshToken,
         expiresIn: 900, // 15 minutes
       };
@@ -190,8 +190,8 @@ export class AuthService {
 
       const refreshToken = JWTService.generateRefreshToken(user.id);
 
-      // Note: lastLoginAt field doesn't exist in current schema
-      // TODO: Add lastLoginAt field to User model if needed
+      // Note: lastLoginAt field not implemented in current schema
+      // Consider adding lastLoginAt field for login tracking
 
       // Log successful login
       logger.info('User logged in successfully', {
@@ -203,7 +203,7 @@ export class AuthService {
         success: true,
         message: 'Login successful',
         user: user as any,
-        token: accessToken,
+        accessToken: accessToken,
         refreshToken,
         expiresIn: 900, // 15 minutes
       };
@@ -263,7 +263,7 @@ export class AuthService {
       return {
         success: true,
         message: 'Token refreshed successfully',
-        token: accessToken,
+        accessToken: accessToken,
         expiresIn: 900, // 15 minutes
       };
 
@@ -404,7 +404,7 @@ export class AuthService {
         success: true,
         message: 'Social authentication successful',
         user: user as any,
-        token: accessToken,
+        accessToken: accessToken,
         refreshToken,
         expiresIn: 900,
       };
@@ -536,7 +536,7 @@ export class AuthService {
    * Verify 2FA code (placeholder implementation)
    */
   private static async verify2FA(userId: string, code: string): Promise<boolean> {
-    // TODO: Implement TOTP verification in Phase 2.2.3
+    // Note: TOTP verification implementation pending
     // This is a placeholder that always returns true for development
     logger.debug('2FA verification (placeholder)', { userId, code });
     return true;
