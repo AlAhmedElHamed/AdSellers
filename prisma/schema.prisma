@@ -44,6 +44,10 @@ model User {
   onboardingCompletedAt DateTime?
   subscriptionStartsAt  DateTime?
   subscriptionEndsAt    DateTime?
+  currentPlan           String?   @default("free")
+  subscriptionId        String?
+  stripeCustomerId      String?   @unique
+  defaultPaymentMethodId String?
   
   // Team Management
   currentTeamId         String?
@@ -67,6 +71,7 @@ model User {
   abTests               AbTest[]
   payments              Payment[]
   subscriptions         Subscription[]
+  paymentMethods        PaymentMethod[]
   tickets               Ticket[]
   
   // Relations
@@ -486,43 +491,61 @@ model BudgetLog {
 
 // Payment & Billing Models
 model Payment {
-  id              String  @id @default(cuid())
-  userId          String
-  amount          Decimal
-  currency        String  @default("USD")
-  status          String
-  paymentMethod   String
-  gatewayId       String?
-  gatewayResponse String?
-  metadata        String?
+  id                    String  @id @default(cuid())
+  userId                String
+  amount                Decimal
+  currency              String  @default("USD")
+  status                String
+  stripePaymentIntentId String  @unique
+  description           String
+  metadata              String?
   
-  user            User    @relation(fields: [userId], references: [id])
+  user                  User    @relation(fields: [userId], references: [id])
   
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
   
   @@map("payments")
 }
 
 model Subscription {
-  id              String    @id @default(cuid())
-  userId          String
-  planId          String
-  status          String
-  currentPeriodStart DateTime
-  currentPeriodEnd   DateTime
-  cancelAtPeriodEnd  Boolean @default(false)
-  canceledAt      DateTime?
-  gatewayId       String?
-  metadata        String?
+  id                   String    @id @default(cuid())
+  userId               String
+  stripeSubscriptionId String    @unique
+  stripePriceId        String
+  status               String
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean   @default(false)
+  canceledAt           DateTime?
+  trialEnd             DateTime?
+  metadata             String?
   
-  user            User      @relation(fields: [userId], references: [id])
-  plan            SubscriptionPlan @relation(fields: [planId], references: [id])
+  user                 User      @relation(fields: [userId], references: [id])
   
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
   
   @@map("subscriptions")
+}
+
+model PaymentMethod {
+  id                   String    @id @default(cuid())
+  userId               String
+  stripePaymentMethodId String   @unique
+  type                 String
+  last4                String?
+  brand                String?
+  expiryMonth          Int?
+  expiryYear           Int?
+  isDefault            Boolean   @default(false)
+  
+  user                 User      @relation(fields: [userId], references: [id])
+  
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  
+  @@map("payment_methods")
 }
 
 model SubscriptionPlan {
@@ -534,8 +557,6 @@ model SubscriptionPlan {
   interval      String
   features      String
   isActive      Boolean @default(true)
-  
-  subscriptions Subscription[]
   
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

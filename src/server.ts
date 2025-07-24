@@ -15,7 +15,8 @@ import { userRoutes } from './routes/users';
 import { campaignRoutes } from './routes/campaigns';
 import { leadRoutes } from './routes/leads';
 import { analyticsRoutes } from './routes/analytics';
-import { paymentRoutes } from './routes/payments';
+import paymentRoutes from './routes/payments';
+import subscriptionRoutes from './routes/subscriptions';
 import { twoFactorRoutes } from './routes/twoFactor';
 import { costRoutes } from './routes/cost';
 import aiRoutes from './routes/ai';
@@ -83,6 +84,7 @@ app.get('/api', (req, res) => {
       leads: '/api/v1/leads',
       analytics: '/api/v1/analytics',
       payments: '/api/v1/payments',
+      subscriptions: '/api/v1/subscriptions',
       ai: '/api/v1/ai',
       metaAds: '/api/v1/meta-ads',
       abTesting: '/api/v1/ab-testing',
@@ -186,6 +188,7 @@ app.use('/api/v1/campaigns', campaignRoutes);
 app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/2fa', twoFactorRoutes);
 app.use('/api/v1/cost', costRoutes);
 app.use('/api/v1/ai', aiRoutes);
