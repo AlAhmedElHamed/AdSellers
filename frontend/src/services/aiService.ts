@@ -693,6 +693,56 @@ class AIService {
       throw new Error(error.response?.data?.error?.message || 'Failed to generate collective intelligence')
     }
   }
+
+  // ALPHA.2 PHASE METHODS - Smart Decision Wizards
+
+  /**
+   * Edit campaign plan with AI assistance
+   */
+  async editCampaignPlan(planData: any, editInstructions: string): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/alpha2/edit-plan', {
+        planData,
+        editInstructions
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Campaign plan editing failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to edit campaign plan')
+    }
+  }
+
+  /**
+   * Generate alternative campaign strategies
+   */
+  async generateAlternativeStrategies(originalPlan: any, priorities: string[]): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/alpha2/generate-alternatives', {
+        originalPlan,
+        priorities
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Alternative strategy generation failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to generate alternative strategies')
+    }
+  }
+
+  /**
+   * Export strategy comparison data
+   */
+  async exportStrategyComparison(strategies: any[], format: 'pdf' | 'excel' | 'json' = 'json'): Promise<any> {
+    try {
+      const response = await apiClient.post('/ai/alpha2/export-comparison', {
+        strategies,
+        format
+      })
+      return response.data
+    } catch (error: any) {
+      console.error('Strategy comparison export failed:', error)
+      throw new Error(error.response?.data?.error?.message || 'Failed to export strategy comparison')
+    }
+  }
 }
 
 export const aiService = new AIService()

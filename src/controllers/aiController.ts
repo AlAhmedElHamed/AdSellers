@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthenticatedRequest } from '../types/auth';
 import { aiServiceManager } from '../services/ai/AIServiceManager';
 import { logger } from '../utils/logger';
+import { performanceOptimizationService } from '../services/PerformanceOptimizationService';
 import { z } from 'zod';
 
 // Validation schemas
@@ -40,13 +41,29 @@ export const analyzeWebsite = async (req: AuthenticatedRequest, res: Response) =
     }
 
     const { url, options } = validation.data;
-    const userId = req.user?.id; // Assuming auth middleware sets req.user
+    const userId = req.user?.id;
 
     logger.info('Website analysis request received', {
       url,
       userId,
       options
     });
+
+    // Check cache first for comprehensive analysis
+    const cacheInput = { url, options, userId };
+    const cachedResult = await performanceOptimizationService.getCachedAIResponse(
+      'website-analysis',
+      cacheInput
+    );
+
+    if (cachedResult) {
+      logger.info('Serving cached website analysis', { url, userId });
+      return res.json({
+        success: true,
+        data: cachedResult,
+        cached: true
+      });
+    }
 
     // Perform analysis
     const result = await aiServiceManager.analyzeWebsite(url, {
@@ -55,10 +72,19 @@ export const analyzeWebsite = async (req: AuthenticatedRequest, res: Response) =
       saveToDatabase: options.saveToDatabase
     });
 
+    // Cache the result for 1 hour (comprehensive analysis is expensive)
+    await performanceOptimizationService.cacheAIResponse(
+      'website-analysis',
+      cacheInput,
+      result,
+      3600 // 1 hour
+    );
+
     // Return result
     res.json({
       success: true,
-      data: result
+      data: result,
+      cached: false
     });
 
   } catch (error: any) {
@@ -100,6 +126,22 @@ export const quickAnalyze = async (req: AuthenticatedRequest, res: Response) => 
       userId
     });
 
+    // Check cache first for quick analysis
+    const cacheInput = { url };
+    const cachedResult = await performanceOptimizationService.getCachedAIResponse(
+      'quick-analysis',
+      cacheInput
+    );
+
+    if (cachedResult) {
+      logger.info('Serving cached quick analysis', { url, userId });
+      return res.json({
+        success: true,
+        data: cachedResult,
+        cached: true
+      });
+    }
+
     // Perform quick analysis
     const result = await aiServiceManager.quickAnalyze(url);
 
@@ -116,10 +158,19 @@ export const quickAnalyze = async (req: AuthenticatedRequest, res: Response) => 
       });
     }
 
+    // Cache the successful result for 30 minutes (quick analysis is less expensive)
+    await performanceOptimizationService.cacheAIResponse(
+      'quick-analysis',
+      cacheInput,
+      result,
+      1800 // 30 minutes
+    );
+
     // Return successful result
     res.json({
       success: true,
-      data: result
+      data: result,
+      cached: false
     });
 
   } catch (error: any) {
@@ -1412,6 +1463,175 @@ export const generateCollectiveIntelligence = async (req: AuthenticatedRequest, 
   }
 };
 
+// ALPHA.2 PHASE - Smart Decision Wizards
+
+/**
+ * ALPHA.2: Edit campaign plan with AI assistance
+ */
+export const editCampaignPlan = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { originalPlan, modifications, preferences } = req.body;
+    const userId = req.user?.id;
+
+    if (!originalPlan || !modifications) {
+      return res.status(400).json({
+        success: false,
+        error: 'Original plan and modifications are required'
+      });
+    }
+
+    logger.info('Edit campaign plan request received', {
+      userId,
+      planId: originalPlan.id,
+      modificationsCount: Object.keys(modifications).length
+    });
+
+    const editedPlan = await aiServiceManager.editCampaignPlan(originalPlan, modifications, preferences);
+
+    res.json({
+      success: true,
+      data: editedPlan
+    });
+
+  } catch (error: any) {
+    logger.error('Campaign plan editing failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to edit campaign plan',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * ALPHA.2: Generate alternative campaign strategies
+ */
+export const generateAlternativeStrategies = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { originalPlan, preferences, marketData, competitorAnalysis } = req.body;
+    const userId = req.user?.id;
+
+    if (!originalPlan || !preferences) {
+      return res.status(400).json({
+        success: false,
+        error: 'Original plan and preferences are required'
+      });
+    }
+
+    logger.info('Generate alternative strategies request received', {
+      userId,
+      planId: originalPlan.id,
+      primaryPriority: preferences.primaryPriority,
+      riskTolerance: preferences.riskTolerance,
+      includeMarketData: marketData,
+      includeCompetitorAnalysis: competitorAnalysis
+    });
+
+    // Check cache first for alternative strategies
+    const cacheInput = { originalPlan, preferences, marketData, competitorAnalysis, userId };
+    const cachedResult = await performanceOptimizationService.getCachedAIResponse(
+      'alternative-strategies',
+      cacheInput
+    );
+
+    if (cachedResult) {
+      logger.info('Serving cached alternative strategies', { userId, planId: originalPlan.id });
+      return res.json({
+        success: true,
+        data: cachedResult,
+        cached: true
+      });
+    }
+
+    const strategies = await aiServiceManager.generateAlternativeStrategies({
+      originalPlan,
+      preferences,
+      marketData: marketData || false,
+      competitorAnalysis: competitorAnalysis || false
+    });
+
+    // Cache the result for 2 hours (strategy generation is expensive)
+    await performanceOptimizationService.cacheAIResponse(
+      'alternative-strategies',
+      cacheInput,
+      strategies,
+      7200 // 2 hours
+    );
+
+    res.json({
+      success: true,
+      data: strategies,
+      cached: false
+    });
+
+  } catch (error: any) {
+    logger.error('Alternative strategies generation failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate alternative strategies',
+      message: error.message
+    });
+  }
+};
+
+/**
+ * ALPHA.2: Export strategy comparison data
+ */
+export const exportStrategyComparison = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { strategies, preferences, originalPlan } = req.body;
+    const userId = req.user?.id;
+
+    if (!strategies || !Array.isArray(strategies) || strategies.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Strategies array is required and must not be empty'
+      });
+    }
+
+    logger.info('Export strategy comparison request received', {
+      userId,
+      strategiesCount: strategies.length,
+      originalPlanId: originalPlan?.id
+    });
+
+    const exportData = await aiServiceManager.exportStrategyComparison({
+      strategies,
+      preferences,
+      originalPlan,
+      userId
+    });
+
+    res.json({
+      success: true,
+      data: exportData
+    });
+
+  } catch (error: any) {
+    logger.error('Strategy comparison export failed:', {
+      error: error.message,
+      stack: error.stack,
+      userId: req.user?.id
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to export strategy comparison',
+      message: error.message
+    });
+  }
+};
+
 // Export all controller functions
 export default {
   analyzeWebsite,
@@ -1431,6 +1651,10 @@ export default {
   processAIRequest,
   getAIUsageStats,
   getAIProviderStatus,
+  // ALPHA.2 Phase endpoints - Smart Decision Wizards
+  editCampaignPlan,
+  generateAlternativeStrategies,
+  exportStrategyComparison,
   // BETA Phase endpoints
   generateAdCopy,
   generateCreativeAssetSuggestions,

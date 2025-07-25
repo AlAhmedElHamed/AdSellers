@@ -68,7 +68,7 @@ export class ABTestingService {
 
   constructor() {
     this.prisma = new PrismaClient();
-    this.aiService = new AIServiceManager();
+    this.aiService = AIServiceManager.getInstance();
   }
 
   // Task 8.3.1: Automated test strategy generation

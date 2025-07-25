@@ -1,13 +1,34 @@
 import express from 'express';
 import { Request, Response } from 'express';
-import { rbacService } from '../services/security/RBACService';
-import { auditLoggingService } from '../services/security/AuditLoggingService';
-import { tokenEncryptionService } from '../services/security/TokenEncryptionService';
-import { gdprComplianceService } from '../services/security/GDPRComplianceService';
-import { dataAnonymizationService } from '../services/security/DataAnonymizationService';
 import { authenticate, authorize } from '../middleware/security';
 import { logger } from '../utils/logger';
 import { z } from 'zod';
+
+// Lazy load services to avoid circular dependencies
+const getRBACService = async () => {
+  const { rbacService } = await import('../services/security/RBACService');
+  return rbacService;
+};
+
+const getAuditLoggingService = async () => {
+  const { auditLoggingService } = await import('../services/security/AuditLoggingService');
+  return auditLoggingService;
+};
+
+const getTokenEncryptionService = async () => {
+  const { tokenEncryptionService } = await import('../services/security/TokenEncryptionService');
+  return tokenEncryptionService;
+};
+
+const getGDPRComplianceService = async () => {
+  const { gdprComplianceService } = await import('../services/security/GDPRComplianceService');
+  return gdprComplianceService;
+};
+
+const getDataAnonymizationService = async () => {
+  const { dataAnonymizationService } = await import('../services/security/DataAnonymizationService');
+  return dataAnonymizationService;
+};
 
 const router = express.Router();
 
@@ -121,6 +142,7 @@ router.post('/permissions', authorize('security', 'create'), async (req: Request
   try {
     const validatedData = createPermissionSchema.parse(req.body);
     
+    const rbacService = await getRBACService();
     const permission = await rbacService.createPermission(
       validatedData.name,
       validatedData.resource,
@@ -171,6 +193,7 @@ router.post('/roles', authorize('security', 'create'), async (req: Request, res:
   try {
     const validatedData = createRoleSchema.parse(req.body);
     
+    const rbacService = await getRBACService();
     const role = await rbacService.createRole(
       validatedData.name,
       validatedData.description,
@@ -201,6 +224,7 @@ router.post('/roles/assign', authorize('security', 'manage'), async (req: Reques
     const validatedData = assignRoleSchema.parse(req.body);
     const assignedBy = (req as any).user.id;
     
+    const rbacService = await getRBACService();
     await rbacService.assignRoleToUser(
       validatedData.userId,
       validatedData.roleId,
@@ -231,6 +255,7 @@ router.delete('/roles/:roleId/users/:userId', authorize('security', 'manage'), a
     const { roleId, userId } = req.params;
     const removedBy = (req as any).user.id;
     
+    const rbacService = await getRBACService();
     await rbacService.removeRoleFromUser(userId, roleId, removedBy);
 
     res.json({
@@ -252,6 +277,7 @@ router.get('/users/:userId/permissions', authorize('security', 'read', { allowOw
   try {
     const { userId } = req.params;
     
+    const rbacService = await getRBACService();
     const permissions = await rbacService.getUserPermissions(userId);
     const roles = await rbacService.getUserRoles(userId);
 
@@ -315,6 +341,7 @@ router.get('/audit/events', authorize('security', 'read'), async (req: Request, 
       endDate: query.endDate ? new Date(query.endDate) : undefined
     };
     
+    const auditLoggingService = await getAuditLoggingService();
     const result = await auditLoggingService.queryEvents(auditQuery);
 
     res.json({
@@ -350,6 +377,7 @@ router.get('/audit/export', authorize('security', 'export'), async (req: Request
       endDate: query.endDate ? new Date(query.endDate) : undefined
     };
     
+    const auditLoggingService = await getAuditLoggingService();
     const exportData = await auditLoggingService.exportAuditLogs(auditQuery, format as any);
 
     const contentType = {
@@ -380,6 +408,7 @@ router.get('/audit/reports/compliance', authorize('security', 'read'), async (re
       return res.status(400).json({ error: 'Missing required parameters' });
     }
 
+    const auditLoggingService = await getAuditLoggingService();
     const report = await auditLoggingService.generateComplianceReport(
       reportType as any,
       new Date(startDate as string),
@@ -405,6 +434,7 @@ router.get('/audit/reports/compliance', authorize('security', 'read'), async (re
  */
 router.post('/tokens/rotate-keys', authorize('security', 'configure'), async (req: Request, res: Response) => {
   try {
+    const tokenEncryptionService = await getTokenEncryptionService();
     await tokenEncryptionService.rotateKeys();
 
     res.json({
@@ -424,6 +454,7 @@ router.post('/tokens/rotate-keys', authorize('security', 'configure'), async (re
  */
 router.get('/tokens/stats', authorize('security', 'read'), async (req: Request, res: Response) => {
   try {
+    const tokenEncryptionService = await getTokenEncryptionService();
     const stats = await tokenEncryptionService.getEncryptionStats();
 
     res.json({
@@ -448,6 +479,7 @@ router.post('/gdpr/consent', async (req: Request, res: Response) => {
     const validatedData = consentSchema.parse(req.body);
     const userId = (req as any).user.id;
     
+    const gdprComplianceService = await getGDPRComplianceService();
     if (validatedData.granted) {
       await gdprComplianceService.recordConsent(
         userId,
@@ -488,6 +520,7 @@ router.get('/gdpr/consent', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Consent type is required' });
     }
 
+    const gdprComplianceService = await getGDPRComplianceService();
     const hasConsent = await gdprComplianceService.hasUserConsent(userId, consentType);
 
     res.json({
@@ -510,6 +543,7 @@ router.post('/gdpr/data-request', async (req: Request, res: Response) => {
     const validatedData = dataRequestSchema.parse(req.body);
     const userId = (req as any).user.id;
     
+    const gdprComplianceService = await getGDPRComplianceService();
     if (validatedData.requestType === 'export') {
       const requestId = await gdprComplianceService.requestDataExport(
         userId,
@@ -551,6 +585,7 @@ router.post('/gdpr/data-request', async (req: Request, res: Response) => {
 router.get('/gdpr/privacy-policy', async (req: Request, res: Response) => {
   try {
     const language = (req.query.language as string) || 'en';
+    const gdprComplianceService = await getGDPRComplianceService();
     const policy = await gdprComplianceService.generatePrivacyPolicy(language);
 
     res.json({
@@ -578,6 +613,7 @@ router.post('/anonymization/detect-pii', authorize('security', 'read'), async (r
       return res.status(400).json({ error: 'Invalid data format' });
     }
 
+    const dataAnonymizationService = await getDataAnonymizationService();
     const piiFields = await dataAnonymizationService.detectPIIFields(data);
 
     res.json({
@@ -604,6 +640,7 @@ router.post('/anonymization/anonymize', authorize('security', 'execute'), async 
       return res.status(400).json({ error: 'Invalid data format' });
     }
 
+    const dataAnonymizationService = await getDataAnonymizationService();
     const anonymizedData = await dataAnonymizationService.anonymizeData(data, validatedConfig);
 
     res.json({
@@ -632,6 +669,7 @@ router.post('/anonymization/generate-pipeline', authorize('security', 'create'),
       return res.status(400).json({ error: 'Table name and sample data are required' });
     }
 
+    const dataAnonymizationService = await getDataAnonymizationService();
     const pipeline = await dataAnonymizationService.generateAnonymizationPipeline(tableName, sampleData);
 
     res.json({
@@ -658,6 +696,7 @@ router.post('/anonymization/validate', authorize('security', 'read'), async (req
       return res.status(400).json({ error: 'Invalid data format' });
     }
 
+    const dataAnonymizationService = await getDataAnonymizationService();
     const validation = await dataAnonymizationService.validateAnonymization(
       originalData,
       anonymizedData,
@@ -690,6 +729,7 @@ router.post('/anonymization/privacy-impact-assessment', authorize('security', 'c
       return res.status(400).json({ error: 'Project name, data types, and processing purposes are required' });
     }
 
+    const dataAnonymizationService = await getDataAnonymizationService();
     const pia = await dataAnonymizationService.createPrivacyImpactAssessment(
       projectName,
       dataTypes,
@@ -720,6 +760,7 @@ router.get('/dashboard/overview', authorize('security', 'read'), async (req: Req
     const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000); // Last 30 days
 
     // Get audit events summary
+    const auditLoggingService = await getAuditLoggingService();
     const auditSummary = await auditLoggingService.queryEvents({
       startDate,
       endDate,
@@ -727,6 +768,7 @@ router.get('/dashboard/overview', authorize('security', 'read'), async (req: Req
     });
 
     // Get token encryption stats
+    const tokenEncryptionService = await getTokenEncryptionService();
     const tokenStats = await tokenEncryptionService.getEncryptionStats();
 
     // This would be expanded with more security metrics

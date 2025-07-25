@@ -86,12 +86,14 @@ model User {
   aiWebsiteAnalyses     AiWebsiteAnalysis[]
   aiRecommendations     AiRecommendation[]
   aiErrorLogs           AiErrorLog[]
+  aiUsageTracking       AiUsageTracking[]
   metaAdAccounts        MetaAdAccount[]
   metaCampaigns         MetaCampaign[]
   metaAdSets            MetaAdSet[]
   metaAds               MetaAd[]
   metaInsights          MetaInsight[]
   emailVerifications    EmailVerification[]
+  adAccountTokens       AdAccountToken[]
   
   // Timestamps
   createdAt             DateTime  @default(now())
@@ -632,6 +634,38 @@ model UserSession {
   @@map("user_sessions")
 }
 
+model SystemActivity {
+  id          String @id @default(cuid())
+  type        String   // 'metrics', 'alert', 'health_check'
+  action      String
+  resource    String?
+  resourceId  String?
+  metadata    String?  // JSON string of system data
+  severity    String?  // 'low', 'medium', 'high', 'critical'
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("system_activities")
+}
+
+model AdAccountToken {
+  id               String @id @default(cuid())
+  userId           String
+  platform         String   // 'meta', 'google', 'tiktok', 'snapchat'
+  encryptedTokens  String   // JSON string of encrypted token data
+  permissions      String   @default("[]") // JSON array of permissions
+  expiresAt        DateTime?
+  lastUsed         DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@map("ad_account_tokens")
+}
+
 model Setting {
   id        String @id @default(cuid())
   key       String @unique
@@ -839,4 +873,44 @@ model EmailVerification {
   updatedAt DateTime @updatedAt
   
   @@map("email_verifications")
+}
+
+// AI Usage Tracking Models
+model AiUsageTracking {
+  id            String   @id @default(cuid())
+  userId        String
+  operationType String   // 'website_analysis', 'recommendation_generation', 'campaign_creation'
+  tokensUsed    Int
+  costUsd       Float    // Cost in USD
+  modelUsed     String   // 'gpt-4', 'gpt-3.5-turbo', 'claude-3'
+  executionTime Int      // Execution time in milliseconds
+  provider      String   // 'openai', 'anthropic'
+  success       Boolean  @default(true)
+  errorMessage  String?
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+  
+  @@map("ai_usage_tracking")
+}
+
+// AI Test Results Models
+model AiTestResult {
+  id             String   @id @default(cuid())
+  testType       String   // 'accuracy', 'performance', 'integration'
+  testScenario   String   // Description of test scenario
+  expectedResult String   // JSON string of expected result
+  actualResult   String   // JSON string of actual result
+  accuracyScore  Float?   // Accuracy score 0-1
+  executionTime  Int      // Execution time in milliseconds
+  passed         Boolean
+  testSuite      String?  // Test suite name
+  version        String?  // System version when test was run
+  environment    String   @default("test") // 'test', 'staging', 'production'
+  metadata       String?  // JSON string of additional test data
+  
+  createdAt      DateTime @default(now())
+  
+  @@map("ai_test_results")
 }

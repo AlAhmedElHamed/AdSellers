@@ -52,11 +52,11 @@ class StripeService {
   private stripe: Stripe;
 
   constructor() {
-    if (!config.stripe.secretKey) {
+    if (!config.payment.stripe.secretKey) {
       throw new Error('Stripe secret key is required');
     }
 
-    this.stripe = new Stripe(config.stripe.secretKey, {
+    this.stripe = new Stripe(config.payment.stripe.secretKey, {
       apiVersion: '2023-10-16',
       typescript: true,
     });
@@ -394,14 +394,14 @@ class StripeService {
   // Webhook verification
   verifyWebhookSignature(payload: string, signature: string): Stripe.Event {
     try {
-      if (!config.stripe.webhookSecret) {
+      if (!config.payment.stripe.webhookSecret) {
         throw new Error('Stripe webhook secret is not configured');
       }
 
       return this.stripe.webhooks.constructEvent(
         payload,
         signature,
-        config.stripe.webhookSecret
+        config.payment.stripe.webhookSecret
       );
     } catch (error) {
       logger.error('Failed to verify webhook signature:', error);

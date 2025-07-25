@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { config } from '../config/index';
+import { config } from '../../config/index';
 import { logger } from '../../utils/logger';
 
 interface EncryptedToken {
@@ -93,7 +93,7 @@ export class TokenEncryptionService {
       const plaintext = JSON.stringify(payload);
       const iv = crypto.randomBytes(this.ivLength);
       
-      const cipher = crypto.createCipher(this.algorithm, key);
+      const cipher = crypto.createCipherGCM(this.algorithm, key, iv);
       cipher.setAAD(Buffer.from(metadata.userId)); // Additional authenticated data
       
       let encrypted = cipher.update(plaintext, 'utf8', 'hex');
@@ -133,7 +133,7 @@ export class TokenEncryptionService {
         throw new Error(`Encryption key version ${encryptedData.keyVersion} not available`);
       }
 
-      const decipher = crypto.createDecipher(this.algorithm, key);
+      const decipher = crypto.createDecipherGCM(this.algorithm, key, Buffer.from(encryptedData.iv, 'hex'));
       decipher.setAuthTag(Buffer.from(encryptedData.authTag, 'hex'));
       
       let decrypted = decipher.update(encryptedData.encryptedData, 'hex', 'utf8');

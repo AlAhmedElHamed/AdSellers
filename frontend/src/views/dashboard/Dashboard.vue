@@ -1,26 +1,79 @@
 <template>
-  <div class="dashboard-wrapper">
-    <!-- Dashboard Header -->
-    <div class="dashboard-header mb-4">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h1 class="h2 mb-2 text-heading fw-bold">Dashboard</h1>
-          <p class="text-body mb-0">Welcome back! Here's what's happening with your campaigns.</p>
-        </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-secondary btn-sm">
-            <i class="ti ti-calendar me-1"></i>
-            This Week
-          </button>
-          <button class="btn btn-primary btn-sm">
-            <i class="ti ti-plus me-1"></i>
-            New Campaign
-          </button>
-        </div>
+  <div class="dashboard-redirect">
+    <!-- Loading State -->
+    <div v-if="loading" class="d-flex justify-content-center align-items-center" style="min-height: 200px;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
       </div>
+      <span class="ms-3">Redirecting to your dashboard...</span>
     </div>
     
-    <!-- Stats Cards -->
+    <!-- Error State -->
+    <div v-else-if="error" class="alert alert-danger" role="alert">
+      <h4 class="alert-heading">Access Error</h4>
+      <p>{{ error }}</p>
+      <hr>
+      <p class="mb-0">
+        <router-link to="/auth/login" class="btn btn-outline-danger">Return to Login</router-link>
+      </p>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { getDefaultRoute } from '@/types/roles'
+
+const router = useRouter()
+const authStore = useAuthStore()
+const loading = ref(true)
+const error = ref('')
+
+const redirectToRoleDashboard = async () => {
+  try {
+    // Check if user is authenticated
+    if (!authStore.isAuthenticated) {
+      await router.push('/auth/login')
+      return
+    }
+
+    // Check if user has a role
+    if (!authStore.userRole) {
+      error.value = 'User role not found. Please contact support.'
+      loading.value = false
+      return
+    }
+
+    // Get the default route for the user's role
+    const defaultRoute = getDefaultRoute(authStore.userRole)
+    
+    // Redirect to the appropriate dashboard
+    if (defaultRoute !== '/dashboard') {
+      await router.push(defaultRoute)
+    } else {
+      // Fallback for roles without specific dashboards
+      error.value = 'Dashboard not available for your role. Please contact support.'
+      loading.value = false
+    }
+  } catch (err) {
+    console.error('Error redirecting to role dashboard:', err)
+    error.value = 'Failed to load dashboard. Please try again.'
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  redirectToRoleDashboard()
+})
+</script>
+
+<style scoped>
+.dashboard-redirect {
+  padding: 2rem;
+}
+</style>
     <div class="row g-4 mb-4">
       <div class="col-xl-3 col-md-6">
         <div class="card stats-card">

@@ -231,6 +231,32 @@ export class PaymentService {
     }
   }
 
+  async getAvailableGateways(): Promise<PaymentGateway[]> {
+    try {
+      const response = await this.api.get('/payments/gateways/available')
+      return response.data
+    } catch (error) {
+      this.notificationStore.addNotification({
+        type: 'error',
+        title: 'Failed to load available gateways',
+        message: 'Unable to retrieve available payment gateways'
+      })
+      throw error
+    }
+  }
+
+  async getBestGateway(currency: string, country: string): Promise<PaymentGateway | null> {
+    try {
+      const response = await this.api.get('/payments/gateways/best', {
+        params: { currency, country }
+      })
+      return response.data
+    } catch (error) {
+      console.warn('Failed to get best payment gateway:', error)
+      return null
+    }
+  }
+
   async getGateway(id: string): Promise<PaymentGateway> {
     try {
       const response = await this.api.get(`/payments/gateways/${id}`)

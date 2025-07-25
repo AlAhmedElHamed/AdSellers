@@ -1,22 +1,93 @@
 import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth';
-import { PaymentService } from '../services/PaymentService';
-import { StripeService } from '../services/StripeService';
+import { authenticate } from '../middleware/auth';
 import { config } from '../config';
 import Stripe from 'stripe';
 
+// Lazy loading functions
+const getPaymentService = async () => {
+  const { paymentService } = await import('../services/PaymentService');
+  return paymentService;
+};
+
+const getStripeService = async () => {
+  const { stripeService } = await import('../services/StripeService');
+  return stripeService;
+};
+
 const router = Router();
-const paymentService = new PaymentService();
-const stripeService = new StripeService();
+
+// Payment Gateways
+router.get('/gateways', authenticate, async (req, res) => {
+  try {
+    const paymentService = await getPaymentService();
+    const gateways = paymentService.getAvailablePaymentGateways();
+    res.json({ success: true, data: gateways });
+  } catch (error) {
+    console.error('Error fetching payment gateways:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+router.get('/gateways/available', authenticate, async (req, res) => {
+  try {
+    const paymentService = await getPaymentService();
+    const gateways = paymentService.getAvailablePaymentGateways();
+    res.json({ success: true, data: gateways });
+  } catch (error) {
+    console.error('Error fetching available gateways:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+router.get('/gateways/best', authenticate, async (req, res) => {
+  try {
+    const { currency, country } = req.query;
+    
+    if (!currency || !country) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Currency and country are required' 
+      });
+    }
+
+    const paymentService = await getPaymentService();
+    const gateway = paymentService.getBestPaymentGateway(currency as string, country as string);
+    res.json({ success: true, data: gateway });
+  } catch (error) {
+    console.error('Error finding best gateway:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
+router.get('/gateways/:type', authenticate, async (req, res) => {
+  try {
+    const { type } = req.params;
+    
+    if (!['stripe', 'fawry', 'paymob'].includes(type)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid gateway type' 
+      });
+    }
+
+    const paymentService = await getPaymentService();
+    const gateway = paymentService.getPaymentGateway(type as 'stripe' | 'fawry' | 'paymob');
+    res.json({ success: true, data: gateway });
+  } catch (error) {
+    console.error('Error fetching gateway:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
 
 // Payment Methods
-router.get('/methods', authenticateToken, async (req, res) => {
+router.get('/methods', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     const paymentMethods = await paymentService.getPaymentMethods(userId);
     res.json({ success: true, data: paymentMethods });
   } catch (error) {
@@ -25,7 +96,7 @@ router.get('/methods', authenticateToken, async (req, res) => {
   }
 });
 
-router.post('/methods', authenticateToken, async (req, res) => {
+router.post('/methods', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     const { paymentMethodId } = req.body;
@@ -38,6 +109,7 @@ router.post('/methods', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Payment method ID is required' });
     }
 
+    const paymentService = await getPaymentService();
     const paymentMethod = await paymentService.attachPaymentMethod(userId, paymentMethodId);
     res.json({ success: true, data: paymentMethod });
   } catch (error) {
@@ -46,7 +118,7 @@ router.post('/methods', authenticateToken, async (req, res) => {
   }
 });
 
-router.delete('/methods/:id', authenticateToken, async (req, res) => {
+router.delete('/methods/:id', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     const { id } = req.params;
@@ -55,6 +127,7 @@ router.delete('/methods/:id', authenticateToken, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     await paymentService.detachPaymentMethod(userId, id);
     res.json({ success: true, message: 'Payment method removed' });
   } catch (error) {
@@ -64,28 +137,54 @@ router.delete('/methods/:id', authenticateToken, async (req, res) => {
 });
 
 // Payment Processing
-router.post('/process', authenticateToken, async (req, res) => {
+router.post('/process', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
-    const { amount, currency, description, paymentMethodId } = req.body;
+    const { 
+      amount, 
+      currency, 
+      description, 
+      paymentMethodId, 
+      gateway,
+      customerData 
+    } = req.body;
     
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
-    if (!amount || !paymentMethodId) {
+    if (!amount || !gateway) {
       return res.status(400).json({ 
         success: false, 
-        message: 'Amount and payment method ID are required' 
+        message: 'Amount and gateway are required' 
       });
     }
 
+    // Validate gateway type
+    if (!['stripe', 'fawry', 'paymob'].includes(gateway)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid payment gateway' 
+      });
+    }
+
+    // For Fawry and Paymob, customer data is required
+    if (['fawry', 'paymob'].includes(gateway) && !customerData) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Customer data is required for this payment gateway' 
+      });
+    }
+
+    const paymentService = await getPaymentService();
     const payment = await paymentService.processPayment({
       userId,
       amount,
       currency: currency || 'USD',
+      gateway,
       description: description || 'Payment',
-      paymentMethodId
+      paymentMethodId,
+      customerData
     });
 
     res.json({ success: true, data: payment });
@@ -96,13 +195,14 @@ router.post('/process', authenticateToken, async (req, res) => {
 });
 
 // Payment History
-router.get('/history', authenticateToken, async (req, res) => {
+router.get('/history', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     const payments = await paymentService.getPaymentHistory(userId);
     res.json({ success: true, data: payments });
   } catch (error) {
@@ -112,13 +212,14 @@ router.get('/history', authenticateToken, async (req, res) => {
 });
 
 // Subscriptions
-router.get('/subscriptions', authenticateToken, async (req, res) => {
+router.get('/subscriptions', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     const subscriptions = await paymentService.getUserSubscriptions(userId);
     res.json({ success: true, data: subscriptions });
   } catch (error) {
@@ -127,7 +228,7 @@ router.get('/subscriptions', authenticateToken, async (req, res) => {
   }
 });
 
-router.post('/subscriptions', authenticateToken, async (req, res) => {
+router.post('/subscriptions', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     const { priceId, paymentMethodId } = req.body;
@@ -140,6 +241,7 @@ router.post('/subscriptions', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Price ID is required' });
     }
 
+    const paymentService = await getPaymentService();
     const subscription = await paymentService.createSubscription({
       userId,
       priceId,
@@ -153,7 +255,7 @@ router.post('/subscriptions', authenticateToken, async (req, res) => {
   }
 });
 
-router.put('/subscriptions/:id', authenticateToken, async (req, res) => {
+router.put('/subscriptions/:id', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     const { id } = req.params;
@@ -163,6 +265,7 @@ router.put('/subscriptions/:id', authenticateToken, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     const subscription = await paymentService.updateSubscription(userId, id, {
       priceId,
       cancelAtPeriodEnd
@@ -175,7 +278,7 @@ router.put('/subscriptions/:id', authenticateToken, async (req, res) => {
   }
 });
 
-router.delete('/subscriptions/:id', authenticateToken, async (req, res) => {
+router.delete('/subscriptions/:id', authenticate, async (req, res) => {
   try {
     const userId = req.user?.id;
     const { id } = req.params;
@@ -184,6 +287,7 @@ router.delete('/subscriptions/:id', authenticateToken, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
 
+    const paymentService = await getPaymentService();
     await paymentService.cancelSubscription(userId, id);
     res.json({ success: true, message: 'Subscription cancelled' });
   } catch (error) {
@@ -197,9 +301,11 @@ router.post('/stripe/webhook', async (req, res) => {
   const sig = req.headers['stripe-signature'] as string;
   
   try {
+    const stripeService = await getStripeService();
     const event = stripeService.verifyWebhook(req.body, sig);
     
     // Handle the event
+    const paymentService = await getPaymentService();
     switch (event.type) {
       case 'payment_intent.succeeded':
         await paymentService.handlePaymentSuccess(event.data.object as Stripe.PaymentIntent);

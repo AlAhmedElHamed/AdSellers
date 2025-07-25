@@ -1,5 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { stripeService, StripeSubscription, CreateSubscriptionParams } from './StripeService';
+import { fawryService } from './FawryService';
+import { paymobService } from './PaymobService';
 import { logger } from '../utils/logger';
 import { config } from '../config';
 
@@ -40,9 +42,10 @@ export interface PaymentData {
   amount: number;
   currency: string;
   status: string;
-  stripePaymentIntentId: string;
+  stripePaymentIntentId: string | null;
   description: string;
   createdAt: Date;
+  gatewayData?: any;
 }
 
 export interface CreateSubscriptionData {
@@ -56,15 +59,75 @@ export interface ProcessPaymentData {
   userId: string;
   amount: number;
   currency: string;
+  gateway: 'stripe' | 'fawry' | 'paymob';
   paymentMethodId?: string;
   description: string;
   metadata?: Record<string, string>;
+  customerData?: {
+    email: string;
+    name?: string;
+    phone?: string;
+    address?: {
+      street?: string;
+      city: string;
+      country: string;
+      postalCode?: string;
+    };
+  };
+}
+
+export interface PaymentGatewayInfo {
+  id: string;
+  name: string;
+  type: 'stripe' | 'fawry' | 'paymob';
+  isActive: boolean;
+  supportedCurrencies: string[];
+  supportedCountries: string[];
+  supportedPaymentMethods: string[];
+  fees: {
+    percentage: number;
+    fixedAmount: number;
+  };
 }
 
 class PaymentService {
+  // Available payment gateways
+  private readonly PAYMENT_GATEWAYS: PaymentGatewayInfo[] = [
+    {
+      id: 'stripe',
+      name: 'Stripe',
+      type: 'stripe',
+      isActive: !!config.payment?.stripe?.secretKey,
+      supportedCurrencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD'],
+      supportedCountries: ['US', 'CA', 'GB', 'AU', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE'],
+      supportedPaymentMethods: ['card', 'apple_pay', 'google_pay', 'bank_transfer'],
+      fees: { percentage: 2.9, fixedAmount: 0.30 }
+    },
+    {
+      id: 'fawry',
+      name: 'Fawry',
+      type: 'fawry',
+      isActive: !!config.payment?.fawry?.merchantCode,
+      supportedCurrencies: fawryService.getSupportedCurrencies(),
+      supportedCountries: fawryService.getSupportedCountries(),
+      supportedPaymentMethods: fawryService.getSupportedPaymentMethods(),
+      fees: fawryService.calculateFees(100) // Get fees for 100 units as example
+    },
+    {
+      id: 'paymob',
+      name: 'Paymob',
+      type: 'paymob',
+      isActive: !!config.payment?.paymob?.apiKey,
+      supportedCurrencies: paymobService.getSupportedCurrencies(),
+      supportedCountries: paymobService.getSupportedCountries(),
+      supportedPaymentMethods: paymobService.getSupportedPaymentMethods(),
+      fees: paymobService.calculateFees(100) // Get fees for 100 units as example
+    }
+  ];
+
   // Plan configuration
   private readonly PLAN_CONFIGS = {
-    [config.stripe.prices.starter]: {
+    [config.payment.stripe.prices.starter]: {
       name: 'Starter',
       price: 29,
       interval: 'month',
@@ -77,7 +140,7 @@ class PaymentService {
         apiCalls: 10000,
       }
     },
-    [config.stripe.prices.professional]: {
+    [config.payment.stripe.prices.professional]: {
       name: 'Professional',
       price: 99,
       interval: 'month',
@@ -90,7 +153,7 @@ class PaymentService {
         apiCalls: 100000,
       }
     },
-    [config.stripe.prices.enterprise]: {
+    [config.payment.stripe.prices.enterprise]: {
       name: 'Enterprise',
       price: 299,
       interval: 'month',
@@ -392,23 +455,122 @@ class PaymentService {
     }
   }
 
+  // Payment Gateway Management
+  getAvailablePaymentGateways(): PaymentGatewayInfo[] {
+    return this.PAYMENT_GATEWAYS.filter(gateway => gateway.isActive);
+  }
+
+  getPaymentGateway(type: 'stripe' | 'fawry' | 'paymob'): PaymentGatewayInfo | null {
+    return this.PAYMENT_GATEWAYS.find(gateway => gateway.type === type && gateway.isActive) || null;
+  }
+
+  getBestPaymentGateway(currency: string, country: string): PaymentGatewayInfo | null {
+    const availableGateways = this.getAvailablePaymentGateways();
+    
+    // Find gateways that support the currency and country
+    const compatibleGateways = availableGateways.filter(gateway => 
+      gateway.supportedCurrencies.includes(currency) && 
+      gateway.supportedCountries.includes(country)
+    );
+
+    if (compatibleGateways.length === 0) {
+      return availableGateways[0] || null; // Fallback to first available
+    }
+
+    // Return the one with lowest fees
+    return compatibleGateways.reduce((best, current) => {
+      const bestTotal = best.fees.percentage + best.fees.fixedAmount;
+      const currentTotal = current.fees.percentage + current.fees.fixedAmount;
+      return currentTotal < bestTotal ? current : best;
+    });
+  }
+
   // Payments
   async processPayment(data: ProcessPaymentData): Promise<PaymentData> {
     try {
-      const stripeCustomerId = await this.ensureStripeCustomer(data.userId);
-      
-      // Create payment intent
-      const paymentIntent = await stripeService.createPaymentIntent({
-        amount: data.amount,
-        currency: data.currency,
-        customerId: stripeCustomerId,
-        paymentMethodId: data.paymentMethodId,
-        metadata: {
-          userId: data.userId,
-          description: data.description,
-          ...data.metadata
-        }
-      });
+      let paymentResult: any;
+      let gatewayPaymentId: string;
+
+      switch (data.gateway) {
+        case 'stripe':
+          const stripeCustomerId = await this.ensureStripeCustomer(data.userId);
+          const paymentIntent = await stripeService.createPaymentIntent({
+            amount: data.amount,
+            currency: data.currency,
+            customerId: stripeCustomerId,
+            paymentMethodId: data.paymentMethodId,
+            metadata: {
+              userId: data.userId,
+              description: data.description,
+              ...data.metadata
+            }
+          });
+          paymentResult = paymentIntent;
+          gatewayPaymentId = paymentIntent.id;
+          break;
+
+        case 'fawry':
+          if (!data.customerData) {
+            throw new Error('Customer data is required for Fawry payments');
+          }
+          const fawryPayment = await fawryService.createPayment({
+            merchantRefNum: `${data.userId}-${Date.now()}`,
+            customerMobile: data.customerData.phone || '',
+            customerEmail: data.customerData.email,
+            customerName: data.customerData.name || '',
+            amount: data.amount,
+            currencyCode: data.currency,
+            description: data.description,
+            chargeItems: [{
+              itemId: 'service',
+              description: data.description,
+              price: data.amount,
+              quantity: 1
+            }]
+          });
+          paymentResult = fawryPayment;
+          gatewayPaymentId = fawryPayment.referenceNumber;
+          break;
+
+        case 'paymob':
+          if (!data.customerData) {
+            throw new Error('Customer data is required for Paymob payments');
+          }
+          const paymobOrder = await paymobService.createOrder({
+            amount_cents: data.amount * 100, // Convert to cents
+            currency: data.currency,
+            merchant_order_id: `${data.userId}-${Date.now()}`,
+            items: [{
+              name: data.description,
+              amount_cents: data.amount * 100,
+              description: data.description,
+              quantity: 1
+            }]
+          });
+          
+          const paymentKey = await paymobService.generatePaymentKey({
+            order_id: paymobOrder.id,
+            amount_cents: data.amount * 100,
+            currency: data.currency,
+            billing_data: {
+              email: data.customerData.email,
+              first_name: data.customerData.name?.split(' ')[0] || '',
+              last_name: data.customerData.name?.split(' ').slice(1).join(' ') || '',
+              phone_number: data.customerData.phone || '',
+              city: data.customerData.address?.city || '',
+              country: data.customerData.address?.country || '',
+              street: data.customerData.address?.street || '',
+              postal_code: data.customerData.address?.postalCode || ''
+            }
+          });
+          
+          paymentResult = { order: paymobOrder, paymentKey };
+          gatewayPaymentId = paymobOrder.id.toString();
+          break;
+
+        default:
+          throw new Error(`Unsupported payment gateway: ${data.gateway}`);
+      }
 
       // Save payment to database
       const payment = await prisma.payment.create({
@@ -416,13 +578,13 @@ class PaymentService {
           userId: data.userId,
           amount: data.amount,
           currency: data.currency,
-          status: paymentIntent.status,
-          stripePaymentIntentId: paymentIntent.id,
+          status: paymentResult.status || 'pending',
+          stripePaymentIntentId: data.gateway === 'stripe' ? gatewayPaymentId : null,
           description: data.description,
         }
       });
 
-      logger.info(`Created payment ${payment.id} for user ${data.userId}`);
+      logger.info(`Created ${data.gateway} payment ${payment.id} for user ${data.userId}`);
 
       return {
         id: payment.id,
@@ -432,11 +594,12 @@ class PaymentService {
         status: payment.status,
         stripePaymentIntentId: payment.stripePaymentIntentId,
         description: payment.description,
-        createdAt: payment.createdAt
+        createdAt: payment.createdAt,
+        gatewayData: paymentResult
       };
     } catch (error) {
-      logger.error(`Failed to process payment for user ${data.userId}:`, error);
-      throw new Error('Failed to process payment');
+      logger.error(`Failed to process ${data.gateway} payment for user ${data.userId}:`, error);
+      throw new Error(`Failed to process ${data.gateway} payment`);
     }
   }
 

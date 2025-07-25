@@ -1,10 +1,11 @@
 import { OpenAIService } from './OpenAIService';
 import { ClaudeService } from './ClaudeService';
+import { GeminiService } from './GeminiService';
 import { logger } from '../../../utils/logger';
 
 export interface AIProvider {
   name: string;
-  service: OpenAIService | ClaudeService;
+  service: OpenAIService | ClaudeService | GeminiService;
   capabilities: {
     textGeneration: boolean;
     codeGeneration: boolean;
@@ -12,6 +13,7 @@ export interface AIProvider {
     reasoning: boolean;
     creativity: boolean;
     longContext: boolean;
+    multimodal: boolean;
   };
   pricing: {
     inputTokenCost: number; // per 1K tokens
@@ -126,7 +128,8 @@ export class MultiProviderAISystem {
         analysis: true,
         reasoning: true,
         creativity: true,
-        longContext: true
+        longContext: true,
+        multimodal: false
       },
       pricing: {
         inputTokenCost: 0.01, // $0.01 per 1K tokens (GPT-4)
@@ -156,7 +159,8 @@ export class MultiProviderAISystem {
         analysis: true,
         reasoning: true,
         creativity: true,
-        longContext: true
+        longContext: true,
+        multimodal: false
       },
       pricing: {
         inputTokenCost: 0.008, // $0.008 per 1K tokens (Claude-3)
@@ -176,8 +180,40 @@ export class MultiProviderAISystem {
       status: 'active'
     };
 
+    // Gemini Provider
+    const geminiProvider: AIProvider = {
+      name: 'gemini',
+      service: new GeminiService(),
+      capabilities: {
+        textGeneration: true,
+        codeGeneration: true,
+        analysis: true,
+        reasoning: true,
+        creativity: true,
+        longContext: true,
+        multimodal: true
+      },
+      pricing: {
+        inputTokenCost: 0.00025, // $0.00025 per 1K tokens (Gemini Pro)
+        outputTokenCost: 0.0005, // $0.0005 per 1K tokens
+        currency: 'USD'
+      },
+      limits: {
+        maxTokens: 2048,
+        maxRequestsPerMinute: 60,
+        contextWindow: 32000
+      },
+      performance: {
+        averageLatency: 1800,
+        reliability: 94,
+        quality: 88
+      },
+      status: 'active'
+    };
+
     this.providers.set('openai', openAIProvider);
     this.providers.set('claude', claudeProvider);
+    this.providers.set('gemini', geminiProvider);
 
     logger.info('Multi-provider AI system initialized', {
       providers: Array.from(this.providers.keys())

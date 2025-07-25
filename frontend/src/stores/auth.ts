@@ -1,9 +1,20 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import type { User, LoginRequest, RegisterRequest, AuthResponse, TwoFactorSetupResponse } from '@/types/auth'
+import { ref, computed, readonly } from 'vue'
+import type { User, LoginRequest, RegisterRequest, AuthResponse, TwoFactorSetupResponse, UserRole } from '@/types/auth'
 import { authService } from '@/services/authService'
 import { useRouter } from 'vue-router'
 import { useNotificationStore } from './notifications'
+import { 
+  USER_ROLES, 
+  isAdSellersEmployee, 
+  isCustomer, 
+  isAdmin, 
+  hasPermission as checkPermission,
+  canAccessDashboard,
+  getDefaultRoute,
+  getAvailableDashboards,
+  getRoleDisplayName
+} from '@/types/roles'
 
 export const useAuthStore = defineStore('auth', () => {
   // State
@@ -18,11 +29,42 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Computed
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
-  const isAdmin = computed(() => user.value?.role === 'admin')
-  const isSuperAdmin = computed(() => user.value?.role === 'super_admin')
-  const hasRole = computed(() => (role: string) => user.value?.role === role)
+  
+  // Role-based computed properties using new role system
+  const userRole = computed(() => user.value?.role)
+  const isAdSellersEmployeeUser = computed(() => 
+    userRole.value ? isAdSellersEmployee(userRole.value) : false
+  )
+  const isCustomerUser = computed(() => 
+    userRole.value ? isCustomer(userRole.value) : false
+  )
+  const isAdminUser = computed(() => 
+    userRole.value ? isAdmin(userRole.value) : false
+  )
+  const isSuperAdmin = computed(() => userRole.value === USER_ROLES.SUPER_ADMIN)
+  const isTechSupport = computed(() => userRole.value === USER_ROLES.TECH_SUPPORT)
+  const isAgency = computed(() => userRole.value === USER_ROLES.AGENCY)
+  const isMediaBuyer = computed(() => userRole.value === USER_ROLES.MEDIA_BUYER)
+  
+  const roleDisplayName = computed(() => 
+    userRole.value ? getRoleDisplayName(userRole.value) : 'Unknown'
+  )
+  
+  const defaultDashboardRoute = computed(() => 
+    userRole.value ? getDefaultRoute(userRole.value) : '/dashboard'
+  )
+  
+  const availableDashboards = computed(() => 
+    userRole.value ? getAvailableDashboards(userRole.value) : []
+  )
+  
+  const hasRole = computed(() => (role: UserRole) => userRole.value === role)
   const hasPermission = computed(() => (permission: string) => 
-    user.value?.permissions?.includes(permission) || false
+    userRole.value ? checkPermission(userRole.value, permission as any) : false
+  )
+  
+  const canAccessDashboardRole = computed(() => (dashboardRole: UserRole) => 
+    userRole.value ? canAccessDashboard(userRole.value, dashboardRole) : false
   )
   const canRetryLogin = computed(() => {
     if (loginAttempts.value < 3) return true
@@ -324,12 +366,22 @@ export const useAuthStore = defineStore('auth', () => {
     twoFactorRequired: readonly(twoFactorRequired),
     twoFactorSetup: readonly(twoFactorSetup),
     
-    // Computed
+    // Computed - Role-based properties
     isAuthenticated,
-    isAdmin,
+    userRole,
+    isAdSellersEmployeeUser,
+    isCustomerUser,
+    isAdminUser,
     isSuperAdmin,
+    isTechSupport,
+    isAgency,
+    isMediaBuyer,
+    roleDisplayName,
+    defaultDashboardRoute,
+    availableDashboards,
     hasRole,
     hasPermission,
+    canAccessDashboardRole,
     canRetryLogin,
     
     // Actions

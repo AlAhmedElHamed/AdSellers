@@ -20,6 +20,10 @@ const {
   processAIRequest,
   getAIUsageStats,
   getAIProviderStatus,
+  // ALPHA.2 Phase methods - Smart Decision Wizards
+  editCampaignPlan,
+  generateAlternativeStrategies,
+  exportStrategyComparison,
   // BETA Phase methods
   generateAdCopy,
   generateCreativeAssetSuggestions,
@@ -284,6 +288,50 @@ router.get(
   '/alpha/provider-status',
   authenticate as any,
   getAIProviderStatus as any
+);
+
+// ALPHA.2 PHASE ROUTES - Smart Decision Wizards
+
+/**
+ * @route POST /api/ai/alpha2/edit-plan
+ * @desc Edit campaign plan with AI assistance
+ * @access Private
+ * @body { originalPlan: any, modifications: any, preferences: any }
+ */
+router.post(
+  '/alpha2/edit-plan',
+  authenticate as any,
+  aiRateLimit,
+  trackAIUsage('alpha2', 'edit_plan'),
+  editCampaignPlan as any
+);
+
+/**
+ * @route POST /api/ai/alpha2/generate-alternatives
+ * @desc Generate alternative campaign strategies
+ * @access Private
+ * @body { originalPlan: any, preferences: any, marketData?: boolean, competitorAnalysis?: boolean }
+ */
+router.post(
+  '/alpha2/generate-alternatives',
+  authenticate as any,
+  comprehensiveAnalysisRateLimit,
+  trackAIUsage('alpha2', 'generate_alternatives'),
+  generateAlternativeStrategies as any
+);
+
+/**
+ * @route POST /api/ai/alpha2/export-comparison
+ * @desc Export strategy comparison data
+ * @access Private
+ * @body { strategies: any[], preferences: any, originalPlan: any }
+ */
+router.post(
+  '/alpha2/export-comparison',
+  authenticate as any,
+  aiRateLimit,
+  trackAIUsage('alpha2', 'export_comparison'),
+  exportStrategyComparison as any
 );
 
 // BETA PHASE ROUTES - AI Content Generation

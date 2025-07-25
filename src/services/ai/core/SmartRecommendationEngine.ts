@@ -187,11 +187,16 @@ export class SmartRecommendationEngine {
   private benchmarkService: IndustryBenchmarkService;
   private recommendationHistory: Map<string, SmartRecommendationResult> = new Map();
 
-  constructor() {
-    this.aiSystem = new MultiProviderAISystem();
-    this.contentAnalyzer = new AdvancedContentAnalyzer();
-    this.competitorService = new CompetitorResearchService();
-    this.benchmarkService = new IndustryBenchmarkService();
+  constructor(
+    aiSystem?: MultiProviderAISystem,
+    contentAnalyzer?: AdvancedContentAnalyzer,
+    competitorService?: CompetitorResearchService,
+    benchmarkService?: IndustryBenchmarkService
+  ) {
+    this.aiSystem = aiSystem || new MultiProviderAISystem();
+    this.contentAnalyzer = contentAnalyzer || new AdvancedContentAnalyzer();
+    this.competitorService = competitorService || new CompetitorResearchService();
+    this.benchmarkService = benchmarkService || new IndustryBenchmarkService();
   }
 
   /**

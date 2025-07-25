@@ -1,13 +1,18 @@
 import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth';
-import { StripeService } from '../services/StripeService';
+import { authenticate } from '../middleware/auth';
+
+// Lazy loading function
+const getStripeService = async () => {
+  const { stripeService } = await import('../services/StripeService');
+  return stripeService;
+};
 
 const router = Router();
-const stripeService = new StripeService();
 
 // Get all subscription plans
 router.get('/plans', async (req, res) => {
   try {
+    const stripeService = await getStripeService();
     const plans = await stripeService.listPrices();
     res.json({ success: true, data: plans });
   } catch (error) {
@@ -20,6 +25,7 @@ router.get('/plans', async (req, res) => {
 router.get('/plans/:id', async (req, res) => {
   try {
     const { id } = req.params;
+    const stripeService = await getStripeService();
     const plan = await stripeService.getPrice(id);
     res.json({ success: true, data: plan });
   } catch (error) {

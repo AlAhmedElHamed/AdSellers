@@ -1,4 +1,4 @@
-import { OpenAIService } from './OpenAIService';
+import { openAIService } from './OpenAIService';
 import { WebsiteContent } from './WebsiteAnalyzer';
 import { CompetitiveAnalysis } from './CompetitorResearchService';
 import { logger } from '../../../utils/logger';
@@ -81,7 +81,7 @@ export class IndustryBenchmarkService {
   private readonly CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
   constructor() {
-    this.openAIService = new OpenAIService();
+    this.openAIService = openAIService;
   }
 
   /**

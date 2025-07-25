@@ -1,7 +1,9 @@
-import bizSdk from 'facebook-nodejs-business-sdk';
+import * as bizSdk from 'facebook-nodejs-business-sdk';
 import { logger } from '../../utils/logger';
 import { config } from '../../config/index';
 
+// Handle different import structures
+const sdk = bizSdk.default || bizSdk;
 const {
   AdAccount,
   Campaign,
@@ -10,7 +12,7 @@ const {
   AdCreative,
   User,
   FacebookAdsApi
-} = bizSdk;
+} = sdk || {};
 
 export interface MetaAdsConfig {
   appId: string;

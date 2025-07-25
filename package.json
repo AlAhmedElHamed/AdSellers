@@ -2,8 +2,8 @@
   "name": "adsellers",
   "version": "1.0.0",
   "description": "AdSellers - AI-Powered Lead Generation Platform (Node.js)",
-  "main": "src/server.js",
   "type": "module",
+  "main": "src/server.js",
   "scripts": {
     "dev": "nodemon --exec tsx src/server.ts",
     "start": "node dist/server.js",
@@ -22,6 +22,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "node prisma/seed.js",
+    "optimize:database": "tsx src/scripts/optimizeDatabase.ts",
+    "optimize:performance": "npm run optimize:database",
     "docker:dev": "docker-compose -f docker-compose.dev.yml up",
     "docker:prod": "docker-compose up"
   },
@@ -38,6 +40,7 @@
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.57.0",
+    "@google/generative-ai": "^0.2.1",
     "@prisma/client": "^5.7.0",
     "axios": "^1.6.2",
     "bcryptjs": "^2.4.3",
@@ -71,7 +74,8 @@
     "passport-local": "^1.0.0",
     "passport-twitter": "^1.0.4",
     "pdfkit": "^0.14.0",
-    "puppeteer": "^24.14.0",
+    "playwright": "^1.54.1",
+    "puppeteer": "^24.15.0",
     "qrcode": "^1.5.3",
     "redis": "^4.6.11",
     "sharp": "^0.33.0",

@@ -12,7 +12,6 @@
     "forceConsistentCasingInFileNames": true,
     "declaration": true,
     "outDir": "./dist",
-    "rootDir": "./src",
     "removeComments": true,
     "noEmitOnError": true,
     "sourceMap": true,

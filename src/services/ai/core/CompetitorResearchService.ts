@@ -1,4 +1,4 @@
-import { OpenAIService } from './OpenAIService';
+import { openAIService } from './OpenAIService';
 import { WebsiteAnalyzer, WebsiteContent } from './WebsiteAnalyzer';
 import { logger } from '../../../utils/logger';
 import { config } from '../../../config/index';
@@ -44,7 +44,7 @@ export class CompetitorResearchService {
   private websiteAnalyzer: WebsiteAnalyzer;
 
   constructor() {
-    this.openAIService = new OpenAIService();
+    this.openAIService = openAIService;
     this.websiteAnalyzer = new WebsiteAnalyzer();
   }
 

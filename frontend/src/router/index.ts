@@ -4,6 +4,18 @@ import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { useNotificationStore } from '@/stores/notifications'
+// Router guards
+import {
+  authGuard,
+  guestGuard,
+  roleGuard,
+  dashboardGuard,
+  adSellersEmployeeGuard,
+  adminGuard,
+  superAdminGuard,
+  permissionGuard
+} from './guards'
+import { USER_ROLES } from '@/types/roles'
 
 // Route components (lazy loaded)
 const AuthLayout = () => import('@/layouts/AuthLayout.vue')
@@ -20,6 +32,13 @@ const SocialCallback = () => import('@/views/auth/SocialCallback.vue')
 
 // Dashboard pages
 const Dashboard = () => import('@/views/dashboard/Dashboard.vue')
+// Role-specific dashboards
+const SuperAdminDashboard = () => import('@/views/dashboard/SuperAdminDashboard.vue')
+const AdminDashboard = () => import('@/views/dashboard/AdminDashboard.vue')
+const TechSupportDashboard = () => import('@/views/dashboard/TechSupportDashboard.vue')
+const AgencyDashboard = () => import('@/views/dashboard/AgencyDashboard.vue')
+const MediaBuyerDashboard = () => import('@/views/dashboard/MediaBuyerDashboard.vue')
+// Profile pages
 const Profile = () => import('@/views/profile/Profile.vue')
 const Security = () => import('@/views/profile/Security.vue')
 const TwoFactorSetup = () => import('@/views/profile/TwoFactorSetup.vue')
@@ -55,8 +74,8 @@ const Team = () => import('@/views/team/Team.vue')
 const TeamSettings = () => import('@/views/team/TeamSettings.vue')
 const TeamInvitations = () => import('@/views/team/TeamInvitations.vue')
 
-// Admin pages
-const AdminDashboard = () => import('@/views/admin/Dashboard.vue')
+// Legacy Admin pages (to be refactored)
+const LegacyAdminDashboard = () => import('@/views/admin/Dashboard.vue')
 const AdminUsers = () => import('@/views/admin/Users.vue')
 const AdminTeams = () => import('@/views/admin/Teams.vue')
 const AdminSettings = () => import('@/views/admin/Settings.vue')
@@ -69,17 +88,17 @@ const ServerError = () => import('@/views/errors/ServerError.vue')
 
 // Define routes
 const routes: RouteRecordRaw[] = [
-  // Redirect root to dashboard or login (temporary redirect to login until auth is implemented)
+  // Redirect root to dashboard or login
   {
     path: '/',
-    redirect: '/auth/login'
+    redirect: '/dashboard'
   },
 
   // Authentication routes
   {
     path: '/auth',
     component: AuthLayout,
-    meta: { requiresGuest: true },
+    beforeEnter: guestGuard,
     children: [
       {
         path: 'login',
@@ -147,11 +166,11 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
-  // Main application routes
+  // Main application routes - Role-based dashboards
   {
     path: '/dashboard',
     component: DashboardLayout,
-    meta: { requiresAuth: true },
+    beforeEnter: authGuard,
     children: [
       {
         path: '',
@@ -162,6 +181,81 @@ const routes: RouteRecordRaw[] = [
           description: 'Your AdSellers dashboard',
           breadcrumbs: [
             { text: 'Dashboard', active: true }
+          ]
+        }
+      },
+      // Super Admin Dashboard
+      {
+        path: 'super-admin',
+        name: 'SuperAdminDashboard',
+        component: SuperAdminDashboard,
+        beforeEnter: roleGuard(USER_ROLES.SUPER_ADMIN),
+        meta: {
+          title: 'Super Admin Dashboard',
+          description: 'System-wide administration and monitoring',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Super Admin', active: true }
+          ]
+        }
+      },
+      // Admin Dashboard
+      {
+        path: 'admin',
+        name: 'AdminDashboard',
+        component: AdminDashboard,
+        beforeEnter: roleGuard([USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]),
+        meta: {
+          title: 'Admin Dashboard',
+          description: 'Platform administration and user management',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Admin', active: true }
+          ]
+        }
+      },
+      // Tech Support Dashboard
+      {
+        path: 'tech-support',
+        name: 'TechSupportDashboard',
+        component: TechSupportDashboard,
+        beforeEnter: roleGuard([USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT]),
+        meta: {
+          title: 'Tech Support Dashboard',
+          description: 'Technical support and customer assistance',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Tech Support', active: true }
+          ]
+        }
+      },
+      // Agency Dashboard
+      {
+        path: 'agency',
+        name: 'AgencyDashboard',
+        component: AgencyDashboard,
+        beforeEnter: roleGuard([USER_ROLES.AGENCY]),
+        meta: {
+          title: 'Agency Dashboard',
+          description: 'Complete agency management and team oversight',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Agency', active: true }
+          ]
+        }
+      },
+      // Media Buyer Dashboard
+      {
+        path: 'media-buyer',
+        name: 'MediaBuyerDashboard',
+        component: MediaBuyerDashboard,
+        beforeEnter: roleGuard([USER_ROLES.MEDIA_BUYER]),
+        meta: {
+          title: 'Media Buyer Dashboard',
+          description: 'Campaign execution and optimization center',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Media Buyer', active: true }
           ]
         }
       }
@@ -455,6 +549,34 @@ const routes: RouteRecordRaw[] = [
             { text: 'Dashboard', href: '/dashboard' },
             { text: 'AI Intelligence', href: '/ai' },
             { text: 'A/B Testing Intelligence', active: true }
+          ]
+        }
+      },
+      {
+        path: 'edit-plan-wizard',
+        name: 'EditPlanWizard',
+        component: () => import('@/components/wizards/EditPlanWizard.vue'),
+        meta: {
+          title: 'Edit Plan Wizard',
+          description: 'AI-assisted campaign plan editing with smart recommendations',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Edit Plan Wizard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'generate-alternative-wizard',
+        name: 'GenerateAlternativeWizard',
+        component: () => import('@/components/wizards/GenerateAlternativeWizard.vue'),
+        meta: {
+          title: 'Generate Alternative Wizard',
+          description: 'Create alternative campaign strategies with AI-powered insights',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'AI Intelligence', href: '/ai' },
+            { text: 'Generate Alternative Wizard', active: true }
           ]
         }
       }

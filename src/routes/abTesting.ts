@@ -1,9 +1,13 @@
 import { Router } from 'express';
-import { ABTestingService } from '../services/ABTestingService';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
-const abTestingService = new ABTestingService();
+
+// Lazy load service to avoid circular dependencies
+const getABTestingService = async () => {
+  const { ABTestingService } = await import('../services/ABTestingService');
+  return new ABTestingService();
+};
 
 // Apply authentication middleware to all routes
 router.use(authenticate);
@@ -19,6 +23,7 @@ router.post('/strategy', async (req, res) => {
       });
     }
 
+    const abTestingService = await getABTestingService();
     const strategy = await abTestingService.generateTestStrategy(campaignId, testType);
     
     res.json({
@@ -39,6 +44,7 @@ router.get('/monitor/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     const monitoring = await abTestingService.monitorTestSignificance(testId);
     
     res.json({
@@ -59,6 +65,7 @@ router.get('/predict/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     const prediction = await abTestingService.predictWinner(testId);
     
     res.json({
@@ -79,6 +86,7 @@ router.get('/results/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     const results = await abTestingService.interpretTestResults(testId);
     
     res.json({
@@ -99,6 +107,7 @@ router.post('/create', async (req, res) => {
   try {
     const testData = req.body;
     
+    const abTestingService = await getABTestingService();
     const test = await abTestingService.createTest(testData);
     
     res.json({
@@ -119,6 +128,7 @@ router.post('/start/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     await abTestingService.startTest(testId);
     
     res.json({
@@ -139,6 +149,7 @@ router.post('/stop/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     await abTestingService.stopTest(testId);
     
     res.json({
@@ -159,6 +170,7 @@ router.get('/status/:testId', async (req, res) => {
   try {
     const { testId } = req.params;
     
+    const abTestingService = await getABTestingService();
     const test = await abTestingService.getTestStatus(testId);
     
     if (!test) {

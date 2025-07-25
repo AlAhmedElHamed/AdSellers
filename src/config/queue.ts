@@ -1,10 +1,11 @@
 import Queue from 'bull';
-import { getRedisClient } from './redis';
+import { getRedisClient, checkRedisHealth } from './redis';
 import { config } from './index';
 import { logger } from '../utils/logger';
 
 // Queue instances
 const queues: Map<string, Queue.Queue> = new Map();
+let queuesEnabled = false;
 
 // Queue configuration
 const queueConfig = {
@@ -24,41 +25,82 @@ const queueConfig = {
   },
 };
 
+// Mock queue for development when Redis is not available
+class MockQueue {
+  constructor(public name: string) {}
+  
+  async add(jobName: string, data: any, options?: any): Promise<any> {
+    logger.debug(`Mock queue ${this.name}: would process job ${jobName}`, { data });
+    return { id: `mock-${Date.now()}`, data };
+  }
+  
+  async getJob(jobId: string): Promise<any> {
+    return null;
+  }
+  
+  async close(): Promise<void> {
+    // No-op for mock
+  }
+  
+  on(event: string, handler: Function): void {
+    // No-op for mock
+  }
+}
+
 // Create or get queue
-export function getQueue(name: string): Queue.Queue {
+export function getQueue(name: string): Queue.Queue | MockQueue {
   if (!queues.has(name)) {
-    const queue = new Queue(name, queueConfig);
+    if (!queuesEnabled) {
+      // Use mock queue when Redis is not available
+      const mockQueue = new MockQueue(name);
+      queues.set(name, mockQueue as any);
+      return mockQueue;
+    }
     
-    // Queue event handlers
-    queue.on('ready', () => {
-      logger.info(`Queue ${name} is ready`);
-    });
+    try {
+      const queue = new Queue(name, queueConfig);
+      
+      // Queue event handlers
+      queue.on('ready', () => {
+        logger.info(`Queue ${name} is ready`);
+      });
 
-    queue.on('error', (error) => {
-      logger.error(`Queue ${name} error:`, error);
-    });
+      queue.on('error', (error) => {
+        if (config.node.env === 'development') {
+          logger.warn(`Queue ${name} error (Redis optional in development):`, error.message);
+        } else {
+          logger.error(`Queue ${name} error:`, error);
+        }
+      });
 
-    queue.on('waiting', (jobId) => {
-      logger.debug(`Job ${jobId} is waiting in queue ${name}`);
-    });
+      queue.on('waiting', (jobId) => {
+        logger.debug(`Job ${jobId} is waiting in queue ${name}`);
+      });
 
-    queue.on('active', (job) => {
-      logger.info(`Job ${job.id} started in queue ${name}`);
-    });
+      queue.on('active', (job) => {
+        logger.info(`Job ${job.id} started in queue ${name}`);
+      });
 
-    queue.on('completed', (job, result) => {
-      logger.info(`Job ${job.id} completed in queue ${name}`);
-    });
+      queue.on('completed', (job, result) => {
+        logger.info(`Job ${job.id} completed in queue ${name}`);
+      });
 
-    queue.on('failed', (job, error) => {
-      logger.error(`Job ${job.id} failed in queue ${name}:`, error);
-    });
+      queue.on('failed', (job, error) => {
+        logger.error(`Job ${job.id} failed in queue ${name}:`, error);
+      });
 
-    queue.on('stalled', (job) => {
-      logger.warn(`Job ${job.id} stalled in queue ${name}`);
-    });
+      queue.on('stalled', (job) => {
+        logger.warn(`Job ${job.id} stalled in queue ${name}`);
+      });
 
-    queues.set(name, queue);
+      queues.set(name, queue);
+      return queue;
+    } catch (error) {
+      logger.warn(`Failed to create queue ${name}, using mock queue:`, error);
+      const mockQueue = new MockQueue(name);
+      queues.set(name, mockQueue as any);
+      return mockQueue;
+    }
   }
 
   return queues.get(name)!;

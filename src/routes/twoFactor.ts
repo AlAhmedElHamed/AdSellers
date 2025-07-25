@@ -1,9 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler';
 import { authenticate } from '../middleware/auth';
-import { TwoFactorService } from '../services/TwoFactorService';
 import { AuthenticatedRequest } from '../types/auth';
 import { logger } from '../utils/logger';
+
+// Lazy load service to avoid circular dependencies
+const getTwoFactorService = async () => {
+  const { TwoFactorService } = await import('../services/TwoFactorService');
+  return TwoFactorService;
+};
 
 const router = Router();
 
@@ -16,6 +21,7 @@ router.use(authenticate as any);
  * @access Private
  */
 router.get('/status', asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const TwoFactorService = await getTwoFactorService();
   const status = await TwoFactorService.get2FAStatus(req.user!.id);
   
   res.json({
@@ -31,6 +37,7 @@ router.get('/status', asyncHandler(async (req: AuthenticatedRequest, res: Respon
  */
 router.post('/setup', asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const TwoFactorService = await getTwoFactorService();
     const setup = await TwoFactorService.setup2FA(req.user!.id);
     
     res.json({
@@ -65,6 +72,7 @@ router.post('/verify-setup', asyncHandler(async (req: AuthenticatedRequest, res:
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const verified = await TwoFactorService.verify2FASetup(req.user!.id, token);
   
   if (verified) {
@@ -95,6 +103,7 @@ router.post('/verify', asyncHandler(async (req: AuthenticatedRequest, res: Respo
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const verified = await TwoFactorService.verify2FAToken(req.user!.id, token);
   
   if (verified) {
@@ -125,6 +134,7 @@ router.post('/disable', asyncHandler(async (req: AuthenticatedRequest, res: Resp
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const disabled = await TwoFactorService.disable2FA(req.user!.id, password);
   
   if (disabled) {
@@ -147,6 +157,7 @@ router.post('/disable', asyncHandler(async (req: AuthenticatedRequest, res: Resp
  */
 router.post('/backup-codes/regenerate', asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const TwoFactorService = await getTwoFactorService();
     const backupCodes = await TwoFactorService.regenerateBackupCodes(req.user!.id);
     
     res.json({
@@ -177,6 +188,7 @@ router.post('/sms/send', asyncHandler(async (req: AuthenticatedRequest, res: Res
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const sent = await TwoFactorService.send2FASMS(req.user!.id, phoneNumber);
   
   if (sent) {
@@ -207,6 +219,7 @@ router.post('/sms/verify', asyncHandler(async (req: AuthenticatedRequest, res: R
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const verified = await TwoFactorService.verify2FASMS(req.user!.id, code);
   
   if (verified) {
@@ -228,6 +241,7 @@ router.post('/sms/verify', asyncHandler(async (req: AuthenticatedRequest, res: R
  * @access Private
  */
 router.post('/email/send', asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const TwoFactorService = await getTwoFactorService();
   const sent = await TwoFactorService.send2FAEmail(req.user!.id);
   
   if (sent) {
@@ -258,6 +272,7 @@ router.post('/email/verify', asyncHandler(async (req: AuthenticatedRequest, res:
     });
   }
 
+  const TwoFactorService = await getTwoFactorService();
   const verified = await TwoFactorService.verify2FAEmail(req.user!.id, code);
   
   if (verified) {

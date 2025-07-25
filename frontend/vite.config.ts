@@ -70,7 +70,15 @@ export default defineConfig({
     terserOptions: {
       compress: {
         drop_console: process.env.NODE_ENV === 'production',
-        drop_debugger: process.env.NODE_ENV === 'production'
+        drop_debugger: process.env.NODE_ENV === 'production',
+        pure_funcs: process.env.NODE_ENV === 'production' ? ['console.log', 'console.info', 'console.debug'] : [],
+        passes: 2
+      },
+      mangle: {
+        safari10: true
+      },
+      format: {
+        comments: false
       }
     },
     rollupOptions: {
@@ -159,6 +167,26 @@ export default defineConfig({
     commonjsOptions: {
       include: [/node_modules/],
       transformMixedEsModules: true
+    },
+    
+    // Additional performance optimizations
+    target: 'esnext',
+    modulePreload: {
+      polyfill: false
+    },
+    
+    // Optimize asset inlining
+    assetsInlineLimit: 4096,
+    
+    // Enable experimental features for better performance
+    experimental: {
+      renderBuiltUrl(filename, { hostType }) {
+        if (hostType === 'js') {
+          return { js: `/${filename}` }
+        } else {
+          return { relative: true }
+        }
+      }
     }
   },
   define: {

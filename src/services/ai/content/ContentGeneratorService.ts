@@ -1,4 +1,4 @@
-import { OpenAIService } from '../core/OpenAIService';
+import { openAIService } from '../core/OpenAIService';
 import { ClaudeService } from '../core/ClaudeService';
 import { MultiProviderAISystem } from '../core/MultiProviderAISystem';
 import { logger } from '../../../utils/logger';
@@ -198,12 +198,12 @@ export interface PlatformCreativeGuidelines {
 
 export class ContentGeneratorService {
   private multiProviderAI: MultiProviderAISystem;
-  private openAIService: OpenAIService;
+  private openAIService: typeof openAIService;
   private claudeService: ClaudeService;
 
   constructor() {
     this.multiProviderAI = new MultiProviderAISystem();
-    this.openAIService = new OpenAIService();
+    this.openAIService = openAIService;
     this.claudeService = new ClaudeService();
   }
 

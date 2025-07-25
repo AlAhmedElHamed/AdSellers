@@ -1,5 +1,21 @@
 import { Request } from 'express';
 
+// Role type definitions
+export type UserRoleType = 
+  // AdSellers Company Employee Roles
+  | 'super_admin'
+  | 'admin' 
+  | 'tech_support'
+  // Customer Roles
+  | 'agency'           // Previously Team Owner
+  | 'media_buyer';     // Previously Marketer
+
+export type TeamRoleType = 
+  | 'owner'      // Agency owner
+  | 'manager'    // Agency manager
+  | 'member'     // Media buyer
+  | 'viewer';    // Read-only access
+
 // Authentication types and interfaces
 export interface User {
   id: string;
@@ -8,8 +24,10 @@ export interface User {
   avatar?: string;
   emailVerified?: Date;
   twoFactorEnabled: boolean;
+  primaryRole: UserRoleType;
   userRoles: UserRole[];
   teamMemberships: TeamMembership[];
+  currentTeamId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -39,7 +57,7 @@ export interface TeamMembership {
   id: string;
   teamId: string;
   userId: string;
-  role: string;
+  role: TeamRoleType;
   permissions: string[];
   joinedAt: Date;
 }

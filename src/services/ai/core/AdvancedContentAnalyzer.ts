@@ -1,4 +1,4 @@
-import { OpenAIService } from './OpenAIService';
+import { openAIService } from './OpenAIService';
 import { WebsiteContent } from './WebsiteAnalyzer';
 import { logger } from '../../../utils/logger';
 
@@ -104,7 +104,7 @@ export class AdvancedContentAnalyzer {
   private openAIService: OpenAIService;
 
   constructor() {
-    this.openAIService = new OpenAIService();
+    this.openAIService = openAIService;
   }
 
   /**

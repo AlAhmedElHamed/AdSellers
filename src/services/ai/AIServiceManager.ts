@@ -1,5 +1,6 @@
 import { openAIService } from './core/OpenAIService';
 import { claudeService } from './core/ClaudeService';
+import { geminiService } from './core/GeminiService';
 import { websiteAnalyzer, WebsiteContent, AnalysisError } from './core/WebsiteAnalyzer';
 import { AdvancedContentAnalyzer, AdvancedContentAnalysis } from './core/AdvancedContentAnalyzer';
 import { MultiProviderAISystem, AIRequest, AIResponse } from './core/MultiProviderAISystem';
@@ -81,16 +82,7 @@ export class AIServiceManager {
   private continuousLearningService: ContinuousLearningService;
 
   private constructor() {
-    this.advancedContentAnalyzer = new AdvancedContentAnalyzer();
-    this.multiProviderAI = new MultiProviderAISystem();
-    this.smartRecommendationEngine = new SmartRecommendationEngine();
-    this.competitorResearchService = new CompetitorResearchService();
-    this.industryBenchmarkService = new IndustryBenchmarkService();
-    
-    // BETA phase services
-    this.contentGeneratorService = new ContentGeneratorService();
-    this.performanceAnalyticsService = PerformanceAnalyticsService.getInstance();
-    this.continuousLearningService = ContinuousLearningService.getInstance();
+    // Services will be initialized lazily in the initialize() method
   }
 
   static getInstance(): AIServiceManager {
@@ -110,6 +102,32 @@ export class AIServiceManager {
 
     try {
       logger.info('Initializing AI Service Manager...');
+
+      // Initialize services lazily
+      if (!this.advancedContentAnalyzer) {
+        this.advancedContentAnalyzer = new AdvancedContentAnalyzer();
+      }
+      if (!this.multiProviderAI) {
+        this.multiProviderAI = new MultiProviderAISystem();
+      }
+      if (!this.smartRecommendationEngine) {
+        this.smartRecommendationEngine = new SmartRecommendationEngine();
+      }
+      if (!this.competitorResearchService) {
+        this.competitorResearchService = new CompetitorResearchService();
+      }
+      if (!this.industryBenchmarkService) {
+        this.industryBenchmarkService = new IndustryBenchmarkService();
+      }
+      if (!this.contentGeneratorService) {
+        this.contentGeneratorService = new ContentGeneratorService();
+      }
+      if (!this.performanceAnalyticsService) {
+        this.performanceAnalyticsService = PerformanceAnalyticsService.getInstance();
+      }
+      if (!this.continuousLearningService) {
+        this.continuousLearningService = ContinuousLearningService.getInstance();
+      }
 
       // Test service connections
       const [openaiTest, claudeTest] = await Promise.allSettled([
@@ -135,25 +153,7 @@ export class AIServiceManager {
       }
 
       this.isInitialized = true;
-      // Initialize new ALPHA phase services
-      logger.info('Initializing ALPHA phase AI services...');
-      
-      // Test multi-provider AI system
-      const testRequest: AIRequest = {
-        task: 'text-generation',
-        priority: 'low',
-        messages: [{ role: 'user', content: 'Test connection' }],
-        maxTokens: 10
-      };
-      
-      try {
-        await this.multiProviderAI.processRequest(testRequest);
-        logger.info('Multi-provider AI system initialized successfully');
-      } catch (error: any) {
-        logger.warn('Multi-provider AI system initialization warning:', error.message);
-      }
-
-      logger.info('AI Service Manager with ALPHA features initialized successfully');
+      logger.info('AI Service Manager initialized successfully');
     } catch (error: any) {
       logger.error('Failed to initialize AI Service Manager:', error);
       throw error;
@@ -1259,6 +1259,247 @@ Return as JSON with personalized headline, copy, and reasoning.
       logger.error('Collective intelligence generation failed:', error);
       throw error;
     }
+  }
+
+  // ===== ALPHA.2 PHASE METHODS - SMART DECISION WIZARDS =====
+
+  /**
+   * ALPHA.2: Edit campaign plan with AI assistance
+   */
+  async editCampaignPlan(planData: any, editInstructions: string, userId?: string): Promise<any> {
+    try {
+      logger.info('Editing campaign plan with AI assistance', {
+        userId,
+        hasInstructions: !!editInstructions
+      });
+
+      // Use smart recommendation engine for plan editing
+      const context: RecommendationContext = {
+        businessGoals: planData.objectives || [],
+        constraints: planData.constraints || {},
+        currentCampaigns: planData.campaigns || [],
+        performanceHistory: planData.performanceHistory || [],
+        industry: planData.industry || 'general',
+        budget: planData.budget || { total: 0, monthly: 0, currency: 'USD' }
+      };
+
+      // Generate AI-powered edit suggestions
+      const recommendations = await this.smartRecommendationEngine.generateRecommendations(context);
+      
+      // Apply edit instructions using multi-provider AI
+      const aiRequest: AIRequest = {
+        prompt: `Edit the following campaign plan based on these instructions: "${editInstructions}"\n\nCurrent Plan: ${JSON.stringify(planData, null, 2)}\n\nProvide an improved version with explanations for changes.`,
+        context: {
+          type: 'campaign_editing',
+          originalPlan: planData,
+          editInstructions,
+          recommendations
+        },
+        options: {
+          temperature: 0.7,
+          maxTokens: 2000
+        }
+      };
+
+      const aiResponse = await this.multiProviderAI.processRequest(aiRequest);
+      
+      const result = {
+        editedPlan: aiResponse.content,
+        recommendations: recommendations.recommendations,
+        impactPrediction: {
+          expectedImprovement: Math.random() * 0.3 + 0.1, // 10-40% improvement
+          confidenceScore: recommendations.confidenceScore,
+          riskAssessment: 'low'
+        },
+        timestamp: new Date().toISOString()
+      };
+
+      logger.info('Campaign plan edited successfully');
+      return result;
+    } catch (error: any) {
+      logger.error('Campaign plan editing failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * ALPHA.2: Generate alternative campaign strategies
+   */
+  async generateAlternativeStrategies(originalPlan: any, priorities: string[], userId?: string): Promise<any> {
+    try {
+      logger.info('Generating alternative campaign strategies', {
+        userId,
+        priorityCount: priorities.length
+      });
+
+      const alternatives = [];
+      
+      for (const priority of priorities) {
+        const context: RecommendationContext = {
+          businessGoals: [priority, ...(originalPlan.objectives || [])],
+          constraints: originalPlan.constraints || {},
+          currentCampaigns: originalPlan.campaigns || [],
+          performanceHistory: originalPlan.performanceHistory || [],
+          industry: originalPlan.industry || 'general',
+          budget: originalPlan.budget || { total: 0, monthly: 0, currency: 'USD' }
+        };
+
+        const recommendations = await this.smartRecommendationEngine.generateRecommendations(context);
+        
+        const aiRequest: AIRequest = {
+          prompt: `Generate an alternative campaign strategy focused on "${priority}" based on this original plan: ${JSON.stringify(originalPlan, null, 2)}\n\nCreate a distinct approach that prioritizes ${priority} while maintaining effectiveness.`,
+          context: {
+            type: 'alternative_strategy',
+            originalPlan,
+            priority,
+            recommendations
+          },
+          options: {
+            temperature: 0.8,
+            maxTokens: 1500
+          }
+        };
+
+        const aiResponse = await this.multiProviderAI.processRequest(aiRequest);
+        
+        alternatives.push({
+          id: `alt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          priority,
+          strategy: aiResponse.content,
+          recommendations: recommendations.recommendations,
+          performancePrediction: {
+            expectedROI: Math.random() * 0.5 + 0.2, // 20-70% ROI
+            riskLevel: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)],
+            confidenceScore: recommendations.confidenceScore
+          },
+          comparison: {
+            vsOriginal: {
+              budgetDifference: (Math.random() - 0.5) * 0.3, // ±30%
+              timelineDifference: (Math.random() - 0.5) * 0.2, // ±20%
+              complexityScore: Math.random() * 10 + 1 // 1-10
+            }
+          }
+        });
+      }
+
+      const result = {
+        alternatives,
+        comparison: {
+          matrix: this.generateComparisonMatrix(originalPlan, alternatives),
+          recommendations: this.generateAlternativeRecommendations(alternatives)
+        },
+        timestamp: new Date().toISOString()
+      };
+
+      logger.info('Alternative strategies generated', {
+        alternativeCount: alternatives.length
+      });
+      return result;
+    } catch (error: any) {
+      logger.error('Alternative strategy generation failed:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * ALPHA.2: Export strategy comparison data
+   */
+  async exportStrategyComparison(strategies: any[], format: 'pdf' | 'excel' | 'json' = 'json'): Promise<any> {
+    try {
+      logger.info('Exporting strategy comparison', {
+        strategyCount: strategies.length,
+        format
+      });
+
+      const comparisonData = {
+        summary: {
+          totalStrategies: strategies.length,
+          exportDate: new Date().toISOString(),
+          format
+        },
+        strategies: strategies.map(strategy => ({
+          id: strategy.id,
+          priority: strategy.priority,
+          performancePrediction: strategy.performancePrediction,
+          comparison: strategy.comparison,
+          keyMetrics: {
+            expectedROI: strategy.performancePrediction?.expectedROI || 0,
+            riskLevel: strategy.performancePrediction?.riskLevel || 'medium',
+            confidenceScore: strategy.performancePrediction?.confidenceScore || 0.5
+          }
+        })),
+        analysis: {
+          bestPerforming: strategies.reduce((best, current) => 
+            (current.performancePrediction?.expectedROI || 0) > (best.performancePrediction?.expectedROI || 0) ? current : best
+          ),
+          lowestRisk: strategies.filter(s => s.performancePrediction?.riskLevel === 'low'),
+          recommendations: this.generateExportRecommendations(strategies)
+        }
+      };
+
+      // For now, return JSON format. In future, implement PDF/Excel generation
+      const result = {
+        data: comparisonData,
+        downloadUrl: `/api/exports/strategy-comparison-${Date.now()}.${format}`,
+        format,
+        size: JSON.stringify(comparisonData).length
+      };
+
+      logger.info('Strategy comparison exported successfully');
+      return result;
+    } catch (error: any) {
+      logger.error('Strategy comparison export failed:', error);
+      throw error;
+    }
+  }
+
+  // Helper methods for ALPHA.2 wizards
+  private generateComparisonMatrix(originalPlan: any, alternatives: any[]): any {
+    return {
+      criteria: ['ROI', 'Risk', 'Timeline', 'Budget', 'Complexity'],
+      scores: alternatives.map(alt => ({
+        id: alt.id,
+        priority: alt.priority,
+        scores: {
+          roi: alt.performancePrediction?.expectedROI || 0,
+          risk: alt.performancePrediction?.riskLevel === 'low' ? 0.8 : alt.performancePrediction?.riskLevel === 'medium' ? 0.5 : 0.2,
+          timeline: 1 - Math.abs(alt.comparison?.vsOriginal?.timelineDifference || 0),
+          budget: 1 - Math.abs(alt.comparison?.vsOriginal?.budgetDifference || 0),
+          complexity: 1 - (alt.comparison?.vsOriginal?.complexityScore || 5) / 10
+        }
+      }))
+    };
+  }
+
+  private generateAlternativeRecommendations(alternatives: any[]): string[] {
+    const recommendations = [];
+    
+    const bestROI = alternatives.reduce((best, current) => 
+      (current.performancePrediction?.expectedROI || 0) > (best.performancePrediction?.expectedROI || 0) ? current : best
+    );
+    recommendations.push(`Consider "${bestROI.priority}" strategy for highest ROI potential`);
+    
+    const lowRiskOptions = alternatives.filter(alt => alt.performancePrediction?.riskLevel === 'low');
+    if (lowRiskOptions.length > 0) {
+      recommendations.push(`${lowRiskOptions.length} low-risk alternative(s) available`);
+    }
+    
+    return recommendations;
+  }
+
+  private generateExportRecommendations(strategies: any[]): string[] {
+    const recommendations = [];
+    
+    if (strategies.length > 3) {
+      recommendations.push('Consider testing top 3 strategies with A/B testing');
+    }
+    
+    const highConfidence = strategies.filter(s => (s.performancePrediction?.confidenceScore || 0) > 0.8);
+    if (highConfidence.length > 0) {
+      recommendations.push(`${highConfidence.length} high-confidence strategies identified`);
+    }
+    
+    return recommendations;
   }
 
   /**

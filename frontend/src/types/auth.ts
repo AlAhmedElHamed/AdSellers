@@ -48,17 +48,21 @@ export interface TeamSettings {
 
 // Enums
 export enum UserRole {
+  // AdSellers Company Employee Roles
   SUPER_ADMIN = 'super_admin',
-  ADMIN = 'admin',
-  USER = 'user'
+  ADMIN = 'admin', 
+  TECH_SUPPORT = 'tech_support',
+  
+  // Customer Roles
+  AGENCY = 'agency',           // Previously Team Owner
+  MEDIA_BUYER = 'media_buyer'  // Previously Marketer
 }
 
 export enum TeamRole {
-  OWNER = 'owner',
-  ADMIN = 'admin',
-  MANAGER = 'manager',
-  MEMBER = 'member',
-  VIEWER = 'viewer'
+  OWNER = 'owner',      // Agency owner
+  MANAGER = 'manager',  // Agency manager
+  MEMBER = 'member',    // Media buyer
+  VIEWER = 'viewer'     // Read-only access
 }
 
 export enum TeamPlan {

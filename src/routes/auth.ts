@@ -1,9 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { asyncHandler } from '../middleware/errorHandler';
 import { authenticate, authRateLimit } from '../middleware/auth';
-import { AuthService } from '../services/AuthService';
 import { AuthenticatedRequest, LoginRequest, RegisterRequest, PasswordResetRequest, PasswordResetConfirm } from '../types/auth';
 import { logger } from '../utils/logger';
+
+// Lazy load service to avoid circular dependencies
+const getAuthService = async () => {
+  const { AuthService } = await import('../services/AuthService');
+  return AuthService;
+};
 
 const router = Router();
 
@@ -34,6 +39,7 @@ router.post('/register', asyncHandler(async (req: Request, res: Response) => {
       });
     }
 
+    const AuthService = await getAuthService();
     const result = await AuthService.register(registerData);
     
     const statusCode = result.success ? 201 : 400;
@@ -64,6 +70,7 @@ router.post('/login', asyncHandler(async (req: Request, res: Response) => {
       });
     }
 
+    const AuthService = await getAuthService();
     const result = await AuthService.login(loginData);
     
     const statusCode = result.success ? 200 : (result.requiresTwoFactor ? 202 : 401);
@@ -93,6 +100,7 @@ router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
       });
     }
 
+    const AuthService = await getAuthService();
     const result = await AuthService.refreshToken(refreshToken);
     
     const statusCode = result.success ? 200 : 401;
@@ -113,6 +121,7 @@ router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
  */
 router.post('/logout', authenticate as any, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   try {
+    const AuthService = await getAuthService();
     const result = await AuthService.logout(req.user!.id, req.token!);
     
     const statusCode = result.success ? 200 : 400;
@@ -142,6 +151,7 @@ router.post('/forgot-password', asyncHandler(async (req: Request, res: Response)
       });
     }
 
+    const AuthService = await getAuthService();
     const result = await AuthService.requestPasswordReset(resetData);
     
     // Always return 200 to prevent email enumeration
@@ -171,6 +181,7 @@ router.post('/reset-password', asyncHandler(async (req: Request, res: Response) 
       });
     }
 
+    const AuthService = await getAuthService();
     const result = await AuthService.resetPassword(resetData);
     
     const statusCode = result.success ? 200 : 400;

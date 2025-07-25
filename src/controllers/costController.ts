@@ -3,6 +3,7 @@ import { costManagementService } from '../services/CostManagementService';
 import { logger } from '../utils/logger';
 import { PrismaClient } from '@prisma/client';
 import { AuthenticatedRequest } from '../types/auth';
+import { performanceOptimizationService } from '../services/PerformanceOptimizationService';
 
 const prisma = new PrismaClient();
 
@@ -17,7 +18,12 @@ class CostController {
         return res.status(401).json({ error: 'Authentication required' });
       }
 
-      const summary = await costManagementService.getSpendingSummary(userId);
+      // Use optimized query with caching
+      const summary = await performanceOptimizationService.optimizedQuery(
+        () => costManagementService.getSpendingSummary(userId),
+        `spending_summary:${userId}`,
+        300 // 5 minutes cache
+      );
       
       res.json({
         success: true,
@@ -40,7 +46,13 @@ class CostController {
       }
 
       const { days = 30 } = req.query;
-      const usage = await costManagementService.getUserUsage(userId, Number(days));
+      
+      // Use optimized query with caching for usage data
+      const usage = await performanceOptimizationService.optimizedQuery(
+        () => costManagementService.getUserUsage(userId, Number(days)),
+        `usage_analytics:${userId}:${days}`,
+        600 // 10 minutes cache
+      );
       
       // Group usage by service and day
       const analytics = {
@@ -96,7 +108,12 @@ class CostController {
         return res.status(401).json({ error: 'Authentication required' });
       }
 
-      const optimizations = await costManagementService.getCostOptimizations(userId);
+      // Use optimized query with caching for cost optimizations
+      const optimizations = await performanceOptimizationService.optimizedQuery(
+        () => costManagementService.getCostOptimizations(userId),
+        `cost_optimizations:${userId}`,
+        1800 // 30 minutes cache
+      );
       
       res.json({
         success: true,
@@ -164,16 +181,20 @@ class CostController {
         return res.status(401).json({ error: 'Authentication required' });
       }
 
-      // Get user's subscription to determine default limits
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        include: {
-          subscriptions: {
-            where: { status: 'active' },
-            include: { plan: true }
+      // Get user's subscription to determine default limits with caching
+      const user = await performanceOptimizationService.optimizedQuery(
+        () => prisma.user.findUnique({
+          where: { id: userId },
+          include: {
+            subscriptions: {
+              where: { status: 'active' },
+              include: { plan: true }
+            }
           }
-        }
-      });
+        }),
+        `user_subscription:${userId}`,
+        900 // 15 minutes cache
+      );
 
       let tierLimits = {
         daily: 5,
@@ -223,14 +244,19 @@ class CostController {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() - Number(days));
 
-      const alerts = await prisma.userActivity.findMany({
-        where: {
-          userId,
-          action: 'cost_alert',
-          createdAt: { gte: startDate }
-        },
-        orderBy: { createdAt: 'desc' }
-      });
+      // Use optimized query with caching for cost alerts
+      const alerts = await performanceOptimizationService.optimizedQuery(
+        () => prisma.userActivity.findMany({
+          where: {
+            userId,
+            action: 'cost_alert',
+            createdAt: { gte: startDate }
+          },
+          orderBy: { createdAt: 'desc' }
+        }),
+        `cost_alerts:${userId}:${days}`,
+        300 // 5 minutes cache
+      );
 
       const formattedAlerts = alerts.map(alert => {
         const metadata = JSON.parse(alert.metadata || '{}');
@@ -264,11 +290,28 @@ class CostController {
         return res.status(401).json({ error: 'Authentication required' });
       }
 
+      // Use optimized queries with caching for cost comparison data
       const [currentWeek, previousWeek, currentMonth, previousMonth] = await Promise.all([
-        costManagementService.getUserUsage(userId, 7),
-        this.getUserUsageForPeriod(userId, 14, 7), // Previous week
-        costManagementService.getUserUsage(userId, 30),
-        this.getUserUsageForPeriod(userId, 60, 30) // Previous month
+        performanceOptimizationService.optimizedQuery(
+          () => costManagementService.getUserUsage(userId, 7),
+          `usage_current_week:${userId}`,
+          300 // 5 minutes cache
+        ),
+        performanceOptimizationService.optimizedQuery(
+          () => this.getUserUsageForPeriod(userId, 14, 7),
+          `usage_previous_week:${userId}`,
+          600 // 10 minutes cache
+        ),
+        performanceOptimizationService.optimizedQuery(
+          () => costManagementService.getUserUsage(userId, 30),
+          `usage_current_month:${userId}`,
+          600 // 10 minutes cache
+        ),
+        performanceOptimizationService.optimizedQuery(
+          () => this.getUserUsageForPeriod(userId, 60, 30),
+          `usage_previous_month:${userId}`,
+          1800 // 30 minutes cache
+        )
       ]);
 
       const comparison = {
