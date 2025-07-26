@@ -1,0 +1,585 @@
+# Kubernetes Deployment Manifests for AdSellers Platform
+# Production-ready configuration with security, monitoring, and scaling
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: adsellers
+  labels:
+    name: adsellers
+    environment: production
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: adsellers-app
+  namespace: adsellers
+  annotations:
+    eks.amazonaws.com/role-arn: "${APP_SERVICE_ACCOUNT_ROLE_ARN}"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: adsellers-worker
+  namespace: adsellers
+  annotations:
+    eks.amazonaws.com/role-arn: "${WORKER_SERVICE_ACCOUNT_ROLE_ARN}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: adsellers-config
+  namespace: adsellers
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  PORT: "3000"
+  WORKER_PORT: "3001"
+  REDIS_URL: "${REDIS_URL}"
+  DATABASE_URL: "${DATABASE_URL}"
+  AWS_REGION: "${AWS_REGION}"
+  S3_BUCKET: "${S3_BUCKET_NAME}"
+  CORS_ORIGIN: "${CORS_ORIGIN}"
+  RATE_LIMIT_WINDOW_MS: "900000"
+  RATE_LIMIT_MAX_REQUESTS: "100"
+  SESSION_TIMEOUT: "3600000"
+  JWT_EXPIRES_IN: "24h"
+  BCRYPT_ROUNDS: "12"
+  MAX_FILE_SIZE: "10485760"
+  ALLOWED_FILE_TYPES: "image/jpeg,image/png,image/gif,image/webp,application/pdf"
+  OPENAI_MODEL: "gpt-4"
+  OPENAI_MAX_TOKENS: "2000"
+  OPENAI_TEMPERATURE: "0.7"
+  META_API_VERSION: "v18.0"
+  STRIPE_WEBHOOK_TOLERANCE: "300"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: adsellers-secrets
+  namespace: adsellers
+type: Opaque
+stringData:
+  JWT_SECRET: "${JWT_SECRET}"
+  ENCRYPTION_KEY: "${ENCRYPTION_KEY}"
+  OPENAI_API_KEY: "${OPENAI_API_KEY}"
+  META_APP_ID: "${META_APP_ID}"
+  META_APP_SECRET: "${META_APP_SECRET}"
+  STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY}"
+  STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET}"
+  EMAIL_SMTP_HOST: "${EMAIL_SMTP_HOST}"
+  EMAIL_SMTP_PORT: "${EMAIL_SMTP_PORT}"
+  EMAIL_SMTP_USER: "${EMAIL_SMTP_USER}"
+  EMAIL_SMTP_PASS: "${EMAIL_SMTP_PASS}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adsellers-app
+  namespace: adsellers
+  labels:
+    app: adsellers-app
+    component: web
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: adsellers-app
+      component: web
+  template:
+    metadata:
+      labels:
+        app: adsellers-app
+        component: web
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: adsellers-app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: app
+        image: adsellers/platform:${IMAGE_TAG}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+          name: http
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: NODE_ENV
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: PORT
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: REDIS_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: JWT_SECRET
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: ENCRYPTION_KEY
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: OPENAI_API_KEY
+        - name: META_APP_ID
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: META_APP_ID
+        - name: META_APP_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: META_APP_SECRET
+        - name: STRIPE_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: STRIPE_SECRET_KEY
+        - name: STRIPE_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: STRIPE_WEBHOOK_SECRET
+        envFrom:
+        - configMapRef:
+            name: adsellers-config
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/.cache
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - adsellers-app
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adsellers-worker
+  namespace: adsellers
+  labels:
+    app: adsellers-worker
+    component: worker
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: adsellers-worker
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: adsellers-worker
+        component: worker
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3001"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: adsellers-worker
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: worker
+        image: adsellers/platform:${IMAGE_TAG}
+        imagePullPolicy: Always
+        command: ["npm", "run", "worker"]
+        ports:
+        - containerPort: 3001
+          name: metrics
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: NODE_ENV
+        - name: WORKER_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: WORKER_PORT
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: DATABASE_URL
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: adsellers-config
+              key: REDIS_URL
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: OPENAI_API_KEY
+        - name: META_APP_ID
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: META_APP_ID
+        - name: META_APP_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: adsellers-secrets
+              key: META_APP_SECRET
+        envFrom:
+        - configMapRef:
+            name: adsellers-config
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/.cache
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - adsellers-worker
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adsellers-app-service
+  namespace: adsellers
+  labels:
+    app: adsellers-app
+    component: web
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: adsellers-app
+    component: web
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adsellers-worker-service
+  namespace: adsellers
+  labels:
+    app: adsellers-worker
+    component: worker
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 3001
+    protocol: TCP
+    name: metrics
+  selector:
+    app: adsellers-worker
+    component: worker
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: adsellers-ingress
+  namespace: adsellers
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/certificate-arn: "${ACM_CERTIFICATE_ARN}"
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/actions.ssl-redirect: |
+      {
+        "Type": "redirect",
+        "RedirectConfig": {
+          "Protocol": "HTTPS",
+          "Port": "443",
+          "StatusCode": "HTTP_301"
+        }
+      }
+spec:
+  rules:
+  - host: "${DOMAIN_NAME}"
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ssl-redirect
+            port:
+              name: use-annotation
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: adsellers-app-service
+            port:
+              number: 80
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: adsellers-app-hpa
+  namespace: adsellers
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: adsellers-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 50
+        periodSeconds: 60
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: adsellers-worker-hpa
+  namespace: adsellers
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: adsellers-worker
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 20
+        periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 60
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: adsellers-app-pdb
+  namespace: adsellers
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: adsellers-app
+      component: web
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: adsellers-worker-pdb
+  namespace: adsellers
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: adsellers-worker
+      component: worker
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: adsellers-network-policy
+  namespace: adsellers
+spec:
+  podSelector:
+    matchLabels:
+      app: adsellers-app
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    - namespaceSelector:
+        matchLabels:
+          name: adsellers
+    ports:
+    - protocol: TCP
+      port: 3000
+  egress:
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 80
+    - protocol: TCP
+      port: 5432
+    - protocol: TCP
+      port: 6379
+    - protocol: UDP
+      port: 53
