@@ -4,22 +4,18 @@ import type { RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { useNotificationStore } from '@/stores/notifications'
-// Router guards
-import {
-  authGuard,
-  guestGuard,
-  roleGuard,
-  dashboardGuard,
-  adSellersEmployeeGuard,
-  adminGuard,
-  superAdminGuard,
-  permissionGuard
-} from './guards'
 import { USER_ROLES } from '@/types/roles'
 
 // Route components (lazy loaded)
 const AuthLayout = () => import('@/layouts/AuthLayout.vue')
-const DashboardLayout = () => import('@/layouts/CoreUIDashboardLayoutSimple.vue')
+const DynamicLayout = () => import('@/layouts/DynamicLayout.vue')
+
+// Role-specific layouts
+const SuperAdminLayout = () => import('@/layouts/SuperAdminLayout.vue')
+const AdminLayout = () => import('@/layouts/AdminLayout.vue')
+const TechSupportLayout = () => import('@/layouts/TechSupportLayout.vue')
+const AgencyLayout = () => import('@/layouts/roles/AgencyLayout.vue')
+const MediaBuyerLayout = () => import('@/layouts/MediaBuyerLayout.vue')
 
 // Auth pages
 const Login = () => import('@/views/auth/Login.vue')
@@ -35,6 +31,8 @@ const Dashboard = () => import('@/views/dashboard/Dashboard.vue')
 // Role-specific dashboards
 const SuperAdminDashboard = () => import('@/views/dashboard/SuperAdminDashboard.vue')
 const AdminDashboard = () => import('@/views/dashboard/AdminDashboard.vue')
+const RoutingDebug = () => import('@/views/debug/RoutingDebug.vue')
+const RouteTest = () => import('@/views/debug/RouteTest.vue')
 const TechSupportDashboard = () => import('@/views/dashboard/TechSupportDashboard.vue')
 const AgencyDashboard = () => import('@/views/dashboard/AgencyDashboard.vue')
 const MediaBuyerDashboard = () => import('@/views/dashboard/MediaBuyerDashboard.vue')
@@ -75,11 +73,26 @@ const TeamSettings = () => import('@/views/team/TeamSettings.vue')
 const TeamInvitations = () => import('@/views/team/TeamInvitations.vue')
 
 // Legacy Admin pages (to be refactored)
-const LegacyAdminDashboard = () => import('@/views/admin/Dashboard.vue')
 const AdminUsers = () => import('@/views/admin/Users.vue')
 const AdminTeams = () => import('@/views/admin/Teams.vue')
 const AdminSettings = () => import('@/views/admin/Settings.vue')
 const EnterpriseSecurity = () => import('@/components/security/EnterpriseSecurity.vue')
+
+// Super Admin pages
+const SystemOverview = () => import('@/views/dashboard/super-admin/SystemOverview.vue')
+const SuperAdminUserManagement = () => import('@/views/dashboard/super-admin/UserManagement.vue')
+const SystemConfiguration = () => import('@/views/dashboard/super-admin/SystemConfiguration.vue')
+const SecurityCompliance = () => import('@/views/dashboard/super-admin/SecurityCompliance.vue')
+const BillingRevenue = () => import('@/views/dashboard/super-admin/BillingRevenue.vue')
+
+// Admin pages
+const AdministrationOverview = () => import('@/views/dashboard/admin/AdministrationOverview.vue')
+const AuditLogs = () => import('@/views/dashboard/admin/AuditLogs.vue')
+const PlatformConfiguration = () => import('@/views/dashboard/admin/PlatformConfiguration.vue')
+const ReportsAnalytics = () => import('@/views/dashboard/admin/ReportsAnalytics.vue')
+const SecurityManagement = () => import('@/views/dashboard/admin/SecurityManagement.vue')
+const SystemMonitoring = () => import('@/views/dashboard/admin/SystemMonitoring.vue')
+const UserAdministration = () => import('@/views/dashboard/admin/UserAdministration.vue')
 
 // Error pages
 const NotFound = () => import('@/views/errors/NotFound.vue')
@@ -91,14 +104,17 @@ const routes: RouteRecordRaw[] = [
   // Redirect root to dashboard or login
   {
     path: '/',
-    redirect: '/dashboard'
+    redirect: (to) => {
+      // This will be handled by the beforeEach guard to redirect based on user role
+      return '/dashboard'
+    }
   },
 
   // Authentication routes
   {
     path: '/auth',
     component: AuthLayout,
-    beforeEnter: guestGuard,
+    meta: { requiresGuest: true },
     children: [
       {
         path: 'login',
@@ -169,8 +185,8 @@ const routes: RouteRecordRaw[] = [
   // Main application routes - Role-based dashboards
   {
     path: '/dashboard',
-    component: DashboardLayout,
-    beforeEnter: authGuard,
+    component: DynamicLayout,
+    meta: { requiresAuth: true },
     children: [
       {
         path: '',
@@ -179,6 +195,7 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: 'Dashboard',
           description: 'Your AdSellers dashboard',
+          requiresAuth: true,
           breadcrumbs: [
             { text: 'Dashboard', active: true }
           ]
@@ -189,10 +206,12 @@ const routes: RouteRecordRaw[] = [
         path: 'super-admin',
         name: 'SuperAdminDashboard',
         component: SuperAdminDashboard,
-        beforeEnter: roleGuard(USER_ROLES.SUPER_ADMIN),
         meta: {
           title: 'Super Admin Dashboard',
           description: 'System-wide administration and monitoring',
+          requiresAuth: true,
+          requiresRole: USER_ROLES.SUPER_ADMIN,
+          layout: 'SuperAdminLayout',
           breadcrumbs: [
             { text: 'Dashboard', href: '/dashboard' },
             { text: 'Super Admin', active: true }
@@ -204,10 +223,12 @@ const routes: RouteRecordRaw[] = [
         path: 'admin',
         name: 'AdminDashboard',
         component: AdminDashboard,
-        beforeEnter: roleGuard([USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]),
         meta: {
           title: 'Admin Dashboard',
           description: 'Platform administration and user management',
+          requiresAuth: true,
+          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
+          layout: 'AdminLayout',
           breadcrumbs: [
             { text: 'Dashboard', href: '/dashboard' },
             { text: 'Admin', active: true }
@@ -219,10 +240,12 @@ const routes: RouteRecordRaw[] = [
         path: 'tech-support',
         name: 'TechSupportDashboard',
         component: TechSupportDashboard,
-        beforeEnter: roleGuard([USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT]),
         meta: {
           title: 'Tech Support Dashboard',
           description: 'Technical support and customer assistance',
+          requiresAuth: true,
+          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT],
+          layout: 'TechSupportLayout',
           breadcrumbs: [
             { text: 'Dashboard', href: '/dashboard' },
             { text: 'Tech Support', active: true }
@@ -234,10 +257,12 @@ const routes: RouteRecordRaw[] = [
         path: 'agency',
         name: 'AgencyDashboard',
         component: AgencyDashboard,
-        beforeEnter: roleGuard([USER_ROLES.AGENCY]),
         meta: {
           title: 'Agency Dashboard',
           description: 'Complete agency management and team oversight',
+          requiresAuth: true,
+          requiresRole: [USER_ROLES.AGENCY],
+          layout: 'AgencyLayout',
           breadcrumbs: [
             { text: 'Dashboard', href: '/dashboard' },
             { text: 'Agency', active: true }
@@ -249,13 +274,536 @@ const routes: RouteRecordRaw[] = [
         path: 'media-buyer',
         name: 'MediaBuyerDashboard',
         component: MediaBuyerDashboard,
-        beforeEnter: roleGuard([USER_ROLES.MEDIA_BUYER]),
+        meta: {
+          title: 'Media Buyer Dashboard',
+          description: 'Campaign execution and optimization center',
+          requiresAuth: true,
+          requiresRole: [USER_ROLES.MEDIA_BUYER],
+          layout: 'MediaBuyerLayout',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Media Buyer', active: true }
+          ]
+        }
+      },
+      // Debug Route (No Role Required)
+      {
+        path: 'debug-admin',
+        name: 'DebugAdmin',
+        component: RoutingDebug,
+        meta: {
+          title: 'Debug Admin Route',
+          description: 'Debug route without role requirements',
+          requiresAuth: true,
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Debug Admin', active: true }
+          ]
+        }
+      },
+      // Routing Debug Tool
+      {
+        path: 'routing-debug',
+        name: 'RoutingDebug',
+        component: RoutingDebug,
+        meta: {
+          title: 'Routing Debug Tool',
+          description: 'Comprehensive routing debugging tool',
+          requiresAuth: true,
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Routing Debug', active: true }
+          ]
+        }
+      },
+      // Simple Route Test (No Auth Required)
+      {
+        path: 'route-test',
+        name: 'RouteTest',
+        component: RouteTest,
+        meta: {
+          title: 'Route Test',
+          description: 'Simple route test without authentication',
+          requiresAuth: false,
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/dashboard' },
+            { text: 'Route Test', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Super Admin Routes
+  {
+    path: '/super-admin',
+    component: SuperAdminLayout,
+    meta: { requiresAuth: true, requiresRole: USER_ROLES.SUPER_ADMIN },
+    children: [
+      {
+        path: '',
+        redirect: '/super-admin/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'SuperAdminDashboardNew',
+        component: SuperAdminDashboard,
+        meta: {
+          title: 'Super Admin Dashboard',
+          description: 'System-wide administration and monitoring',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'system-overview',
+        name: 'SystemOverview',
+        component: SystemOverview,
+        meta: {
+          title: 'System Overview',
+          description: 'Monitor system health, performance, and key metrics',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', href: '/super-admin/dashboard' },
+            { text: 'System Overview', active: true }
+          ]
+        }
+      },
+      {
+        path: 'user-management',
+        name: 'SuperAdminUserManagement',
+        component: SuperAdminUserManagement,
+        meta: {
+          title: 'User Management',
+          description: 'Manage all platform users and permissions',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', href: '/super-admin/dashboard' },
+            { text: 'User Management', active: true }
+          ]
+        }
+      },
+      {
+        path: 'system-configuration',
+        name: 'SystemConfiguration',
+        component: SystemConfiguration,
+        meta: {
+          title: 'System Configuration',
+          description: 'Configure global system settings and features',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', href: '/super-admin/dashboard' },
+            { text: 'Configuration', active: true }
+          ]
+        }
+      },
+      {
+        path: 'security-compliance',
+        name: 'SecurityCompliance',
+        component: SecurityCompliance,
+        meta: {
+          title: 'Security & Compliance',
+          description: 'Monitor security events and compliance status',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', href: '/super-admin/dashboard' },
+            { text: 'Security & Compliance', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing-revenue',
+        name: 'BillingRevenue',
+        component: BillingRevenue,
+        meta: {
+          title: 'Billing & Revenue',
+          description: 'Monitor platform revenue and billing analytics',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', href: '/super-admin/dashboard' },
+            { text: 'Billing & Revenue', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Admin Routes
+  {
+    path: '/admin-panel',
+    component: AdminLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] },
+    children: [
+      {
+        path: '',
+        redirect: '/admin-panel/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'AdminDashboardNew',
+        component: AdminDashboard,
+        meta: {
+          title: 'Admin Dashboard',
+          description: 'Platform administration and user management',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'overview',
+        name: 'AdministrationOverview',
+        component: AdministrationOverview,
+        meta: {
+          title: 'Administration Overview',
+          description: 'Comprehensive system management and monitoring',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Overview', active: true }
+          ]
+        }
+      },
+      {
+        path: 'users',
+        name: 'UserAdministration',
+        component: UserAdministration,
+        meta: {
+          title: 'User Administration',
+          description: 'Manage platform users and permissions',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Users', active: true }
+          ]
+        }
+      },
+      {
+        path: 'security',
+        name: 'SecurityManagement',
+        component: SecurityManagement,
+        meta: {
+          title: 'Security Management',
+          description: 'Platform security settings and monitoring',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Security', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring',
+        name: 'SystemMonitoring',
+        component: SystemMonitoring,
+        meta: {
+          title: 'System Monitoring',
+          description: 'Monitor system performance and health',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Monitoring', active: true }
+          ]
+        }
+      },
+      {
+        path: 'configuration',
+        name: 'PlatformConfiguration',
+        component: PlatformConfiguration,
+        meta: {
+          title: 'Platform Configuration',
+          description: 'Configure platform settings and features',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Configuration', active: true }
+          ]
+        }
+      },
+      {
+        path: 'audit-logs',
+        name: 'AuditLogs',
+        component: AuditLogs,
+        meta: {
+          title: 'Audit Logs',
+          description: 'View system audit logs and security events',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Audit Logs', active: true }
+          ]
+        }
+      },
+      {
+        path: 'reports',
+        name: 'ReportsAnalytics',
+        component: ReportsAnalytics,
+        meta: {
+          title: 'Reports & Analytics',
+          description: 'Generate and view platform reports',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin-panel/dashboard' },
+            { text: 'Reports', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Tech Support Routes
+  {
+    path: '/tech-support',
+    component: TechSupportLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT] },
+    children: [
+      {
+        path: '',
+        redirect: '/tech-support/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'TechSupportDashboardNew',
+        component: TechSupportDashboard,
+        meta: {
+          title: 'Tech Support Dashboard',
+          description: 'Technical support and customer assistance',
+          breadcrumbs: [
+            { text: 'Tech Support Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'tickets',
+        name: 'TicketManagement',
+        component: () => import('@/views/dashboard/tech-support/TicketManagement.vue'),
+        meta: {
+          title: 'Ticket Management',
+          description: 'Manage support tickets and customer requests',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/tech-support/dashboard' },
+            { text: 'Ticket Management', active: true }
+          ]
+        }
+      },
+      {
+        path: 'diagnostics',
+        name: 'DiagnosticTools',
+        component: () => import('@/views/dashboard/tech-support/DiagnosticTools.vue'),
+        meta: {
+          title: 'Diagnostic Tools',
+          description: 'System diagnostics and troubleshooting tools',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/tech-support/dashboard' },
+            { text: 'Diagnostic Tools', active: true }
+          ]
+        }
+      },
+      {
+        path: 'knowledge-base',
+        name: 'KnowledgeBase',
+        component: () => import('@/views/dashboard/tech-support/KnowledgeBase.vue'),
+        meta: {
+          title: 'Knowledge Base',
+          description: 'Support documentation and knowledge articles',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/tech-support/dashboard' },
+            { text: 'Knowledge Base', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analytics',
+        name: 'SupportAnalytics',
+        component: () => import('@/views/dashboard/tech-support/AnalyticsReporting.vue'),
+        meta: {
+          title: 'Support Analytics',
+          description: 'Support performance analytics and reporting',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/tech-support/dashboard' },
+            { text: 'Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'overview',
+        name: 'SupportOverview',
+        component: () => import('@/views/dashboard/tech-support/SupportOverview.vue'),
+        meta: {
+          title: 'Support Overview',
+          description: 'Comprehensive support operations overview',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/tech-support/dashboard' },
+            { text: 'Overview', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Agency Routes
+  {
+    path: '/agency',
+    component: AgencyLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.AGENCY] },
+    children: [
+      {
+        path: '',
+        redirect: '/agency/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'AgencyDashboardNew',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Agency Dashboard',
+          description: 'Complete agency management and team oversight',
+          breadcrumbs: [
+            { text: 'Agency Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'overview',
+        name: 'AgencyOverview',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Agency Overview',
+          description: 'Strategic overview of agency performance and metrics',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/agency/dashboard' },
+            { text: 'Overview', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team-management',
+        name: 'TeamManagement',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Team Management',
+          description: 'Manage team members, roles, and permissions',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/agency/dashboard' },
+            { text: 'Team Management', active: true }
+          ]
+        }
+      },
+      {
+        path: 'financial-management',
+        name: 'FinancialManagement',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Financial Management',
+          description: 'Monitor budgets, billing, and financial performance',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/agency/dashboard' },
+            { text: 'Financial Management', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaign-strategy',
+        name: 'CampaignStrategy',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Campaign Strategy',
+          description: 'Plan and strategize campaign approaches',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/agency/dashboard' },
+            { text: 'Campaign Strategy', active: true }
+          ]
+        }
+      },
+      {
+        path: 'client-relations',
+        name: 'ClientRelations',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Client Relations',
+          description: 'Manage client relationships and communications',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/agency/dashboard' },
+            { text: 'Client Relations', active: true }
+          ]
+        }
+      }
+    ]
+  },
+
+  // Media Buyer Routes
+  {
+    path: '/media-buyer',
+    component: MediaBuyerLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.MEDIA_BUYER] },
+    children: [
+      {
+        path: '',
+        redirect: '/media-buyer/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'MediaBuyerDashboardNew',
+        component: MediaBuyerDashboard,
         meta: {
           title: 'Media Buyer Dashboard',
           description: 'Campaign execution and optimization center',
           breadcrumbs: [
-            { text: 'Dashboard', href: '/dashboard' },
-            { text: 'Media Buyer', active: true }
+            { text: 'Media Buyer Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaign-overview',
+        name: 'CampaignOverviewNew',
+        component: () => import('@/views/dashboard/media-buyer/CampaignOverview.vue'),
+        meta: {
+          title: 'Campaign Overview',
+          description: 'Overview of all campaigns',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/media-buyer/dashboard' },
+            { text: 'Campaign Overview', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaign-creation',
+        name: 'CampaignCreationNew',
+        component: () => import('@/views/dashboard/media-buyer/CampaignCreation.vue'),
+        meta: {
+          title: 'Campaign Creation',
+          description: 'Create new campaigns',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/media-buyer/dashboard' },
+            { text: 'Campaign Creation', active: true }
+          ]
+        }
+      },
+      {
+        path: 'optimization',
+        name: 'OptimizationCenterNew',
+        component: () => import('@/views/dashboard/media-buyer/OptimizationCenter.vue'),
+        meta: {
+          title: 'Optimization Center',
+          description: 'Campaign optimization tools',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/media-buyer/dashboard' },
+            { text: 'Optimization Center', active: true }
+          ]
+        }
+      },
+      {
+        path: 'creative-studio',
+        name: 'CreativeStudioNew',
+        component: () => import('@/views/dashboard/media-buyer/CreativeStudio.vue'),
+        meta: {
+          title: 'Creative Studio',
+          description: 'Creative asset management and generation',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/media-buyer/dashboard' },
+            { text: 'Creative Studio', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analytics',
+        name: 'PerformanceAnalyticsNew',
+        component: () => import('@/views/dashboard/media-buyer/PerformanceAnalytics.vue'),
+        meta: {
+          title: 'Performance Analytics',
+          description: 'Campaign performance analysis',
+          breadcrumbs: [
+            { text: 'Dashboard', href: '/media-buyer/dashboard' },
+            { text: 'Performance Analytics', active: true }
           ]
         }
       }
@@ -265,7 +813,7 @@ const routes: RouteRecordRaw[] = [
   // Profile routes
   {
     path: '/profile',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -316,7 +864,7 @@ const routes: RouteRecordRaw[] = [
   // Campaign routes
   {
     path: '/campaigns',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -380,7 +928,7 @@ const routes: RouteRecordRaw[] = [
   // Lead routes
   {
     path: '/leads',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -416,7 +964,7 @@ const routes: RouteRecordRaw[] = [
   // Analytics routes
   {
     path: '/analytics',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -452,7 +1000,7 @@ const routes: RouteRecordRaw[] = [
   // AI routes
   {
     path: '/ai',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -586,7 +1134,7 @@ const routes: RouteRecordRaw[] = [
   // Meta Ads Integration routes
   {
     path: '/meta-ads',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     children: [
       {
@@ -608,7 +1156,7 @@ const routes: RouteRecordRaw[] = [
   // Team routes
   {
     path: '/team',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true, requiresTeam: true },
     children: [
       {
@@ -657,25 +1205,12 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
-  // Admin routes
+  // Admin routes (legacy - redirects to dashboard/admin)
   {
     path: '/admin',
-    component: DashboardLayout,
+    redirect: '/dashboard/admin',
     meta: { requiresAuth: true, requiresRole: ['admin', 'super_admin'] },
     children: [
-      {
-        path: '',
-        name: 'AdminDashboard',
-        component: AdminDashboard,
-        meta: {
-          title: 'Admin Dashboard',
-          description: 'Administrative dashboard',
-          breadcrumbs: [
-            { text: 'Dashboard', href: '/dashboard' },
-            { text: 'Admin', active: true }
-          ]
-        }
-      },
       {
         path: 'users',
         name: 'AdminUsers',
@@ -741,10 +1276,21 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/settings',
     name: 'Settings',
-    component: DashboardLayout,
+    component: DynamicLayout,
     meta: { requiresAuth: true },
     redirect: '/profile/security', // Default redirect to profile security
     children: []
+  },
+
+  // Debug route at root level
+  {
+    path: '/debug-admin-root',
+    name: 'DebugAdminRoot',
+    component: RoutingDebug,
+    meta: {
+      title: 'Debug Admin Root',
+      description: 'Debug admin route at root level'
+    }
   },
 
   // Error routes
@@ -792,20 +1338,63 @@ const router = createRouter({
   }
 })
 
+// Debug: Log all registered routes
+console.log('🔍 Router - All registered routes:')
+router.getRoutes().forEach(route => {
+  console.log('🔍 Route:', {
+    name: route.name,
+    path: route.path,
+    meta: route.meta
+  })
+})
+
 // Navigation guards
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
   const appStore = useAppStore()
   const notificationStore = useNotificationStore()
 
+  // Debug logging
+  console.log('🔍 Router Guard - Navigation attempt:', {
+    to: to.path,
+    from: from.path,
+    name: to.name,
+    matched: to.matched.map(route => ({ name: route.name, path: route.path, meta: route.meta })),
+    meta: to.meta,
+    isAuthenticated: authStore.isAuthenticated,
+    user: authStore.user,
+    userRole: authStore.userRole
+  })
+
   // Show loading
   appStore.setLoading(true)
 
   try {
     // Check authentication if required
-    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-      const isAuthenticated = await authStore.checkAuth()
-      if (!isAuthenticated) {
+    console.log('🔍 Router Guard - Checking auth requirements:', {
+      requiresAuth: to.meta.requiresAuth,
+      isAuthenticated: authStore.isAuthenticated,
+      shouldCheckAuth: to.meta.requiresAuth === true && !authStore.isAuthenticated
+    })
+    
+    if (to.meta.requiresAuth === true && !authStore.isAuthenticated) {
+      console.log('🔍 Router Guard - Auth required but not authenticated, checking auth...')
+      
+      try {
+        const isAuthenticated = await authStore.checkAuth()
+        console.log('🔍 Router Guard - Auth check result:', isAuthenticated)
+        
+        if (!isAuthenticated) {
+          console.log('🔍 Router Guard - Auth check failed, redirecting to login')
+          appStore.setLoading(false)
+          next('/auth/login')
+          return
+        }
+        
+        console.log('🔍 Router Guard - Auth check passed, user is now authenticated')
+      } catch (error) {
+        console.error('❌ Router Guard - Auth check error:', error)
+        appStore.setLoading(false)
         next('/auth/login')
         return
       }
@@ -813,17 +1402,31 @@ router.beforeEach(async (to, from, next) => {
 
     // Redirect authenticated users away from guest pages
     if (to.meta.requiresGuest && authStore.isAuthenticated) {
-      next('/dashboard')
+      console.log('🔍 Router Guard - Guest page but user authenticated, redirecting to dashboard')
+      next(authStore.defaultDashboardRoute)
       return
     }
 
     // Check role requirements
-    if (to.meta.requiresRole && authStore.user) {
+    if (to.meta.requiresRole) {
+      if (!authStore.user) {
+        console.log('🔍 Router Guard - Role required but user not authenticated, redirecting to login')
+        next('/auth/login')
+        return
+      }
+      
       const requiredRoles = Array.isArray(to.meta.requiresRole) 
         ? to.meta.requiresRole 
         : [to.meta.requiresRole]
       
+      console.log('🔍 Router Guard - Role check:', {
+        requiredRoles,
+        userRole: authStore.user.role,
+        hasRole: requiredRoles.includes(authStore.user.role)
+      })
+      
       if (!requiredRoles.includes(authStore.user.role)) {
+        console.log('🔍 Router Guard - Role check failed, redirecting to unauthorized')
         next('/unauthorized')
         return
       }
@@ -839,7 +1442,14 @@ router.beforeEach(async (to, from, next) => {
         authStore.user?.permissions.includes(permission)
       )
       
+      console.log('🔍 Router Guard - Permission check:', {
+        requiredPermissions,
+        userPermissions: authStore.user.permissions,
+        hasPermission
+      })
+      
       if (!hasPermission) {
+        console.log('🔍 Router Guard - Permission check failed, redirecting to unauthorized')
         next('/unauthorized')
         return
       }
@@ -847,20 +1457,24 @@ router.beforeEach(async (to, from, next) => {
 
     // Check team requirements
     if (to.meta.requiresTeam && authStore.user && !authStore.user.teamId) {
+      console.log('🔍 Router Guard - Team required but user has no team')
       notificationStore.warning('Team Required', 'You need to be part of a team to access this page.')
-      next('/dashboard')
+      next(authStore.defaultDashboardRoute)
       return
     }
 
     // Check email verification
     if (to.meta.requiresVerification && authStore.user && !authStore.user.emailVerified) {
+      console.log('🔍 Router Guard - Email verification required')
       notificationStore.warning('Email Verification Required', 'Please verify your email address to continue.')
       next('/auth/verify-email')
       return
     }
 
+    console.log('🔍 Router Guard - All checks passed, proceeding to route')
     next()
   } catch (error) {
+    console.error('❌ Router Guard - Navigation error:', error)
     // Navigation guard error handling
     notificationStore.error('Navigation Error', 'An error occurred while navigating.')
     next('/server-error')

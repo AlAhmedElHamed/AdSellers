@@ -94,10 +94,16 @@ export class AuthService {
         email: user.email
       });
 
+      // Transform user object to include simple role field for frontend compatibility
+      const userWithRole = {
+        ...user,
+        role: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
+      };
+
       return {
         success: true,
         message: 'User registered successfully',
-        user: user as any,
+        user: userWithRole as any,
         accessToken: accessToken,
         refreshToken,
         expiresIn: 900, // 15 minutes
@@ -199,10 +205,16 @@ export class AuthService {
         email: user.email
       });
 
+      // Transform user object to include simple role field for frontend compatibility
+      const userWithRole = {
+        ...user,
+        role: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
+      };
+
       return {
         success: true,
         message: 'Login successful',
-        user: user as any,
+        user: userWithRole as any,
         accessToken: accessToken,
         refreshToken,
         expiresIn: 900, // 15 minutes

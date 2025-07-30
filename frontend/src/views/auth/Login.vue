@@ -190,8 +190,9 @@ const handleLogin = async () => {
       // Handle 2FA redirect if needed
       router.push('/auth/two-factor')
     } else if (response.user && response.accessToken) {
-      // Successful login - redirect to dashboard
-      router.push('/dashboard')
+      // Successful login - redirect to role-based dashboard
+      const defaultRoute = authStore.defaultDashboardRoute
+      router.push(defaultRoute)
     }
     
   } catch (error) {

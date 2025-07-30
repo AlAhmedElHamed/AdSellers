@@ -26,7 +26,7 @@
           type="button"
           variant="primary"
           size="lg"
-          @click="$router.push('/dashboard')"
+          @click="$router.push(authStore.defaultDashboardRoute)"
           block
           icon="ti ti-dashboard"
         >
@@ -62,7 +62,7 @@
           type="button"
           variant="outline-secondary"
           size="lg"
-          @click="$router.push('/dashboard')"
+          @click="$router.push(authStore.defaultDashboardRoute)"
           block
           icon="ti ti-dashboard"
         >
@@ -214,7 +214,7 @@
         type="button"
         variant="link"
         size="sm"
-        @click="$router.push('/dashboard')"
+        @click="$router.push(authStore.defaultDashboardRoute)"
         icon="ti ti-dashboard"
         class="text-muted me-3"
       >

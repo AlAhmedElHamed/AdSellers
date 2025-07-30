@@ -131,7 +131,7 @@ This guide provides detailed step-by-step instructions for setting up all third-
    - `pages_read_engagement`
 5. **Copy**: Access token (save securely)
 6. **Extend**: Token to long-lived (60 days)
-
+EAALJ7gcHnCQBPJPdwJ8xXcQKDJyZARsrqA5DZADQ6qD54Bzgw1CRD6CgGNi59JxWvSLWQfBZClkVheutRd0sE9wvsj6Cxni9duEFVhOKwQc7F2SQxMXq8xqOeFd0MliwHcicWwJHLaWivSRsCtvH0fGyZCfYavA7BZBuIZAgwlMrWZBZCbP19rbyqw7UBbjXqNjobZBDpZCROC
 #### **Step 2.6: App Review (if needed)**
 1. **Check**: If advanced permissions needed
 2. **Submit**: App for review if required
@@ -200,6 +200,8 @@ curl https://api.openai.com/v1/chat/completions \
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
+
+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
 3. **Verify**: Successful response
 
 **✅ Validation Checklist:**

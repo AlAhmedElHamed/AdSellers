@@ -910,19 +910,12 @@ const Helpers = {
   // * Dark / Light / Auto Mode
 
   getStoredTheme: themeName => {
-    if (window.templateCustomizer) {
-      themeName = window.templateCustomizer._getSetting('Theme')
-    } else {
-      themeName = document.getElementsByTagName('HTML')[0].getAttribute('data-bs-theme')
-    }
-    return (
-      themeName ||
-      (window.templateCustomizer.settings.defaultTheme ? window.templateCustomizer.settings.defaultTheme : 'light')
-    )
+    themeName = document.getElementsByTagName('HTML')[0].getAttribute('data-bs-theme')
+    return themeName || 'light'
   },
 
   setStoredTheme: (templateName, theme) => {
-    localStorage.setItem(`templateCustomizer-${templateName}--Theme`, theme)
+    localStorage.setItem(`theme-${templateName}`, theme)
   },
 
   getPreferredTheme: themeName => {
@@ -942,9 +935,7 @@ const Helpers = {
     } else {
       document.documentElement.setAttribute('data-bs-theme', theme)
     }
-    // if (window.templateCustomizer && theme !== 'light') {
-    //   window.templateCustomizer._showResetBtnNotification(true)
-    // }
+    // Theme change notification removed - no longer using template customizer
   },
 
   showActiveTheme: (theme, focus = false) => {
@@ -985,7 +976,7 @@ const Helpers = {
   },
 
   syncCustomOptions: e => {
-    const currEl = document.querySelector(`.template-customizer-themes-options input[value="${e}"]`)
+    const currEl = document.querySelector(`input[data-theme="${e}"]`)
     if (currEl) {
       currEl.checked = true
       window.Helpers.updateCustomOptionCheck(currEl)
@@ -996,7 +987,7 @@ const Helpers = {
   // * LTR / RTL
 
   syncCustomOptionsRtl: e => {
-    const currRtlEl = document.querySelector(`.template-customizer-directions-options input[value="${e}"]`)
+    const currRtlEl = document.querySelector(`input[data-direction="${e}"]`)
     if (currRtlEl) {
       currRtlEl.checked = true
       window.Helpers.updateCustomOptionCheck(currRtlEl)

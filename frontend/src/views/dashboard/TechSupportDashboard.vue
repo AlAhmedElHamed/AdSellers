@@ -12,31 +12,31 @@
 
     <!-- Quick Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <DashboardCard
+      <MetricCard
         title="Open Tickets"
         :value="stats.openTickets"
-        icon="ticket"
+        icon="fas fa-ticket-alt"
         color="blue"
         :loading="loading"
       />
-      <DashboardCard
+      <MetricCard
         title="Avg Response Time"
         :value="stats.avgResponseTime + 'min'"
-        icon="clock"
+        icon="fas fa-clock"
         color="green"
         :loading="loading"
       />
-      <DashboardCard
+      <MetricCard
         title="Customer Satisfaction"
         :value="stats.customerSatisfaction + '%'"
-        icon="star"
+        icon="fas fa-star"
         color="yellow"
         :loading="loading"
       />
-      <DashboardCard
+      <MetricCard
         title="Resolved Today"
         :value="stats.resolvedToday"
-        icon="check-circle"
+        icon="fas fa-check-circle"
         color="purple"
         :loading="loading"
       />
@@ -45,28 +45,48 @@
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
       <!-- Support Queue -->
-      <div class="lg:col-span-2">
-        <SupportQueueCard />
+      <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-list-ul mr-2"></i>
+          Support Queue
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Support queue management coming soon...</p>
       </div>
 
       <!-- System Diagnostics -->
-      <div>
-        <SystemDiagnosticsCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-stethoscope mr-2"></i>
+          System Diagnostics
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">System diagnostics coming soon...</p>
       </div>
 
       <!-- Customer Health Monitor -->
-      <div>
-        <CustomerHealthCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-heartbeat mr-2"></i>
+          Customer Health Monitor
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Customer health monitoring coming soon...</p>
       </div>
 
       <!-- Knowledge Base -->
-      <div>
-        <KnowledgeBaseCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-book mr-2"></i>
+          Knowledge Base
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Knowledge base coming soon...</p>
       </div>
 
       <!-- Recent Escalations -->
-      <div>
-        <EscalationsCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          Recent Escalations
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Escalations tracking coming soon...</p>
       </div>
     </div>
   </div>
@@ -74,12 +94,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import DashboardCard from '@/components/dashboard/DashboardCard.vue'
-import SupportQueueCard from '@/components/dashboard/SupportQueueCard.vue'
-import SystemDiagnosticsCard from '@/components/dashboard/SystemDiagnosticsCard.vue'
-import CustomerHealthCard from '@/components/dashboard/CustomerHealthCard.vue'
-import KnowledgeBaseCard from '@/components/dashboard/KnowledgeBaseCard.vue'
-import EscalationsCard from '@/components/dashboard/EscalationsCard.vue'
+import MetricCard from '@/components/dashboard/MetricCard.vue'
 
 interface TechSupportStats {
   openTickets: number

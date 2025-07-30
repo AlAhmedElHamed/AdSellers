@@ -1,6 +1,23 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
+import type { UserRole } from '@/types/auth'
+import { USER_ROLES, hasPermission } from '@/types/roles'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+
+// Role-based endpoint access control
+const ROLE_ENDPOINT_ACCESS: Record<string, UserRole[]> = {
+  '/admin': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
+  '/super-admin': [USER_ROLES.SUPER_ADMIN],
+  '/system': [USER_ROLES.SUPER_ADMIN, USER_ROLES.TECH_SUPPORT],
+  '/users': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
+  '/teams': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.AGENCY],
+  '/financial': [USER_ROLES.SUPER_ADMIN, USER_ROLES.AGENCY],
+  '/support': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT],
+  '/diagnostics': [USER_ROLES.SUPER_ADMIN, USER_ROLES.TECH_SUPPORT],
+  '/campaigns': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.AGENCY, USER_ROLES.MEDIA_BUYER],
+  '/analytics': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.AGENCY, USER_ROLES.MEDIA_BUYER],
+  '/optimization': [USER_ROLES.AGENCY, USER_ROLES.MEDIA_BUYER]
+}
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
@@ -11,18 +28,49 @@ const apiClient: AxiosInstance = axios.create({
   timeout: 30000 // 30 seconds timeout
 })
 
-// Request interceptor to add auth token
+// Helper function to check endpoint access
+const canAccessEndpoint = (endpoint: string, userRole: UserRole): boolean => {
+  for (const [pattern, allowedRoles] of Object.entries(ROLE_ENDPOINT_ACCESS)) {
+    if (endpoint.startsWith(pattern)) {
+      return allowedRoles.includes(userRole)
+    }
+  }
+  return true // Allow access to public endpoints
+}
+
+// Helper function to get user role from token
+const getUserRoleFromToken = (): UserRole | null => {
+  try {
+    const token = localStorage.getItem('accessToken')
+    if (!token) return null
+    
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return payload.role || null
+  } catch {
+    return null
+  }
+}
+
+// Request interceptor to add auth token and role-based access control
 apiClient.interceptors.request.use(
   (config) => {
-    // Request logged
+    // Add auth token
     const token = localStorage.getItem('accessToken')
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`
     }
+
+    // Check role-based access for protected endpoints
+    if (config.url) {
+      const userRole = getUserRoleFromToken()
+      if (userRole && !canAccessEndpoint(config.url, userRole)) {
+        throw new Error(`Access denied: Insufficient permissions for ${config.url}`)
+      }
+    }
+
     return config
   },
   (error) => {
-    // Error logged
     return Promise.reject(error)
   }
 )
@@ -109,6 +157,62 @@ export const api = {
 }
 
 // Export the axios instance for direct use if needed
+// Role-specific API helpers
+export const roleBasedApi = {
+  // Super Admin specific endpoints
+  superAdmin: {
+    getSystemHealth: () => api.get('/super-admin/system/health'),
+    getSecurityAlerts: () => api.get('/super-admin/security/alerts'),
+    getFinancialOverview: () => api.get('/super-admin/financial/overview'),
+    getUserManagement: () => api.get('/super-admin/users/management'),
+    updateSystemSettings: (settings: any) => api.put('/super-admin/system/settings', settings)
+  },
+
+  // Agency specific endpoints
+  agency: {
+    getTeamMembers: () => api.get('/teams/members'),
+    getTeamPerformance: () => api.get('/teams/performance'),
+    getClients: () => api.get('/teams/clients'),
+    getFinancialData: () => api.get('/financial/data'),
+    getCampaignStrategies: () => api.get('/campaigns/strategies'),
+    createClient: (clientData: any) => api.post('/teams/clients', clientData),
+    updateTeamMember: (id: string, data: any) => api.put(`/teams/members/${id}`, data)
+  },
+
+  // Media Buyer specific endpoints
+  mediaBuyer: {
+    getCampaigns: () => api.get('/campaigns'),
+    getCreatives: () => api.get('/campaigns/creatives'),
+    getOptimizationSuggestions: () => api.get('/optimization/suggestions'),
+    getPlatformAccounts: () => api.get('/campaigns/platforms'),
+    getPerformanceMetrics: () => api.get('/analytics/performance'),
+    createCampaign: (campaignData: any) => api.post('/campaigns', campaignData),
+    updateCreative: (id: string, data: any) => api.put(`/campaigns/creatives/${id}`, data)
+  },
+
+  // Tech Support specific endpoints
+  techSupport: {
+    getSupportTickets: () => api.get('/support/tickets'),
+    getKnowledgeBase: () => api.get('/support/knowledge-base'),
+    getSystemDiagnostics: () => api.get('/diagnostics/system'),
+    getCustomerHealth: () => api.get('/support/customer-health'),
+    getEscalations: () => api.get('/support/escalations'),
+    createTicket: (ticketData: any) => api.post('/support/tickets', ticketData),
+    updateTicket: (id: string, data: any) => api.put(`/support/tickets/${id}`, data),
+    addTicketComment: (ticketId: string, comment: any) => api.post(`/support/tickets/${ticketId}/comments`, comment)
+  },
+
+  // Admin specific endpoints
+  admin: {
+    getUsers: () => api.get('/users'),
+    getUserDirectory: () => api.get('/users/directory'),
+    getSystemReports: () => api.get('/admin/reports'),
+    createUser: (userData: any) => api.post('/users', userData),
+    updateUser: (id: string, data: any) => api.put(`/users/${id}`, data),
+    deleteUser: (id: string) => api.delete(`/users/${id}`)
+  }
+}
+
 export { apiClient }
 export default api
 

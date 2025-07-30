@@ -160,25 +160,29 @@ export default defineConfig({
     // Chunk size warnings
     chunkSizeWarningLimit: 1000,
     
-    // Enable CSS code splitting
+    // Enable CSS code splitting for better caching
     cssCodeSplit: true,
     
-    // Optimize dependencies
+    // CommonJS options
     commonjsOptions: {
       include: [/node_modules/],
       transformMixedEsModules: true
     },
     
-    // Additional performance optimizations
+    // Target modern browsers for smaller bundles
     target: 'esnext',
     modulePreload: {
       polyfill: false
     },
     
-    // Optimize asset inlining
+    // Inline small assets
     assetsInlineLimit: 4096,
     
-    // Enable experimental features for better performance
+    // Additional optimizations for production
+    reportCompressedSize: false, // Faster builds
+    emptyOutDir: true,
+    
+    // Experimental features
     experimental: {
       renderBuiltUrl(filename, { hostType }) {
         if (hostType === 'js') {

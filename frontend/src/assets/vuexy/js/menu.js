@@ -83,7 +83,7 @@ class Menu {
 
     // Link menu instance to element
     el.menuInstance = this
-    const semiDarkEl = localStorage.getItem(`templateCustomizer-${templateName}--SemiDark`)
+    const semiDarkEl = localStorage.getItem(`theme-${templateName}--SemiDark`)
     if (semiDarkEl === 'true') {
       document.querySelector('#layout-menu').setAttribute('data-bs-theme', 'dark')
     }
@@ -907,7 +907,7 @@ class Menu {
       }
     }
 
-    const semiDarkEl = localStorage.getItem(`templateCustomizer-${templateName}--SemiDark`)
+    const semiDarkEl = localStorage.getItem(`theme-${templateName}--SemiDark`)
     if (semiDarkEl) {
       asideMenu.setAttribute('data-bs-theme', 'dark')
     }

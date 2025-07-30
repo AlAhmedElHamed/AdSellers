@@ -12,31 +12,31 @@
 
     <!-- Quick Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <DashboardCard
+      <MetricCard
         title="Ad Spend Today"
         :value="formatCurrency(stats.adSpendToday)"
-        icon="currency-dollar"
+        icon="fas fa-dollar-sign"
         color="blue"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="Active Campaigns"
         :value="stats.activeCampaigns"
-        icon="play"
+        icon="fas fa-play"
         color="green"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="Avg ROAS"
         :value="stats.avgROAS + 'x'"
-        icon="trending-up"
+        icon="fas fa-chart-line"
         color="purple"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="Conversions"
         :value="stats.conversions"
-        icon="check-circle"
+        icon="fas fa-check-circle"
         color="yellow"
         :loading="isLoading"
       />
@@ -44,29 +44,57 @@
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      <!-- Performance Analytics Card -->
+      <div class="lg:col-span-2 xl:col-span-2">
+        <MediaBuyerPerformanceCard />
+      </div>
+
+      <!-- Campaign Insights Card -->
+      <div class="lg:col-span-1 xl:col-span-1">
+        <CampaignInsightsCard />
+      </div>
+
+      <!-- Optimization Opportunities -->
+      <div class="lg:col-span-2 xl:col-span-2">
+        <OptimizationOpportunities />
+      </div>
+
+      <!-- Budget Utilization Card -->
+      <div class="lg:col-span-1 xl:col-span-1">
+        <BudgetUtilizationCard />
+      </div>
+      
+      <!-- Platform Integration Status -->
+      <div class="lg:col-span-2 xl:col-span-1">
+        <PlatformIntegrationStatus />
+      </div>
+
       <!-- Campaign Command Center -->
-      <div class="lg:col-span-2">
-        <CampaignCommandCenterCard />
-      </div>
-
-      <!-- Creation Studio -->
-      <div>
-        <CreationStudioCard />
-      </div>
-
-      <!-- Optimization Center -->
-      <div>
-        <OptimizationCenterCard />
-      </div>
-
-      <!-- Multi-Platform Management -->
-      <div>
-        <MultiPlatformManagementCard />
-      </div>
-
-      <!-- Performance Analytics -->
-      <div>
-        <PerformanceAnalyticsCard />
+      <div class="lg:col-span-1 xl:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
+            <i class="fas fa-bullhorn text-blue-500 mr-2"></i>
+            Campaign Command Center
+          </h3>
+        </div>
+        <div class="p-4">
+          <div class="space-y-3">
+            <button class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors duration-200 flex items-center">
+              <i class="fas fa-plus mr-2"></i>
+              Create New Campaign
+            </button>
+            
+            <button class="w-full py-2 px-4 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md transition-colors duration-200 flex items-center">
+              <i class="fas fa-edit mr-2"></i>
+              Manage Campaigns
+            </button>
+            
+            <button class="w-full py-2 px-4 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md transition-colors duration-200 flex items-center">
+              <i class="fas fa-chart-line mr-2"></i>
+              View Reports
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -76,12 +104,12 @@
 import { computed, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useDashboardData } from '@/composables/useDashboardData'
-import DashboardCard from '@/components/dashboard/DashboardCard.vue'
-import CampaignCommandCenterCard from '@/components/dashboard/CampaignCommandCenterCard.vue'
-import CreationStudioCard from '@/components/dashboard/CreationStudioCard.vue'
-import OptimizationCenterCard from '@/components/dashboard/OptimizationCenterCard.vue'
-import MultiPlatformManagementCard from '@/components/dashboard/MultiPlatformManagementCard.vue'
-import PerformanceAnalyticsCard from '@/components/dashboard/PerformanceAnalyticsCard.vue'
+import MetricCard from '@/components/dashboard/MetricCard.vue'
+import MediaBuyerPerformanceCard from '@/components/media-buyer/MediaBuyerPerformanceCard.vue'
+import CampaignInsightsCard from '@/components/media-buyer/CampaignInsightsCard.vue'
+import OptimizationOpportunities from '@/components/media-buyer/OptimizationOpportunities.vue'
+import BudgetUtilizationCard from '@/components/media-buyer/BudgetUtilizationCard.vue'
+import PlatformIntegrationStatus from '@/components/media-buyer/PlatformIntegrationStatus.vue'
 
 const authStore = useAuthStore()
 

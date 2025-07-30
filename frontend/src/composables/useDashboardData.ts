@@ -2,7 +2,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import { useDashboardApi } from '@/services/dashboardApiService'
-import { useWebSocketConnection } from '@/services/websocketService'
+import { useWebSocketConnection } from '@/services/webSocketService'
 import type { UserRole } from '@/types/auth'
 import type { 
   DashboardMetrics, 

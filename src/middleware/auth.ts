@@ -1,9 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, User } from '@prisma/client';
 import { JWTService } from '../utils/jwt';
 import { logger } from '../utils/logger';
-import { AuthenticatedRequest, AuthError, AuthErrorCodes } from '../types/auth';
+import { AuthError, AuthErrorCodes } from '../types/auth';
 import { AppError } from './errorHandler';
+import { TypedRequestUser, isAuthenticated, getAuthUser } from './authTypes';
 
 const prisma = new PrismaClient();
 
@@ -11,7 +12,7 @@ const prisma = new PrismaClient();
  * Authentication middleware - verifies JWT token and loads user
  */
 export const authenticate = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
@@ -59,8 +60,8 @@ export const authenticate = async (
     }
 
     // Attach user and token to request
-    req.user = user as any;
-    req.token = token;
+    (req as TypedRequestUser).user = user;
+    (req as TypedRequestUser).token = token;
 
     logger.debug('User authenticated successfully', {
       userId: user.id,
@@ -91,7 +92,7 @@ export const authenticate = async (
  * Optional authentication middleware - loads user if token is present
  */
 export const optionalAuth = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
@@ -118,8 +119,8 @@ export const optionalAuth = async (
       });
 
       if (user) {
-        req.user = user as any;
-        req.token = token;
+        (req as TypedRequestUser).user = user;
+        (req as TypedRequestUser).token = token;
       }
     }
 
@@ -135,18 +136,20 @@ export const optionalAuth = async (
  * Role-based authorization middleware
  */
 export const authorize = (...roles: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!isAuthenticated(req)) {
       next(new AppError('Authentication required', 401));
       return;
     }
+    
+    const typedReq = req as TypedRequestUser;
 
-    const userRoles = req.user.userRoles?.map(ur => ur.role.name) || [];
+    const userRoles = typedReq.user.userRoles?.map((ur: any) => ur.role.name) || [];
     const hasRole = roles.some(role => userRoles.includes(role));
 
     if (!hasRole) {
       logger.warn('Authorization failed - insufficient role', {
-        userId: req.user.id,
+        userId: typedReq.user.id,
         requiredRoles: roles,
         userRoles
       });
@@ -162,15 +165,20 @@ export const authorize = (...roles: string[]) => {
  * Permission-based authorization middleware
  */
 export const requirePermission = (resource: string, action: string) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!isAuthenticated(req)) {
       next(new AppError('Authentication required', 401));
       return;
     }
+    
+    const typedReq = req as TypedRequestUser;
 
-    const userPermissions = req.user.userRoles?.flatMap(ur => {
+    const userPermissions = typedReq.user.userRoles?.flatMap(ur => {
       try {
-        const permissionsStr = typeof ur.role.permissions === 'string' ? ur.role.permissions : '[]';
+        // Handle permissions which might be stored as a string in the role object
+        // This assumes permissions is stored as a JSON string in the database
+        const role = ur.role as any; // Cast to any to access potential permissions property
+        const permissionsStr = typeof role.permissions === 'string' ? role.permissions : '[]';
         const permissions = JSON.parse(permissionsStr);
         return permissions.map((p: any) => `${p.resource}:${p.action}`);
       } catch {
@@ -185,7 +193,7 @@ export const requirePermission = (resource: string, action: string) => {
 
     if (!hasPermission) {
       logger.warn('Authorization failed - insufficient permission', {
-        userId: req.user.id,
+        userId: typedReq.user.id,
         requiredPermission,
         userPermissions
       });
@@ -201,11 +209,13 @@ export const requirePermission = (resource: string, action: string) => {
  * Team membership authorization middleware
  */
 export const requireTeamMembership = (teamIdParam: string = 'teamId') => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!isAuthenticated(req)) {
       next(new AppError('Authentication required', 401));
       return;
     }
+    
+    const typedReq = req as TypedRequestUser;
 
     const teamId = req.params[teamIdParam];
     if (!teamId) {
@@ -213,12 +223,12 @@ export const requireTeamMembership = (teamIdParam: string = 'teamId') => {
       return;
     }
 
-    const userTeams = req.user.teamMemberships?.map(tm => tm.teamId) || [];
+    const userTeams = typedReq.user.teamMemberships?.map((tm: any) => tm.teamId) || [];
     const isMember = userTeams.includes(teamId);
 
     if (!isMember) {
       logger.warn('Authorization failed - not team member', {
-        userId: req.user.id,
+        userId: typedReq.user.id,
         teamId,
         userTeams
       });
@@ -234,11 +244,13 @@ export const requireTeamMembership = (teamIdParam: string = 'teamId') => {
  * Team role authorization middleware
  */
 export const requireTeamRole = (teamIdParam: string = 'teamId', ...roles: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
-    if (!req.user) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!isAuthenticated(req)) {
       next(new AppError('Authentication required', 401));
       return;
     }
+    
+    const typedReq = req as TypedRequestUser;
 
     const teamId = req.params[teamIdParam];
     if (!teamId) {
@@ -246,7 +258,7 @@ export const requireTeamRole = (teamIdParam: string = 'teamId', ...roles: string
       return;
     }
 
-    const teamMembership = req.user.teamMemberships?.find(tm => tm.teamId === teamId);
+    const teamMembership = typedReq.user.teamMemberships?.find((tm: any) => tm.teamId === teamId);
     if (!teamMembership) {
       next(new AppError('Team membership required', 403));
       return;
@@ -255,7 +267,7 @@ export const requireTeamRole = (teamIdParam: string = 'teamId', ...roles: string
     const hasRole = roles.includes(teamMembership.role);
     if (!hasRole) {
       logger.warn('Authorization failed - insufficient team role', {
-        userId: req.user.id,
+        userId: typedReq.user.id,
         teamId,
         requiredRoles: roles,
         userRole: teamMembership.role
@@ -309,25 +321,28 @@ export const authRateLimit = (maxAttempts: number = 5, windowMs: number = 15 * 6
  * Two-factor authentication middleware
  */
 export const requireTwoFactor = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    if (!req.user) {
+    if (!isAuthenticated(req)) {
       next(new AppError('Authentication required', 401));
       return;
     }
+    
+    const typedReq = req as TypedRequestUser;
 
     // Check if user has 2FA enabled
-    if (!req.user.twoFactorEnabled) {
+    if (!typedReq.user.twoFactorEnabled) {
       next(); // Skip 2FA if not enabled
       return;
     }
 
-    // Check if 2FA was already verified in this session
-    const twoFactorVerified = req.session?.twoFactorVerified;
-    if (twoFactorVerified) {
+    // Check if 2FA session is valid
+    const sessionValid = (req as any).session?.twoFactorAuthenticated && 
+                        (req as any).session?.twoFactorUserId === typedReq.user.id;
+    if (sessionValid) {
       next();
       return;
     }

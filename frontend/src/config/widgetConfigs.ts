@@ -273,45 +273,9 @@ export const MEDIA_BUYER_WIDGETS: WidgetConfig[] = [
     }
   },
   {
-    id: 'creation-studio',
-    name: 'Creation Studio',
-    component: 'CreationStudioCard',
-    permissions: [Permission.CREATE_CAMPAIGN, Permission.EDIT_CAMPAIGN],
-    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
-    accessLevel: WidgetAccess.FULL_CONTROL,
-    settings: {
-      allowCustomization: true
-    }
-  },
-  {
-    id: 'optimization-center',
-    name: 'Optimization Center',
-    component: 'OptimizationCenterCard',
-    permissions: [Permission.EDIT_CAMPAIGN, Permission.VIEW_ANALYTICS],
-    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
-    accessLevel: WidgetAccess.INTERACTIVE,
-    settings: {
-      allowRefresh: true,
-      allowCustomization: true,
-      refreshInterval: 120000
-    }
-  },
-  {
-    id: 'multi-platform-management',
-    name: 'Multi-Platform Management',
-    component: 'MultiPlatformManagementCard',
-    permissions: [Permission.MANAGE_INTEGRATIONS, Permission.VIEW_CAMPAIGNS],
-    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
-    accessLevel: WidgetAccess.INTERACTIVE,
-    settings: {
-      allowRefresh: true,
-      refreshInterval: 180000
-    }
-  },
-  {
-    id: 'performance-analytics',
-    name: 'Performance Analytics',
-    component: 'PerformanceAnalyticsCard',
+    id: 'performance-dashboard',
+    name: 'Performance Dashboard',
+    component: 'PerformanceDashboardCard',
     permissions: [Permission.VIEW_ANALYTICS, Permission.VIEW_REPORTS],
     roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
     accessLevel: WidgetAccess.INTERACTIVE,
@@ -320,6 +284,88 @@ export const MEDIA_BUYER_WIDGETS: WidgetConfig[] = [
       allowRefresh: true,
       allowCustomization: true,
       refreshInterval: 300000
+    }
+  },
+  {
+    id: 'budget-optimization',
+    name: 'Budget Optimization',
+    component: 'BudgetOptimizationCard',
+    permissions: [Permission.EDIT_CAMPAIGN, Permission.VIEW_ANALYTICS],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.FULL_CONTROL,
+    settings: {
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 120000
+    }
+  },
+  {
+    id: 'audience-insights',
+    name: 'Audience Insights',
+    component: 'AudienceInsightsCard',
+    permissions: [Permission.VIEW_ANALYTICS, Permission.VIEW_CAMPAIGNS],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.INTERACTIVE,
+    settings: {
+      allowExport: true,
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 180000
+    }
+  },
+  {
+    id: 'creative-performance',
+    name: 'Creative Performance',
+    component: 'CreativePerformanceCard',
+    permissions: [Permission.VIEW_ANALYTICS, Permission.EDIT_CAMPAIGN],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.INTERACTIVE,
+    settings: {
+      allowExport: true,
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 240000
+    }
+  },
+  {
+    id: 'bid-management',
+    name: 'Bid Management',
+    component: 'BidManagementCard',
+    permissions: [Permission.EDIT_CAMPAIGN, Permission.VIEW_ANALYTICS],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.FULL_CONTROL,
+    settings: {
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 90000
+    }
+  },
+  {
+    id: 'conversion-tracking',
+    name: 'Conversion Tracking',
+    component: 'ConversionTrackingCard',
+    permissions: [Permission.VIEW_ANALYTICS, Permission.EDIT_CAMPAIGN],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.INTERACTIVE,
+    settings: {
+      allowExport: true,
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 150000
+    }
+  },
+  {
+    id: 'competitor-analysis',
+    name: 'Competitor Analysis',
+    component: 'CompetitorAnalysisCard',
+    permissions: [Permission.VIEW_ANALYTICS, Permission.ACCESS_AI_FEATURES],
+    roles: [USER_ROLES.MEDIA_BUYER, USER_ROLES.AGENCY],
+    accessLevel: WidgetAccess.INTERACTIVE,
+    settings: {
+      allowExport: true,
+      allowRefresh: true,
+      allowCustomization: true,
+      refreshInterval: 360000
     }
   }
 ]

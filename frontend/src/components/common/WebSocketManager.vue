@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useWebSocketConnection } from '@/services/websocketService'
+import { useWebSocketConnection } from '@/services/webSocketService'
 import { useAuthStore } from '@/stores/auth'
 
 interface Props {

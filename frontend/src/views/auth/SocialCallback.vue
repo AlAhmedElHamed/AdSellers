@@ -89,9 +89,10 @@ const handleSocialCallback = async () => {
     success.value = true
     loading.value = false
 
-    // Redirect to dashboard after delay
+    // Redirect to role-based dashboard after delay
     setTimeout(() => {
-      router.push('/dashboard')
+      const defaultRoute = authStore.defaultDashboardRoute
+      router.push(defaultRoute)
     }, 2000)
 
   } catch (err: any) {

@@ -39,7 +39,7 @@ export const guestGuard = (
   
   if (authStore.isAuthenticated) {
     // Redirect authenticated users to their default dashboard
-    const defaultRoute = authStore.userRole ? getDefaultRoute(authStore.userRole) : '/dashboard'
+    const defaultRoute = authStore.defaultDashboardRoute
     next(defaultRoute)
     return
   }

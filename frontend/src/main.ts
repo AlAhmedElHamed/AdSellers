@@ -39,19 +39,29 @@ import 'notyf/notyf.min.css'
 import i18nPlugin, { initializeLanguage } from './plugins/i18n'
 import themePlugin from './plugins/theme'
 
+// Debug logging
+console.log('🔍 Main.ts - Starting Vue app initialization')
+console.log('🔍 Main.ts - Router imported:', router)
+
 // Create Vue app
 const app = createApp(App)
+console.log('🔍 Main.ts - Vue app created')
 
 // Create Pinia store
 const pinia = createPinia()
+console.log('🔍 Main.ts - Pinia store created')
 
 // Create head manager
 const head = createHead()
+console.log('🔍 Main.ts - Head manager created')
 
 // Use plugins
 app.use(pinia)
+console.log('🔍 Main.ts - Pinia installed')
 app.use(router)
+console.log('🔍 Main.ts - Router installed')
 app.use(head)
+console.log('🔍 Main.ts - Head manager installed')
 
 // Provide icons globally
 app.provide('icons', icons)
@@ -142,14 +152,18 @@ AOS.init({
 initializeLanguage()
 
 // Mount the app
+console.log('🔍 Main.ts - Mounting Vue app to #app')
 app.mount('#app')
+console.log('🔍 Main.ts - Vue app mounted successfully')
 
 // Add loaded class after Vue mounts
 setTimeout(() => {
   const appElement = document.getElementById('app')
   if (appElement) {
     appElement.classList.add('loaded')
-    // App loaded successfully
+    console.log('🔍 Main.ts - App loaded class added successfully')
+  } else {
+    console.error('❌ Main.ts - Could not find #app element')
   }
 }, 100)
 

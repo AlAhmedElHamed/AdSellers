@@ -12,31 +12,31 @@
 
     <!-- Quick Stats -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <DashboardCard
+      <MetricCard
         title="Total Users"
         :value="stats.totalUsers"
-        icon="users"
+        icon="fas fa-users"
         color="blue"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="Active Teams"
         :value="stats.activeTeams"
-        icon="user-group"
+        icon="fas fa-users-cog"
         color="green"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="System Health"
         :value="stats.systemHealth + '%'"
-        icon="heart"
+        icon="fas fa-heartbeat"
         color="red"
         :loading="isLoading"
       />
-      <DashboardCard
+      <MetricCard
         title="Revenue"
         :value="formatCurrency(stats.totalRevenue)"
-        icon="currency-dollar"
+        icon="fas fa-dollar-sign"
         color="purple"
         :loading="isLoading"
       />
@@ -45,28 +45,48 @@
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
       <!-- System Health Monitor -->
-      <div class="lg:col-span-2">
-        <SystemHealthCard />
+      <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-server mr-2 text-blue-500"></i>
+          System Health Monitor
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">System monitoring dashboard coming soon...</p>
       </div>
 
       <!-- Recent Activities -->
-      <div>
-        <RecentActivitiesCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-clock mr-2 text-green-500"></i>
+          Recent Activities
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Activity feed coming soon...</p>
       </div>
 
       <!-- User Management -->
-      <div>
-        <UserManagementCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-users-cog mr-2 text-purple-500"></i>
+          User Management
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">User management tools coming soon...</p>
       </div>
 
       <!-- Financial Overview -->
-      <div>
-        <FinancialOverviewCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-chart-line mr-2 text-yellow-500"></i>
+          Financial Overview
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Financial analytics coming soon...</p>
       </div>
 
       <!-- Security Alerts -->
-      <div>
-        <SecurityAlertsCard />
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <i class="fas fa-shield-alt mr-2 text-red-500"></i>
+          Security Alerts
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">Security monitoring coming soon...</p>
       </div>
     </div>
   </div>
@@ -75,12 +95,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDashboardData } from '@/composables/useDashboardData'
-import DashboardCard from '@/components/dashboard/DashboardCard.vue'
-import SystemHealthCard from '@/components/dashboard/SystemHealthCard.vue'
-import RecentActivitiesCard from '@/components/dashboard/RecentActivitiesCard.vue'
-import UserManagementCard from '@/components/dashboard/UserManagementCard.vue'
-import FinancialOverviewCard from '@/components/dashboard/FinancialOverviewCard.vue'
-import SecurityAlertsCard from '@/components/dashboard/SecurityAlertsCard.vue'
+import MetricCard from '@/components/dashboard/MetricCard.vue'
 
 // Initialize dashboard data for super admin
 const {
