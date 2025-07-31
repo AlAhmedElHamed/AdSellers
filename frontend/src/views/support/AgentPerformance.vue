@@ -339,7 +339,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Types
 interface Agent {
@@ -606,3 +606,5 @@ onMounted(() => {
   font-size: 0.875rem;
 }
 </style>
+
+

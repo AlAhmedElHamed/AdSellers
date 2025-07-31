@@ -14,3 +14,5 @@ export interface SuperAdminWidgetProps {
   allowExport?: boolean
   allowCustomization?: boolean
 }
+
+

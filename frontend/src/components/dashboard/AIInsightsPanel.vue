@@ -931,3 +931,5 @@ const closeInsightDetails = () => {
   }
 }
 </style>
+
+

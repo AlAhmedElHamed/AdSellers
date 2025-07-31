@@ -228,3 +228,5 @@ const toggleCampaignStatus = (campaign: Campaign) => {
   @apply p-6;
 }
 </style>
+
+

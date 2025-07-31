@@ -246,7 +246,7 @@ const formatTime = (timestamp: Date) => {
 
 const handleLogout = async () => {
   await authStore.logout()
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 const handleClickOutside = (event: Event) => {
@@ -679,3 +679,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

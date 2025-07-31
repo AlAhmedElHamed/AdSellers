@@ -492,7 +492,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import Icon from '@/components/ui/Icon.vue'
 
 interface SystemStatus {
@@ -1032,3 +1032,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

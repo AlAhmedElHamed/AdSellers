@@ -149,3 +149,5 @@ function organizeIconsList(icons) {
 
   return sorted;
 }
+
+

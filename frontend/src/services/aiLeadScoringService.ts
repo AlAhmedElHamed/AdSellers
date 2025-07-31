@@ -714,3 +714,5 @@ export function useAILeadScoring() {
     explainScore: (leadId: string) => aiLeadScoringService.explainScore(leadId)
   }
 }
+
+

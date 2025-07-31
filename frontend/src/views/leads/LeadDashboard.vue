@@ -724,3 +724,5 @@ onMounted(() => {
   text-transform: uppercase;
 }
 </style>
+
+

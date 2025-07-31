@@ -328,7 +328,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import { debounce } from 'lodash-es'
 
 const router = useRouter()
@@ -1540,3 +1540,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

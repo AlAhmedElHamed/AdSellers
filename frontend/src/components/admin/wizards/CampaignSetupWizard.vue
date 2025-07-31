@@ -907,7 +907,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface CampaignData {
   name: string
@@ -2114,3 +2114,5 @@ onMounted(() => {
   @apply bg-green-500 text-white hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed;
 }
 </style>
+
+

@@ -45,7 +45,7 @@ import SuperAdminBreadcrumb from '@/components/navigation/SuperAdminBreadcrumb.v
 import SuperAdminFooter from '@/components/navigation/SuperAdminFooter.vue'
 
 // Sidebar state management
-const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar('super-admin')
+const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar('super_admin')
 </script>
 
 <style scoped>
@@ -60,3 +60,5 @@ const { collapsed: sidebarCollapsed, toggle: toggleSidebar } = useSidebar('super
   }
 }
 </style>
+
+

@@ -295,7 +295,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import UserSearchWidget from '@/components/super-admin/UserSearchWidget.vue'
 import UserAnalyticsWidget from '@/components/super-admin/UserAnalyticsWidget.vue'
 import UserDetailsCard from '@/components/super-admin/UserDetailsCard.vue'
@@ -941,3 +941,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

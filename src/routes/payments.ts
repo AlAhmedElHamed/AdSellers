@@ -296,6 +296,41 @@ router.delete('/subscriptions/:id', authenticate, async (req, res) => {
   }
 });
 
+// Payment Analytics
+router.get('/analytics', authenticate, async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+
+    const { startDate, endDate } = req.query;
+    
+    // Mock analytics data for now - replace with actual implementation
+    const analytics = {
+      totalRevenue: 15420.50,
+      totalTransactions: 127,
+      successRate: 94.5,
+      averageTransactionValue: 121.42,
+      topGateways: [
+        { name: 'Stripe', percentage: 65, revenue: 10023.33 },
+        { name: 'Fawry', percentage: 25, revenue: 3855.13 },
+        { name: 'Paymob', percentage: 10, revenue: 1542.05 }
+      ],
+      monthlyTrend: [
+        { month: 'Jan', revenue: 12500, transactions: 98 },
+        { month: 'Feb', revenue: 14200, transactions: 112 },
+        { month: 'Mar', revenue: 15420, transactions: 127 }
+      ]
+    };
+
+    res.json({ success: true, data: analytics });
+  } catch (error) {
+    console.error('Error fetching payment analytics:', error);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+  }
+});
+
 // Stripe Webhooks
 router.post('/stripe/webhook', async (req, res) => {
   const sig = req.headers['stripe-signature'] as string;

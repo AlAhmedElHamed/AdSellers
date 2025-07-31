@@ -615,3 +615,5 @@ class PerformanceService {
 // Export singleton instance
 export const performanceService = new PerformanceService()
 export default performanceService
+
+

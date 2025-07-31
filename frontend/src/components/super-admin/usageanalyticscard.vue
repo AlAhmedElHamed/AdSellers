@@ -196,7 +196,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import Icon from '@/components/ui/Icon.vue'
 
 interface KeyMetric {
@@ -371,3 +371,5 @@ onMounted(() => {
   box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
 }
 </style>
+
+

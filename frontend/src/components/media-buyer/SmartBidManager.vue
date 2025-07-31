@@ -1290,3 +1290,5 @@ const applySimulation = () => {
 onMounted(() => {
   updateSimulatorCampaign()
 })
+
+

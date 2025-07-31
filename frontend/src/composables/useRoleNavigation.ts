@@ -14,8 +14,8 @@ import { mediaBuyerNavigation, mediaBuyerQuickActions, mediaBuyerWidgets } from 
 // import { mediaBuyerNavigation, mediaBuyerQuickActions, mediaBuyerWidgets } from '@/config/navigation/mediaBuyerNav'
 
 const navigationConfigs: Record<UserRole, () => NavigationConfig> = {
-  'super-admin': () => ({
-    role: 'super-admin',
+  'super_admin': () => ({
+    role: 'super_admin',
     navigation: superAdminNavigation,
     quickActions: superAdminQuickActions,
     widgets: superAdminWidgets,
@@ -36,8 +36,8 @@ const navigationConfigs: Record<UserRole, () => NavigationConfig> = {
       collapsed: false
     }
   }),
-  'tech-support': () => ({
-    role: 'tech-support',
+  'tech_support': () => ({
+    role: 'tech_support',
     navigation: techSupportNavigation,
     quickActions: techSupportQuickActions,
     widgets: techSupportWidgets,
@@ -58,8 +58,8 @@ const navigationConfigs: Record<UserRole, () => NavigationConfig> = {
       collapsed: false
     }
   }),
-  'media-buyer': () => ({
-    role: 'media-buyer',
+  'media_buyer': () => ({
+    role: 'media_buyer',
     navigation: mediaBuyerNavigation,
     quickActions: mediaBuyerQuickActions,
     widgets: mediaBuyerWidgets,
@@ -75,12 +75,12 @@ export function useRoleNavigation(role?: UserRole) {
   const authStore = useAuthStore()
   
   // Use provided role or get from auth store
-  const currentRole = computed(() => role || authStore.user?.role || 'media-buyer')
+  const currentRole = computed(() => role || authStore.user?.role || 'media_buyer')
   
   // Get navigation configuration for current role
   const navigationConfig = computed(() => {
     const configFactory = navigationConfigs[currentRole.value]
-    return configFactory ? configFactory() : navigationConfigs['media-buyer']()
+    return configFactory ? configFactory() : navigationConfigs['media_buyer']()
   })
   
   // Filter navigation items based on user permissions
@@ -272,3 +272,5 @@ export function useGlobalNavigation() {
     clearSearch
   }
 }
+
+

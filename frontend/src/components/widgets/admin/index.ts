@@ -26,3 +26,5 @@ export interface AdminWidgetConfig {
   permissions: string[]
   defaultProps?: Partial<AdminWidgetProps>
 }
+
+

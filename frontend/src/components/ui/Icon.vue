@@ -195,6 +195,9 @@ const iconStyle = computed(() => {
 </script>
 
 <style scoped>
+/* Ensure FontAwesome is loaded */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
 /* Base icon styles */
 i {
   display: inline-block;
@@ -202,7 +205,6 @@ i {
   line-height: 1;
   vertical-align: middle;
 }
-
-/* Ensure FontAwesome is loaded */
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
 </style>
+
+

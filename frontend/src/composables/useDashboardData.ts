@@ -250,14 +250,14 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
     if (!enableRealtime) return
 
     // Subscribe to real-time metric updates
-    const unsubscribeMetrics = websocket.subscribe('dashboard_metrics_update', (payload) => {
+    websocket.on('dashboard_metrics_update', (payload) => {
       if (payload.role === userRole.value && payload.teamId === currentTeamId.value) {
         metrics.value = { ...metrics.value, ...payload.metrics }
       }
     })
 
     // Subscribe to new activities
-    const unsubscribeActivity = websocket.subscribe('dashboard_activity', (payload) => {
+    websocket.on('dashboard_activity', (payload) => {
       if (payload.role === userRole.value && payload.teamId === currentTeamId.value) {
         recentActivity.value.unshift(payload.activity)
         // Keep only latest 10 activities
@@ -268,7 +268,7 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
     })
 
     // Subscribe to new notifications
-    const unsubscribeNotifications = websocket.subscribe('dashboard_notification', (payload) => {
+    websocket.on('dashboard_notification', (payload) => {
       if (payload.userId === authStore.user?.id || payload.role === userRole.value) {
         notifications.value.unshift(payload.notification)
         
@@ -284,7 +284,7 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
     })
 
     // Subscribe to campaign updates
-    const unsubscribeCampaigns = websocket.subscribe('campaign_update', (payload) => {
+    websocket.on('campaign_update', (payload) => {
       // Update top campaigns if affected
       const campaignIndex = topCampaigns.value.findIndex(c => c.id === payload.campaignId)
       if (campaignIndex >= 0) {
@@ -294,10 +294,10 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
 
     // Return cleanup function
     return () => {
-      unsubscribeMetrics()
-      unsubscribeActivity()
-      unsubscribeNotifications()
-      unsubscribeCampaigns()
+      websocket.off('dashboard_metrics_update')
+      websocket.off('dashboard_activity')
+      websocket.off('dashboard_notification')
+      websocket.off('campaign_update')
     }
   }
 
@@ -420,3 +420,5 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
     stopAutoRefresh
   }
 }
+
+

@@ -120,7 +120,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Composables
 const notificationStore = useNotificationStore()
@@ -184,3 +184,5 @@ onMounted(() => {
   background-color: #f8f9fa;
 }
 </style>
+
+

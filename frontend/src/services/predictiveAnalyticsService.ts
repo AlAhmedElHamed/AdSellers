@@ -675,3 +675,5 @@ export function usePredictiveAnalytics() {
     getModels: () => predictiveAnalyticsService.getModels()
   }
 }
+
+

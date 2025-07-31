@@ -131,3 +131,5 @@ function generateLabel(segment: string, params: Record<string, string | string[]
   @apply text-blue-600;
 }
 </style>
+
+

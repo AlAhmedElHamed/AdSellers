@@ -98,9 +98,9 @@ export const ROLE_COLORS: Record<UserRole, string> = {
 // Dashboard Routes for Each Role
 export const ROLE_DASHBOARD_ROUTES: Record<UserRole, string> = {
   [USER_ROLES.SUPER_ADMIN]: '/dashboard/super-admin',
-  [USER_ROLES.ADMIN]: '/dashboard/admin',
+  [USER_ROLES.ADMIN]: '/admin/dashboard',
   [USER_ROLES.TECH_SUPPORT]: '/dashboard/tech-support',
-  [USER_ROLES.AGENCY]: '/dashboard/agency',
+  [USER_ROLES.AGENCY]: '/agency',
   [USER_ROLES.MEDIA_BUYER]: '/dashboard/media-buyer'
 };
 
@@ -337,3 +337,5 @@ export const useRole = (userRole: UserRole) => {
     canAccessDashboard: (dashboardRole: UserRole) => canAccessDashboard(userRole, dashboardRole)
   };
 };
+
+

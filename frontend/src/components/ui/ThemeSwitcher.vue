@@ -373,3 +373,5 @@ const emit = defineEmits<{
   box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--bs-border-color);
 }
 </style>
+
+

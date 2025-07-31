@@ -315,3 +315,5 @@ export interface SmartAlert {
   resolvedAt?: string
   resolvedBy?: string
 }
+
+

@@ -202,7 +202,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from "@/stores/notifications";
 import SuperAdminSidebar from '@/components/navigation/SuperAdminSidebar.vue'
 import Icon from '@/components/ui/Icon.vue'
 
@@ -368,7 +368,7 @@ const lockAllAccounts = () => {
 }
 
 const logout = () => {
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 // Lifecycle
@@ -1039,3 +1039,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

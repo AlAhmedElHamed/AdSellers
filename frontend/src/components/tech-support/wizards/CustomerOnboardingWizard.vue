@@ -891,7 +891,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { useNotificationStore } from '@/stores/notification';
+import { useNotificationStore } from '@/stores/notifications';
 import { debounce } from 'lodash-es';
 
 const props = defineProps({
@@ -2603,3 +2603,5 @@ label {
   }
 }
 </style>
+
+

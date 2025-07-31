@@ -272,7 +272,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface User {
   id: string
@@ -860,3 +860,5 @@ onMounted(async () => {
   @apply p-6;
 }
 </style>
+
+

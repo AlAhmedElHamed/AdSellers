@@ -434,7 +434,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface SecurityPolicy {
   id: string
@@ -1523,3 +1523,5 @@ onMounted(() => {
   @apply text-sm text-gray-600 mt-1;
 }
 </style>
+
+

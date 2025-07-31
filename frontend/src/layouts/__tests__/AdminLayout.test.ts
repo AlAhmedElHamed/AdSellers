@@ -172,3 +172,5 @@ describe('AdminLayout', () => {
     expect(wrapper.find('[data-testid="team-performance"]').exists()).toBe(true)
   })
 })
+
+

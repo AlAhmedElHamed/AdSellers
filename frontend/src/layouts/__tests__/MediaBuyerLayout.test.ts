@@ -199,3 +199,5 @@ describe('MediaBuyerLayout', () => {
     expect(wrapper.find('[data-testid="budget-warnings"]').exists()).toBe(true)
   })
 })
+
+

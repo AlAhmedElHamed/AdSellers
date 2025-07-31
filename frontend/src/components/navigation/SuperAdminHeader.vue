@@ -327,7 +327,7 @@ const formatTime = (timestamp: Date) => {
 
 const logout = async () => {
   await authStore.logout()
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 // Close dropdowns when clicking outside
@@ -352,3 +352,5 @@ onUnmounted(() => {
 <style scoped>
 /* Custom styles for header */
 </style>
+
+

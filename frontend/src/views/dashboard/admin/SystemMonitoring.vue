@@ -351,7 +351,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 const notificationStore = useNotificationStore()
 
@@ -1418,3 +1418,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

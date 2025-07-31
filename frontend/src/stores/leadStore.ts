@@ -454,3 +454,5 @@ function matchesSearch(lead: Lead, query: string): boolean {
     (lead.phone?.toLowerCase().includes(searchLower) || false)
   );
 }
+
+

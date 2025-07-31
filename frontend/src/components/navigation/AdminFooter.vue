@@ -254,3 +254,5 @@ onUnmounted(() => {
 <style scoped>
 /* Footer specific styles */
 </style>
+
+

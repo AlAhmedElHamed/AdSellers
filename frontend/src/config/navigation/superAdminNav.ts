@@ -347,3 +347,5 @@ export const superAdminWidgets = [
     permissions: ['system-health.read']
   }
 ]
+
+

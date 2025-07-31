@@ -534,7 +534,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import { debounce } from 'lodash-es'
 
 const router = useRouter()
@@ -2454,3 +2454,5 @@ watch(savedSearches, (newSearches) => {
   }
 }
 </style>
+
+

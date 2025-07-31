@@ -12,7 +12,7 @@
         </button>
 
         <!-- Logo -->
-        <router-link to="/dashboard/admin" class="flex items-center space-x-2">
+        <router-link to="/admin/dashboard" class="flex items-center space-x-2">
           <Icon name="shield" class="w-8 h-8 text-blue-600" />
           <span class="text-xl font-bold text-gray-800 hidden sm:block">
             AdSellers Admin
@@ -351,7 +351,7 @@ const formatTime = (timestamp: Date) => {
 const handleLogout = async () => {
   try {
     await authStore.logout()
-    router.push('/login')
+    router.push('/auth/login')
   } catch (error) {
     console.error('Logout failed:', error)
   }
@@ -378,3 +378,5 @@ onUnmounted(() => {
 <style scoped>
 /* Header specific styles */
 </style>
+
+

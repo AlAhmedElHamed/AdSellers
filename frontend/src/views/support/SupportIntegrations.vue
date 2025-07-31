@@ -420,7 +420,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSupportIntegration } from '@/services/supportIntegrationService'
 import type { SupportIntegration, IntegrationTemplate } from '@/services/supportIntegrationService'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import { debounce } from 'lodash-es'
 
 // Composables
@@ -716,3 +716,5 @@ onMounted(() => {
   display: block !important;
 }
 </style>
+
+

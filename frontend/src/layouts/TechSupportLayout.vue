@@ -275,7 +275,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import TechSupportSidebar from '@/components/navigation/TechSupportSidebar.vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 const router = useRouter()
 const notificationStore = useNotificationStore()
@@ -460,7 +460,7 @@ const formatDate = (date) => {
 }
 
 const logout = () => {
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 // Lifecycle
@@ -1340,3 +1340,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

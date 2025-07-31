@@ -151,7 +151,7 @@ export const config = {
     issuer: process.env.TWO_FACTOR_ISSUER || 'AdSellers',
   },
   websocket: {
-    port: parseInt(process.env.WEBSOCKET_PORT || '3001', 10),
+    port: parseInt(process.env.WEBSOCKET_PORT || '3000', 10),
     corsOrigin: process.env.WEBSOCKET_CORS_ORIGIN || 'http://localhost:8080',
   },
   queue: {

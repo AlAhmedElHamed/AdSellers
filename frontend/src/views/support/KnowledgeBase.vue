@@ -434,7 +434,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useKnowledgeBase } from '@/services/knowledgeBaseService'
 import type { Article, ArticleCategory, SearchResult, KnowledgeBaseStats } from '@/services/knowledgeBaseService'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Composables
 const router = useRouter()
@@ -754,3 +754,5 @@ onMounted(() => {
   display: block !important;
 }
 </style>
+
+

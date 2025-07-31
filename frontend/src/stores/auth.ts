@@ -17,8 +17,19 @@ import {
 } from '@/types/roles'
 
 export const useAuthStore = defineStore('auth', () => {
+  // Helper function to safely parse JSON from localStorage
+  const parseStoredUser = (): User | null => {
+    try {
+      const storedUser = localStorage.getItem('auth_user')
+      return storedUser ? JSON.parse(storedUser) : null
+    } catch (error) {
+      console.error('Failed to parse stored user data:', error)
+      return null
+    }
+  }
+
   // State
-  const user = ref<User | null>(null)
+  const user = ref<User | null>(parseStoredUser())
   const accessToken = ref<string | null>(localStorage.getItem('accessToken'))
   const refreshToken = ref<string | null>(localStorage.getItem('refreshToken'))
   const isLoading = ref(false)
@@ -55,7 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
   )
   
   const defaultDashboardRoute = computed(() => 
-    userRole.value ? getDefaultRoute(userRole.value) : '/dashboard/agency'
+    userRole.value ? getDefaultRoute(userRole.value) : '/agency'
   )
   
   const availableDashboards = computed(() => 
@@ -504,3 +515,5 @@ export const useAuthStore = defineStore('auth', () => {
     clearTokens // Expose for testing
   }
 })
+
+

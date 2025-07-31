@@ -36,6 +36,7 @@ declare module 'vue' {
     AudienceInsightsPanel: typeof import('./src/components/media-buyer/AudienceInsightsPanel.vue')['default']
     AuditLogCard: typeof import('./src/components/widgets/admin/AuditLogCard.vue')['default']
     AuditLogViewer: typeof import('./src/components/admin/AuditLogViewer.vue')['default']
+    AuthDebug: typeof import('./src/components/debug/AuthDebug.vue')['default']
     BaseSidebar: typeof import('./src/components/navigation/BaseSidebar.vue')['default']
     BidManagementCard: typeof import('./src/components/widgets/media-buyer/BidManagementCard.vue')['default']
     BudgetAllocationManager: typeof import('./src/components/agency/BudgetAllocationManager.vue')['default']

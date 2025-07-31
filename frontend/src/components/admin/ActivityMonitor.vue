@@ -400,7 +400,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface Activity {
   id: string
@@ -1423,3 +1423,5 @@ onUnmounted(() => {
   @apply px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors;
 }
 </style>
+
+

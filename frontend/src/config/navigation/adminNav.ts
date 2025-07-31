@@ -1,19 +1,25 @@
-import type { NavigationItem, QuickAction, DashboardWidget } from '@/types/navigation'
+import type { NavigationItem, NavigationGroup, QuickAction, DashboardWidget } from '@/types/navigation'
 
-export const adminNavigation: NavigationItem[] = [
+export const adminNavigation: NavigationGroup[] = [
     {
       id: 'dashboard',
       label: 'Dashboard',
-      icon: 'dashboard',
-      route: '/admin/dashboard',
-      description: 'Admin overview and key metrics'
+      items: [
+        {
+          id: 'overview',
+          label: 'Overview',
+          icon: 'dashboard',
+          route: '/admin/dashboard',
+          description: 'Admin overview and key metrics'
+        }
+      ]
     },
     {
       id: 'user-management',
       label: 'User Management',
       icon: 'users',
-      description: 'Manage users and their permissions',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'users-list',
           label: 'All Users',
@@ -41,8 +47,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'agency-management',
       label: 'Agency Management',
       icon: 'building',
-      description: 'Manage agencies and their operations',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'agencies-list',
           label: 'All Agencies',
@@ -63,7 +69,10 @@ export const adminNavigation: NavigationItem[] = [
           icon: 'clock',
           route: '/admin/agencies/approvals',
           description: 'Review pending agency applications',
-          badge: 'pending_approvals_count'
+          badge: {
+            text: 'pending_approvals_count',
+            color: 'red'
+          }
         }
       ]
     },
@@ -71,8 +80,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'campaign-management',
       label: 'Campaign Management',
       icon: 'megaphone',
-      description: 'Oversee all advertising campaigns',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'campaigns-list',
           label: 'All Campaigns',
@@ -93,7 +102,10 @@ export const adminNavigation: NavigationItem[] = [
           icon: 'eye',
           route: '/admin/campaigns/moderation',
           description: 'Review and moderate campaign content',
-          badge: 'pending_moderation_count'
+          badge: {
+            text: 'pending_moderation_count',
+            color: 'yellow'
+          }
         }
       ]
     },
@@ -101,8 +113,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'content-management',
       label: 'Content Management',
       icon: 'document-text',
-      description: 'Manage ads, creatives, and templates',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'ads-library',
           label: 'Ads Library',
@@ -130,8 +142,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'financial-management',
       label: 'Financial Management',
       icon: 'currency-dollar',
-      description: 'Handle billing, payments, and financial reports',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'transactions',
           label: 'Transactions',
@@ -166,8 +178,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'system-management',
       label: 'System Management',
       icon: 'cog',
-      description: 'System configuration and maintenance',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'system-settings',
           label: 'System Settings',
@@ -202,15 +214,18 @@ export const adminNavigation: NavigationItem[] = [
       id: 'support-communication',
       label: 'Support & Communication',
       icon: 'chat-bubble-left-right',
-      description: 'Handle support tickets and communications',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'support-tickets',
           label: 'Support Tickets',
           icon: 'ticket',
           route: '/admin/support/tickets',
           description: 'Manage customer support tickets',
-          badge: 'open_tickets_count'
+          badge: {
+            text: 'open_tickets_count',
+            color: 'red'
+          }
         },
         {
           id: 'messages',
@@ -232,8 +247,8 @@ export const adminNavigation: NavigationItem[] = [
       id: 'monitoring-analytics',
       label: 'Monitoring & Analytics',
       icon: 'chart-bar-square',
-      description: 'System monitoring and performance analytics',
-      children: [
+      collapsible: true,
+      items: [
         {
           id: 'system-monitoring',
           label: 'System Monitoring',
@@ -301,7 +316,10 @@ export const adminQuickActions: QuickAction[] = [
       icon: 'ticket',
       route: '/admin/support/tickets',
       description: 'View pending support tickets',
-      badge: 'open_tickets_count'
+      badge: {
+        text: 'open_tickets_count',
+        color: 'red'
+      }
     }
 ]
 
@@ -371,3 +389,5 @@ export const adminNav = {
   quickActions: adminQuickActions,
   widgets: adminWidgets
 }
+
+

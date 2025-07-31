@@ -1,7 +1,7 @@
 import { ref, computed, watch } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 
-type UserRole = 'super-admin' | 'admin' | 'tech-support' | 'agency' | 'media-buyer'
+type UserRole = 'super_admin' | 'admin' | 'tech_support' | 'agency' | 'media_buyer'
 
 interface SidebarState {
   collapsed: boolean
@@ -10,7 +10,7 @@ interface SidebarState {
 }
 
 const sidebarStates = ref<Record<UserRole, SidebarState>>({
-  'super-admin': {
+  'super_admin': {
     collapsed: false,
     activeItem: null,
     expandedGroups: []
@@ -20,7 +20,7 @@ const sidebarStates = ref<Record<UserRole, SidebarState>>({
     activeItem: null,
     expandedGroups: []
   },
-  'tech-support': {
+  'tech_support': {
     collapsed: false,
     activeItem: null,
     expandedGroups: []
@@ -30,7 +30,7 @@ const sidebarStates = ref<Record<UserRole, SidebarState>>({
     activeItem: null,
     expandedGroups: []
   },
-  'media-buyer': {
+  'media_buyer': {
     collapsed: false,
     activeItem: null,
     expandedGroups: []
@@ -171,3 +171,5 @@ export function useGlobalSidebar() {
     resetAll
   }
 }
+
+

@@ -123,7 +123,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import Icon from '@/components/ui/Icon.vue'
 
 interface SystemComponent {
@@ -346,3 +346,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

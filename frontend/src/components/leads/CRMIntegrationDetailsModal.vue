@@ -496,3 +496,5 @@ const getLogStatusBadgeClass = (status: string) => ({ success: 'bg-success', err
 .nav-tabs .nav-link { border: none; color: #6c757d; }
 .nav-tabs .nav-link.active { background-color: transparent; border-bottom: 2px solid #0d6efd; color: #0d6efd; }
 </style>
+
+

@@ -678,3 +678,5 @@ export function useCampaignOptimization() {
     cancelOptimizationJob: (jobId: string) => campaignOptimizationService.cancelOptimizationJob(jobId)
   }
 }
+
+

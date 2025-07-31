@@ -284,7 +284,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 const notificationStore = useNotificationStore()
 
@@ -897,3 +897,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

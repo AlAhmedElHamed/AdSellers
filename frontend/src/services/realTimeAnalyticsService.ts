@@ -661,3 +661,5 @@ export function useRealTimeAnalytics() {
     startSimulation: () => realTimeAnalyticsService.startSimulation()
   }
 }
+
+

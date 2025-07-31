@@ -276,7 +276,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface CampaignStats {
   totalCampaigns: number
@@ -1146,3 +1146,5 @@ onMounted(async () => {
   @apply p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors;
 }
 </style>
+
+

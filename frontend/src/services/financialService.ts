@@ -583,3 +583,5 @@ export function useFinancial() {
     getBudgetStatusColor: financialService.getBudgetStatusColor.bind(financialService)
   }
 }
+
+

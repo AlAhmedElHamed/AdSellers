@@ -485,7 +485,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Props
 const props = defineProps({
@@ -2231,3 +2231,5 @@ watch(() => props.ticketId, () => {
   }
 }
 </style>
+
+

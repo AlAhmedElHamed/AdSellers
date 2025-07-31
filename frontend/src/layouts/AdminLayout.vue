@@ -2,8 +2,8 @@
   <div class="admin-layout">
     <!-- Admin Sidebar -->
     <AdminSidebar 
-      :is-collapsed="sidebarCollapsed" 
-      @toggle-sidebar="toggleSidebar"
+      :collapsed="sidebarCollapsed" 
+      @toggle="toggleSidebar"
       @navigate="handleNavigation"
     />
     
@@ -305,11 +305,13 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
+import { useAuthStore } from '@/stores/auth'
 import AdminSidebar from '@/components/navigation/AdminSidebar.vue'
 
 const router = useRouter()
 const notificationStore = useNotificationStore()
+const authStore = useAuthStore()
 
 // State
 const sidebarCollapsed = ref(false)
@@ -513,16 +515,23 @@ const viewActivity = () => {
   router.push('/admin/activity')
 }
 
-const logout = () => {
+const logout = async () => {
   showUserMenu.value = false
   notificationStore.addNotification({
     type: 'info',
     message: 'Logging out...'
   })
   
-  setTimeout(() => {
-    router.push('/login')
-  }, 1000)
+  try {
+    await authStore.logout()
+    router.push('/auth/login')
+  } catch (error) {
+    console.error('Logout failed:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      message: 'Logout failed. Please try again.'
+    })
+  }
 }
 
 const getNotificationIcon = (type) => {
@@ -1254,3 +1263,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

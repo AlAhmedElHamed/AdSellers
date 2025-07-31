@@ -11,7 +11,7 @@
     <div class="sidebar-header flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
       <div class="flex items-center space-x-3" :class="{ 'justify-center': isCollapsed }">
         <div class="flex-shrink-0">
-          <img src="/images/adsellers-logo.png" alt="AdSellers" class="w-8 h-8" />
+          <img src="/logo.svg" alt="AdSellers" class="w-8 h-8" />
         </div>
         <div v-if="!isCollapsed" class="flex flex-col">
           <h1 class="text-lg font-bold text-gray-900 dark:text-white">AdSellers</h1>
@@ -45,7 +45,7 @@
             :class="getNavItemClass(item.path)"
             :title="isCollapsed ? item.name : ''"
           >
-            <i :class="item.icon" class="flex-shrink-0 text-lg" :class="{ 'mr-3': !isCollapsed }"></i>
+            <i :class="[item.icon, 'flex-shrink-0 text-lg', { 'mr-3': !isCollapsed }]"></i>
             <span v-if="!isCollapsed" class="truncate">{{ item.name }}</span>
             <span v-if="!isCollapsed && item.badge" class="ml-auto">
               <span class="bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-200 text-xs font-medium px-2 py-1 rounded-full">
@@ -69,7 +69,7 @@
             :class="getNavItemClass(item.path)"
             :title="isCollapsed ? item.name : ''"
           >
-            <i :class="item.icon" class="flex-shrink-0 text-lg" :class="{ 'mr-3': !isCollapsed }"></i>
+            <i :class="[item.icon, 'flex-shrink-0 text-lg', { 'mr-3': !isCollapsed }]"></i>
             <span v-if="!isCollapsed" class="truncate">{{ item.name }}</span>
             <span v-if="!isCollapsed && item.badge" class="ml-auto">
               <span class="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-200 text-xs font-medium px-2 py-1 rounded-full">
@@ -93,7 +93,7 @@
             :class="getNavItemClass(item.path)"
             :title="isCollapsed ? item.name : ''"
           >
-            <i :class="item.icon" class="flex-shrink-0 text-lg" :class="{ 'mr-3': !isCollapsed }"></i>
+            <i :class="[item.icon, 'flex-shrink-0 text-lg', { 'mr-3': !isCollapsed }]"></i>
             <span v-if="!isCollapsed" class="truncate">{{ item.name }}</span>
             <span v-if="!isCollapsed && item.isNew" class="ml-auto">
               <span class="bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-200 text-xs font-medium px-2 py-1 rounded-full">
@@ -402,3 +402,5 @@ onMounted(() => {
   background-color: #2D3748;
 }
 </style>
+
+

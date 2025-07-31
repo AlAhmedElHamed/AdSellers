@@ -54,7 +54,7 @@ export interface RoleNavigation {
   permissions: string[]
 }
 
-export type UserRole = 'super-admin' | 'admin' | 'tech-support' | 'agency' | 'media-buyer'
+export type UserRole = 'super_admin' | 'admin' | 'tech_support' | 'agency' | 'media_buyer'
 
 export interface NavigationState {
   activeItem: string | null
@@ -75,3 +75,5 @@ export interface NavigationConfig {
   widgets: DashboardWidget[]
   state: NavigationState
 }
+
+

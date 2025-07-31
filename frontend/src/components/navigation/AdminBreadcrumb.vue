@@ -1,7 +1,7 @@
 <template>
   <nav class="flex items-center space-x-2 text-sm text-gray-600" aria-label="Breadcrumb">
     <router-link
-      to="/dashboard/admin"
+      to="/admin/dashboard"
       class="flex items-center hover:text-blue-600 transition-colors"
     >
       <Icon name="home" class="w-4 h-4 mr-1" />

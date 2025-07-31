@@ -67,7 +67,7 @@ const {
   toggle: toggleSidebar,
   collapse: collapseSidebar,
   expand: expandSidebar
-} = useSidebar('media-buyer')
+} = useSidebar('media_buyer')
 
 // Mobile sidebar state
 const mobileSidebarHidden = ref(true)
@@ -119,3 +119,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

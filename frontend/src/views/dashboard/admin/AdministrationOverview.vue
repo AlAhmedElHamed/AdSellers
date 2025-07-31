@@ -216,7 +216,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 const router = useRouter()
 const notificationStore = useNotificationStore()
@@ -1065,3 +1065,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

@@ -139,7 +139,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface TeamMetrics {
   activeUsers: number
@@ -552,3 +552,5 @@ onMounted(async () => {
   @apply text-xs text-gray-600 mt-1;
 }
 </style>
+
+

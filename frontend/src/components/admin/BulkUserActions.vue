@@ -499,7 +499,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 interface User {
   id: string
@@ -1447,3 +1447,5 @@ onMounted(() => {
   @apply bg-red-500 hover:bg-red-600;
 }
 </style>
+
+

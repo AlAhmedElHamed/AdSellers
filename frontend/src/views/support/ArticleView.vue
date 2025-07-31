@@ -371,7 +371,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useKnowledgeBase } from '@/services/knowledgeBaseService'
 import type { Article } from '@/services/knowledgeBaseService'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Composables
 const route = useRoute()
@@ -759,3 +759,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

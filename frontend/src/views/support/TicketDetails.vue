@@ -355,7 +355,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTickets } from '@/services/ticketService'
 import type { Ticket, TicketMessage, CreateMessageRequest } from '@/services/ticketService'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Composables
 const route = useRoute()
@@ -616,3 +616,5 @@ onUnmounted(() => {
   font-size: 0.875rem;
 }
 </style>
+
+

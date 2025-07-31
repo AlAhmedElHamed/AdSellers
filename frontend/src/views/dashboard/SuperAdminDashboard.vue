@@ -146,3 +146,5 @@ const formatCurrency = (amount: number): string => {
   @apply p-6;
 }
 </style>
+
+

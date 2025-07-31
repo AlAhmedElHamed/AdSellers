@@ -471,7 +471,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import { debounce } from 'lodash-es'
 
 const notificationStore = useNotificationStore()
@@ -1800,3 +1800,5 @@ td {
   }
 }
 </style>
+
+

@@ -1,21 +1,27 @@
-import type { NavigationItem, QuickAction, DashboardWidget } from '@/types/navigation'
+import type { NavigationItem, NavigationGroup, QuickAction, DashboardWidget } from '@/types/navigation'
 
-export const techSupportNavigation: NavigationItem[] = [
+export const techSupportNavigation: NavigationGroup[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    icon: 'cilSpeedometer',
-    route: '/tech-support/dashboard',
-    description: 'Support overview and metrics',
-    permissions: ['tech_support.dashboard.view']
+    items: [
+      {
+        id: 'overview',
+        label: 'Overview',
+        icon: 'cilSpeedometer',
+        route: '/tech-support/dashboard',
+        description: 'Support overview and metrics',
+        permissions: ['tech_support.dashboard.view']
+      }
+    ]
   },
   {
     id: 'tickets',
     label: 'Support Tickets',
     icon: 'cilTask',
-    description: 'Manage support tickets and requests',
+    collapsible: true,
     permissions: ['tech_support.tickets.view'],
-    children: [
+    items: [
       {
         id: 'tickets-active',
         label: 'Active Tickets',
@@ -439,3 +445,5 @@ export const techSupportNav = {
   quickActions: techSupportQuickActions,
   widgets: techSupportWidgets
 }
+
+

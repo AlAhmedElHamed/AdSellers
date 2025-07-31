@@ -352,7 +352,7 @@ const getNotificationIcon = (type: string) => {
 
 const logout = () => {
   // Handle logout logic
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 // Click outside handler
@@ -465,3 +465,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

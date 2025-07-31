@@ -1208,3 +1208,5 @@ const getRecommendationIcon = (type) => {
   }
 }
 </script>
+
+

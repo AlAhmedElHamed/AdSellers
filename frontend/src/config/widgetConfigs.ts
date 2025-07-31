@@ -409,3 +409,5 @@ export const getAllWidgets = (): WidgetConfig[] => {
 export const getWidgetById = (id: string): WidgetConfig | undefined => {
   return getAllWidgets().find(widget => widget.id === id)
 }
+
+

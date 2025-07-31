@@ -741,3 +741,5 @@ export function useMultiTenant() {
     getTenantBranding: multiTenantService.getTenantBranding.bind(multiTenantService)
   }
 }
+
+

@@ -445,7 +445,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTickets } from '@/services/ticketService'
 import type { Ticket, TicketFilter, CreateTicketRequest, UpdateTicketRequest } from '@/services/ticketService'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Composables
 const router = useRouter()
@@ -769,3 +769,5 @@ watch(() => filters.value, () => {
   display: block !important;
 }
 </style>
+
+

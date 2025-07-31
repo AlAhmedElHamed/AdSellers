@@ -230,3 +230,5 @@ describe('SuperAdminHeader', () => {
     expect(wrapper.find('[data-testid="active-users-count"]').exists()).toBe(true)
   })
 })
+
+

@@ -357,55 +357,59 @@
               <div class="col-md-6">
                 <h6>Transaction Information</h6>
                 <table class="table table-sm">
-                  <tr>
-                    <td><strong>ID:</strong></td>
-                    <td>{{ selectedTransaction.id }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Amount:</strong></td>
-                    <td>{{ formatAmount(selectedTransaction.amount, selectedTransaction.currency) }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Status:</strong></td>
-                    <td>
-                      <span class="badge" :class="`bg-${getPaymentStatusColor(selectedTransaction.status)}`">
-                        {{ selectedTransaction.status.replace('_', ' ').toUpperCase() }}
-                      </span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Gateway:</strong></td>
-                    <td class="text-capitalize">{{ selectedTransaction.gateway }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Created:</strong></td>
-                    <td>{{ formatDateTime(selectedTransaction.createdAt) }}</td>
-                  </tr>
+                  <tbody>
+                    <tr>
+                      <td><strong>ID:</strong></td>
+                      <td>{{ selectedTransaction.id }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Amount:</strong></td>
+                      <td>{{ formatAmount(selectedTransaction.amount, selectedTransaction.currency) }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Status:</strong></td>
+                      <td>
+                        <span class="badge" :class="`bg-${getPaymentStatusColor(selectedTransaction.status)}`">
+                          {{ selectedTransaction.status.replace('_', ' ').toUpperCase() }}
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Gateway:</strong></td>
+                      <td class="text-capitalize">{{ selectedTransaction.gateway }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Created:</strong></td>
+                      <td>{{ formatDateTime(selectedTransaction.createdAt) }}</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
               <div class="col-md-6">
                 <h6>Payment Details</h6>
                 <table class="table table-sm">
-                  <tr>
-                    <td><strong>Description:</strong></td>
-                    <td>{{ selectedTransaction.description }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Reference:</strong></td>
-                    <td>{{ selectedTransaction.gatewayTransactionId || 'N/A' }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Fees:</strong></td>
-                    <td>{{ formatAmount(selectedTransaction.fees, selectedTransaction.currency) }}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Net Amount:</strong></td>
-                    <td>{{ formatAmount(selectedTransaction.netAmount, selectedTransaction.currency) }}</td>
-                  </tr>
-                  <tr v-if="selectedTransaction.refundedAmount > 0">
-                    <td><strong>Refunded:</strong></td>
-                    <td>{{ formatAmount(selectedTransaction.refundedAmount, selectedTransaction.currency) }}</td>
-                  </tr>
+                  <tbody>
+                    <tr>
+                      <td><strong>Description:</strong></td>
+                      <td>{{ selectedTransaction.description }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Reference:</strong></td>
+                      <td>{{ selectedTransaction.gatewayTransactionId || 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Fees:</strong></td>
+                      <td>{{ formatAmount(selectedTransaction.fees, selectedTransaction.currency) }}</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Net Amount:</strong></td>
+                      <td>{{ formatAmount(selectedTransaction.netAmount, selectedTransaction.currency) }}</td>
+                    </tr>
+                    <tr v-if="selectedTransaction.refundedAmount > 0">
+                      <td><strong>Refunded:</strong></td>
+                      <td>{{ formatAmount(selectedTransaction.refundedAmount, selectedTransaction.currency) }}</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -501,6 +505,8 @@ const loadTransactions = async () => {
   try {
     const filters = {
       ...transactionFilters.value,
+      startDate: transactionFilters.value.startDate ? new Date(transactionFilters.value.startDate) : undefined,
+      endDate: transactionFilters.value.endDate ? new Date(transactionFilters.value.endDate) : undefined,
       limit: itemsPerPage.value,
       offset: (currentPage.value - 1) * itemsPerPage.value
     }
@@ -709,3 +715,5 @@ onMounted(async () => {
   box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
 }
 </style>
+
+

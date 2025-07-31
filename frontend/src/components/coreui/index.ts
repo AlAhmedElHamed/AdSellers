@@ -13,3 +13,5 @@ export { default as VuxyFormSelect } from './CoreUIFormSelect.vue'
 export { default as VuxyFormCheckbox } from './CoreUIFormCheckbox.vue'
 export { default as VuxyFormTextarea } from './CoreUIFormTextarea.vue'
 export { default as VuxyFormRadio } from './CoreUIFormRadio.vue'
+
+

@@ -67,7 +67,7 @@ const {
   toggle: toggleSidebar,
   collapse: collapseSidebar,
   expand: expandSidebar
-} = useSidebar('tech-support')
+} = useSidebar('tech_support')
 
 // Mobile sidebar state
 const mobileSidebarHidden = ref(true)
@@ -119,3 +119,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

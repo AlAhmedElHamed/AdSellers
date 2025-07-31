@@ -400,7 +400,7 @@ const viewActivityLog = () => {
 
 const logout = async () => {
   await authStore.logout()
-  router.push({ name: 'login' })
+  router.push({ name: 'Login' })
 }
 
 const formatTime = (timestamp: Date) => {
@@ -746,3 +746,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

@@ -1,5 +1,5 @@
 import { useApi } from '@/plugins/api'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Types
 export interface EmailTemplate {
@@ -503,3 +503,5 @@ class EmailTemplateService {
 // Export singleton instance
 export const emailTemplateService = new EmailTemplateService()
 export default emailTemplateService
+
+

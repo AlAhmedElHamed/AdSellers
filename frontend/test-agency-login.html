@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agency Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .credentials {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 4px solid #2196f3;
+            background: #f8f9fa;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-card">
+        <h1>🏢 Agency Sidebar Test Instructions</h1>
+        
+        <div class="highlight">
+            <strong>Issue:</strong> The agency dashboard is loading but the sidebar is not visible.
+        </div>
+        
+        <h2>Test Steps:</h2>
+        
+        <div class="step">
+            <strong>Step 1:</strong> Open the application at <a href="http://localhost:3000/login" target="_blank">http://localhost:3000/login</a>
+        </div>
+        
+        <div class="step">
+            <strong>Step 2:</strong> Login with the agency credentials:
+            <div class="credentials">
+                <strong>Email:</strong> agency@adsellers.com<br>
+                <strong>Password:</strong> agency123
+            </div>
+        </div>
+        
+        <div class="step">
+            <strong>Step 3:</strong> After successful login, you should be redirected to the agency dashboard with a full sidebar visible on the left side.
+        </div>
+        
+        <div class="step">
+            <strong>Step 4:</strong> The sidebar should include:
+            <ul>
+                <li>Agency navigation menu</li>
+                <li>Team tools section</li>
+                <li>Team members list</li>
+                <li>Quick actions</li>
+            </ul>
+        </div>
+        
+        <h2>Expected Result:</h2>
+        <p>The agency dashboard should display with a properly organized sidebar containing navigation items, team information, and agency-specific tools.</p>
+        
+        <h2>If the sidebar is still not visible:</h2>
+        <ol>
+            <li>Check browser console for any JavaScript errors</li>
+            <li>Verify that the user role is set to 'agency' in the browser's developer tools</li>
+            <li>Ensure the AgencyLayout component is being loaded correctly</li>
+        </ol>
+        
+        <div class="highlight">
+            <strong>Note:</strong> The mock authentication has been added to the authService.ts file to enable testing without a backend.
+        </div>
+    </div>
+</body>
+</html>

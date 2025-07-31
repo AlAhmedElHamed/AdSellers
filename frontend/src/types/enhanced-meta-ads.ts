@@ -229,3 +229,5 @@ export interface MetaAutomatedRulesConfig {
     time: string
   }
 }
+
+

@@ -32,11 +32,11 @@
                 Active Campaigns: {{ performanceMetrics.activeCampaigns }}
               </span>
               <span class="me-3">
-                <CIcon :icon="cilDollarSign" class="me-1" />
+                <CIcon :icon="cilWallet" class="me-1" />
                 Monthly Spend: ${{ performanceMetrics.monthlySpend.toLocaleString() }}
               </span>
               <span>
-                <CIcon :icon="cilTrendingUp" class="me-1" />
+                <CIcon :icon="cilStar" class="me-1" />
                 ROI: {{ performanceMetrics.roi }}%
               </span>
             </div>
@@ -85,7 +85,7 @@
                   </li>
                   <li>
                     <a class="dropdown-item" href="#" @click="viewIntegrations">
-                      <CIcon :icon="cilPlug" class="me-2" />
+                      <CIcon :icon="cilSettings" class="me-2" />
                       Integrations
                     </a>
                   </li>
@@ -125,14 +125,13 @@ import { useRouter } from 'vue-router'
 import { CIcon } from '@coreui/icons-vue'
 import {
   cilTask,
-  cilDollarSign,
-  cilTrendingUp,
+  // cilTrendingUp, // Not available in CoreUI icons
   cilInfo,
   cilCommentSquare,
   cilSettings,
   cilWallet,
   cilPeople,
-  cilPlug,
+  // cilPlug, // Not available in CoreUI icons
   cilCloudDownload,
   cilShare,
   cilStar
@@ -306,3 +305,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

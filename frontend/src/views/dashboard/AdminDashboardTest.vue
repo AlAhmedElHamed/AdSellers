@@ -64,3 +64,5 @@ console.log('🔍 Auth Store State:', {
   isAdminUser: authStore.isAdminUser
 })
 </script>
+
+

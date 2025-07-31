@@ -204,7 +204,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 import SystemHealthCard from '@/components/super-admin/SystemHealthCard.vue'
 import UsageAnalyticsCard from '@/components/super-admin/UsageAnalyticsCard.vue'
 import RevenueDashboardCard from '@/components/super-admin/RevenueDashboardCard.vue'
@@ -971,3 +971,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

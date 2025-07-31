@@ -2,6 +2,7 @@ import axios from 'axios'
 import { apiClient } from '@/plugins/api'
 import type { 
   User, 
+  UserRole,
   LoginRequest, 
   RegisterRequest, 
   AuthResponse, 
@@ -155,7 +156,7 @@ export const authService = {
           email: 'admin@adsellers.com',
           firstName: 'Admin',
           lastName: 'User',
-          role: 'admin' as any,
+          role: 'admin' as UserRole,
           permissions: ['view_dashboard', 'view_analytics', 'manage_users'],
           emailVerified: true,
           twoFactorEnabled: false,
@@ -337,3 +338,5 @@ export const authService = {
 }
 
 export default authService
+
+

@@ -1,5 +1,5 @@
 import { useApi } from '@/plugins/api'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 // Types
 export interface PushSubscription {
@@ -442,3 +442,5 @@ class PushNotificationService {
 // Export singleton instance
 export const pushNotificationService = new PushNotificationService()
 export default pushNotificationService
+
+

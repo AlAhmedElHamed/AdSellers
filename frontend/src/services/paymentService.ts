@@ -841,3 +841,5 @@ export function usePayment() {
     getGatewayLogo: paymentService.getGatewayLogo.bind(paymentService)
   }
 }
+
+

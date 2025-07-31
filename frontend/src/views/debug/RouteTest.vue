@@ -40,3 +40,5 @@
 <script setup lang="ts">
 console.log('🔍 RouteTest - Component loaded successfully')
 </script>
+
+

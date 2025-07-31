@@ -499,7 +499,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 // import SecurityPolicyManager from '@/components/super-admin/SecurityPolicyManager.vue' // Component not found
 // import AIProviderConfig from '@/components/super-admin/AIProviderConfig.vue' // Component not found
 // import IntegrationSettings from '@/components/super-admin/IntegrationSettings.vue' // Component not found
@@ -1472,3 +1472,5 @@ input:checked + .slider:before {
   }
 }
 </style>
+
+

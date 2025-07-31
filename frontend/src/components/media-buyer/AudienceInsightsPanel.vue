@@ -1002,3 +1002,5 @@ const formatCurrency = (value) => {
   overflow-x: hidden;
 }
 </style>
+
+

@@ -359,7 +359,7 @@ const formatTime = (date: Date) => {
 
 const logout = async () => {
   await authStore.logout()
-  router.push('/login')
+  router.push('/auth/login')
 }
 
 onMounted(() => {
@@ -403,7 +403,7 @@ onMounted(() => {
 .notification-icon {
   width: 24px;
   display: flex;
-  align-items-center;
+  align-items: center;
   justify-content: center;
 }
 
@@ -447,3 +447,5 @@ onMounted(() => {
   }
 }
 </style>
+
+

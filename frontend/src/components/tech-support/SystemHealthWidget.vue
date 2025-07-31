@@ -200,7 +200,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notification'
+import { useNotificationStore } from '@/stores/notifications'
 
 const router = useRouter()
 const notificationStore = useNotificationStore()
@@ -1151,3 +1151,5 @@ onUnmounted(() => {
   }
 }
 </style>
+
+

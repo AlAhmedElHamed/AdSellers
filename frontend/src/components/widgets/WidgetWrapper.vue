@@ -540,3 +540,5 @@ onUnmounted(() => {
   @apply flex items-center space-x-1;
 }
 </style>
+
+

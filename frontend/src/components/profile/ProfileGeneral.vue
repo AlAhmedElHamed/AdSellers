@@ -267,7 +267,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 // Note: Store imports will be available once store infrastructure is set up
-// import { useNotificationStore } from '@/stores/notification'
+// import { useNotificationStore } from '@/stores/notifications'
 // import { useAuthStore } from '@/stores/auth'
 import CoreUIFormInput from '@/components/coreui/CoreUIFormInput.vue'
 import CoreUIFormSelect from '@/components/coreui/CoreUIFormSelect.vue'
@@ -729,3 +729,5 @@ watch(() => props.user, initializeForm, { immediate: true })
   }
 }
 </style>
+
+
