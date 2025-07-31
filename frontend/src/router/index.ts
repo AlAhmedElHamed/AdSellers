@@ -1898,6 +1898,48 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'campaigns/active',
+        name: 'AgencyCampaignsActive',
+        component: Campaigns,
+        meta: {
+          title: 'Active Campaigns',
+          description: 'View and manage active campaigns',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency' },
+            { text: 'Campaigns', href: '/agency/campaigns' },
+            { text: 'Active', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/draft',
+        name: 'AgencyCampaignsDraft',
+        component: Campaigns,
+        meta: {
+          title: 'Draft Campaigns',
+          description: 'Campaign drafts and templates',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency' },
+            { text: 'Campaigns', href: '/agency/campaigns' },
+            { text: 'Draft', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/completed',
+        name: 'AgencyCampaignsCompleted',
+        component: Campaigns,
+        meta: {
+          title: 'Completed Campaigns',
+          description: 'Finished campaigns',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency' },
+            { text: 'Campaigns', href: '/agency/campaigns' },
+            { text: 'Completed', active: true }
+          ]
+        }
+      },
+      {
         path: 'clients',
         name: 'AgencyClients',
         component: () => import('@/components/agency/CollaborationHub.vue'),
