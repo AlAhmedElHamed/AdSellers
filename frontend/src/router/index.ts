@@ -1,9 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-// Store imports
 import { useAuthStore } from '@/stores/auth'
-import { useAppStore } from '@/stores/app'
-import { useNotificationStore } from '@/stores/notifications'
 import { USER_ROLES } from '@/types/roles'
 
 // Route components (lazy loaded)
@@ -25,13 +22,13 @@ const SocialCallback = () => import('@/views/auth/SocialCallback.vue')
 // Dashboard pages
 const Dashboard = () => import('@/views/dashboard/Dashboard.vue')
 // Role-specific dashboards
-const SuperAdminDashboard = () => import('@/views/dashboard/SuperAdminDashboard.vue')
-const AdminDashboard = () => import('@/views/dashboard/AdminDashboard.vue')
+const SuperAdminDashboard = () => import('@/views/dashboard/superadmin/index.vue')
+const AdminDashboard = () => import('@/views/dashboard/admin/index.vue')
 const RoutingDebug = () => import('@/views/debug/RoutingDebug.vue')
 const RouteTest = () => import('@/views/debug/RouteTest.vue')
-const TechSupportDashboard = () => import('@/views/dashboard/TechSupportDashboard.vue')
-const AgencyDashboard = () => import('@/views/dashboard/AgencyDashboard.vue')
-const MediaBuyerDashboard = () => import('@/views/dashboard/MediaBuyerDashboard.vue')
+const TechSupportDashboard = () => import('@/views/dashboard/support/index.vue')
+const AgencyDashboard = () => import('@/views/dashboard/agency/index.vue')
+const MediaBuyerDashboard = () => import('@/views/dashboard/mediabuyer/index.vue')
 // Profile pages
 const Profile = () => import('@/views/profile/Profile.vue')
 const Security = () => import('@/views/profile/Security.vue')
@@ -68,18 +65,8 @@ const Team = () => import('@/views/team/Team.vue')
 const TeamSettings = () => import('@/views/team/TeamSettings.vue')
 const TeamInvitations = () => import('@/views/team/TeamInvitations.vue')
 
-// Legacy Admin pages (to be refactored)
-const AdminUsers = () => import('@/views/admin/Users.vue')
-const AdminTeams = () => import('@/views/admin/Teams.vue')
-const AdminSettings = () => import('@/views/admin/Settings.vue')
-const EnterpriseSecurity = () => import('@/components/security/EnterpriseSecurity.vue')
-
-// Super Admin pages
-const SystemOverview = () => import('@/views/dashboard/super-admin/SystemOverview.vue')
-const SuperAdminUserManagement = () => import('@/views/dashboard/super-admin/UserManagement.vue')
-const SystemConfiguration = () => import('@/views/dashboard/super-admin/SystemConfiguration.vue')
-const SecurityCompliance = () => import('@/views/dashboard/super-admin/SecurityCompliance.vue')
-const BillingRevenue = () => import('@/views/dashboard/super-admin/BillingRevenue.vue')
+// Note: Legacy component imports removed after migration to modular dashboards
+// Individual dashboard components are now loaded through their respective index.vue files
 
 // Admin pages
 const AdministrationOverview = () => import('@/views/dashboard/admin/AdministrationOverview.vue')
@@ -115,7 +102,7 @@ const routes: RouteRecordRaw[] = [
   // Redirect root to dashboard or login
   {
     path: '/',
-    redirect: (to) => {
+    redirect: (_to) => {
       // This will be handled by the beforeEach guard to redirect based on user role
       return '/dashboard'
     }
@@ -194,7 +181,7 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
-  // Main application routes - Role-based dashboards
+  // Main application routes - General dashboard
   {
     path: '/dashboard',
     component: DynamicLayout,
@@ -210,74 +197,6 @@ const routes: RouteRecordRaw[] = [
           requiresAuth: true,
           breadcrumbs: [
             { text: 'Dashboard', active: true }
-          ]
-        }
-      },
-      // Super Admin Dashboard
-      {
-        path: 'super-admin',
-        name: 'SuperAdminDashboard',
-        component: SuperAdminDashboard,
-        meta: {
-          title: 'Super Admin Dashboard',
-          description: 'System-wide administration and monitoring',
-          requiresAuth: true,
-          requiresRole: USER_ROLES.SUPER_ADMIN,
-
-          breadcrumbs: [
-            { text: 'Dashboard', href: '/dashboard' },
-            { text: 'Super Admin', active: true }
-          ]
-        }
-      },
-       // Tech Support Dashboard
-       {
-         path: 'tech-support',
-         name: 'TechSupportDashboard',
-         component: TechSupportDashboard,
-         meta: {
-           title: 'Tech Support Dashboard',
-           description: 'Technical support and customer assistance',
-           requiresAuth: true,
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT],
-
-           breadcrumbs: [
-             { text: 'Dashboard', href: '/dashboard' },
-             { text: 'Tech Support', active: true }
-           ]
-         }
-       },
-      // Agency Dashboard
-      {
-        path: 'agency',
-        name: 'AgencyDashboard',
-        component: AgencyDashboard,
-        meta: {
-          title: 'Agency Dashboard',
-          description: 'Complete agency management and team oversight',
-          requiresAuth: true,
-          requiresRole: [USER_ROLES.AGENCY],
-
-          breadcrumbs: [
-            { text: 'Dashboard', href: '/dashboard' },
-            { text: 'Agency', active: true }
-          ]
-        }
-      },
-      // Media Buyer Dashboard
-      {
-        path: 'media-buyer',
-        name: 'MediaBuyerDashboard',
-        component: MediaBuyerDashboard,
-        meta: {
-          title: 'Media Buyer Dashboard',
-          description: 'Campaign execution and optimization center',
-          requiresAuth: true,
-          requiresRole: [USER_ROLES.MEDIA_BUYER],
-
-          breadcrumbs: [
-            { text: 'Dashboard', href: '/dashboard' },
-            { text: 'Media Buyer', active: true }
           ]
         }
       },
@@ -606,13 +525,380 @@ const routes: RouteRecordRaw[] = [
      ]
    },
 
-  // Removed conflicting layout routes - all routes now use DynamicLayout
-  // Super Admin and Admin routes are handled within /dashboard section
-
+  // Super Admin Routes - /{role}/{page}/{subpage} pattern
   {
-    path: '/super-admin',
-    redirect: '/dashboard/super-admin',
-    meta: { requiresAuth: true, requiresRole: USER_ROLES.SUPER_ADMIN }
+    path: '/superadmin',
+    component: DynamicLayout,
+    meta: { requiresAuth: true, requiresRole: USER_ROLES.SUPER_ADMIN },
+    children: [
+      {
+        path: '',
+        redirect: '/superadmin/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'SuperAdminDashboard',
+        component: SuperAdminDashboard,
+        meta: {
+          title: 'Super Admin Dashboard',
+          description: 'System-wide administration and monitoring',
+          breadcrumbs: [
+            { text: 'Super Admin Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'users',
+        name: 'SuperAdminUsers',
+        component: () => import('@/views/admin/Users.vue'),
+        meta: {
+          title: 'User Management',
+          description: 'Manage all platform users',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Users', active: true }
+          ]
+        }
+      },
+      {
+        path: 'users/create',
+        name: 'SuperAdminCreateUser',
+        component: () => import('@/views/dashboard/superadmin/UserManagement.vue'),
+        meta: {
+          title: 'Create User',
+          description: 'Create new system user',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Users', href: '/superadmin/users' },
+            { text: 'Create User', active: true }
+          ]
+        }
+      },
+      {
+        path: 'users/roles',
+        name: 'SuperAdminUserRoles',
+        component: () => import('@/views/dashboard/superadmin/UserManagement.vue'),
+        meta: {
+          title: 'Roles & Permissions',
+          description: 'Manage user roles and permissions',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Users', href: '/superadmin/users' },
+            { text: 'Roles & Permissions', active: true }
+          ]
+        }
+      },
+      {
+        path: 'agencies',
+        name: 'SuperAdminAgencies',
+        component: () => import('@/views/dashboard/superadmin/UserManagement.vue'),
+        meta: {
+          title: 'Agency Management',
+          description: 'Manage all agencies',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Agencies', active: true }
+          ]
+        }
+      },
+      {
+        path: 'agencies/create',
+        name: 'SuperAdminCreateAgency',
+        component: () => import('@/views/dashboard/superadmin/UserManagement.vue'),
+        meta: {
+          title: 'Create Agency',
+          description: 'Register new agency',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Agencies', href: '/superadmin/agencies' },
+            { text: 'Create Agency', active: true }
+          ]
+        }
+      },
+      {
+        path: 'agencies/approvals',
+        name: 'SuperAdminAgencyApprovals',
+        component: () => import('@/views/dashboard/superadmin/UserManagement.vue'),
+        meta: {
+          title: 'Agency Approvals',
+          description: 'Review pending agency applications',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Agencies', href: '/superadmin/agencies' },
+            { text: 'Approvals', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns',
+        name: 'SuperAdminCampaigns',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Campaign Management',
+          description: 'Manage all campaigns',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Campaigns', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/analytics',
+        name: 'SuperAdminCampaignAnalytics',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Campaign Analytics',
+          description: 'Analyze campaign performance',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Campaigns', href: '/superadmin/campaigns' },
+            { text: 'Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/moderation',
+        name: 'SuperAdminContentModeration',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Content Moderation',
+          description: 'Review and moderate campaign content',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Campaigns', href: '/superadmin/campaigns' },
+            { text: 'Moderation', active: true }
+          ]
+        }
+      },
+      {
+        path: 'content',
+        name: 'SuperAdminContent',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Content Management',
+          description: 'Manage platform content',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Content', active: true }
+          ]
+        }
+      },
+      {
+        path: 'content/ads-library',
+        name: 'SuperAdminAdsLibrary',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Ads Library',
+          description: 'Browse and manage ad content',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Content', href: '/superadmin/content' },
+            { text: 'Ads Library', active: true }
+          ]
+        }
+      },
+      {
+        path: 'content/creative-assets',
+        name: 'SuperAdminCreativeAssets',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Creative Assets',
+          description: 'Manage creative assets and media files',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Content', href: '/superadmin/content' },
+            { text: 'Creative Assets', active: true }
+          ]
+        }
+      },
+      {
+        path: 'content/templates',
+        name: 'SuperAdminAdTemplates',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'Ad Templates',
+          description: 'Create and manage reusable ad templates',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Content', href: '/superadmin/content' },
+            { text: 'Templates', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring',
+        name: 'SuperAdminMonitoring',
+        component: () => import('@/views/dashboard/superadmin/SystemOverview.vue'),
+        meta: {
+          title: 'System Monitoring',
+          description: 'Monitor system performance and health',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Monitoring', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring/system',
+        name: 'SuperAdminMonitoringSystem',
+        component: MonitoringSystem,
+        meta: {
+          title: 'System Health',
+          description: 'Monitor system performance and health',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Monitoring', href: '/superadmin/monitoring' },
+            { text: 'System', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring/users',
+        name: 'SuperAdminMonitoringUsers',
+        component: MonitoringUsers,
+        meta: {
+          title: 'User Analytics',
+          description: 'Analyze user behavior and engagement metrics',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Monitoring', href: '/superadmin/monitoring' },
+            { text: 'Users', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring/platform',
+        name: 'SuperAdminMonitoringPlatform',
+        component: MonitoringPlatform,
+        meta: {
+          title: 'Platform Analytics',
+          description: 'Monitor platform performance and usage statistics',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Monitoring', href: '/superadmin/monitoring' },
+            { text: 'Platform', active: true }
+          ]
+        }
+      },
+      {
+        path: 'monitoring/logs',
+        name: 'SuperAdminMonitoringLogs',
+        component: MonitoringLogs,
+        meta: {
+          title: 'System Logs',
+          description: 'View and analyze system logs and events',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Monitoring', href: '/superadmin/monitoring' },
+            { text: 'Logs', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team',
+        name: 'SuperAdminTeam',
+        component: () => import('@/views/team/Team.vue'),
+        meta: {
+          title: 'Team Management',
+          description: 'Manage platform team members',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Team', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing',
+        name: 'SuperAdminBilling',
+        component: () => import('@/views/billing/Billing.vue'),
+        meta: {
+          title: 'Billing Management',
+          description: 'Manage platform billing and subscriptions',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Billing', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analytics',
+        name: 'SuperAdminAnalytics',
+        component: () => import('@/views/analytics/Analytics.vue'),
+        meta: {
+          title: 'Analytics & Reports',
+          description: 'Platform analytics and reporting dashboard',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'leads',
+        name: 'SuperAdminLeads',
+        component: () => import('@/views/leads/Leads.vue'),
+        meta: {
+          title: 'Lead Management',
+          description: 'Manage and track leads',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Leads', active: true }
+          ]
+        }
+      },
+      {
+        path: 'tickets',
+        name: 'SuperAdminTickets',
+        component: () => import('@/views/support/Tickets.vue'),
+        meta: {
+          title: 'Support Queue',
+          description: 'Manage support tickets and customer inquiries',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Support Queue', active: true }
+          ]
+        }
+      },
+      {
+        path: 'knowledge-base',
+        name: 'SuperAdminKnowledgeBase',
+        component: () => import('@/views/support/KnowledgeBase.vue'),
+        meta: {
+          title: 'Knowledge Base',
+          description: 'Manage knowledge base articles and documentation',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Knowledge Base', active: true }
+          ]
+        }
+      },
+      {
+        path: 'system-health',
+        name: 'SuperAdminSystemHealth',
+        component: () => import('@/views/monitoring/SystemHealth.vue'),
+        meta: {
+          title: 'System Health',
+          description: 'Monitor system health and performance metrics',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'System Health', active: true }
+          ]
+        }
+      },
+      {
+        path: 'settings',
+        name: 'SuperAdminSettings',
+        component: () => import('@/views/settings/Settings.vue'),
+        meta: {
+          title: 'System Settings',
+          description: 'Configure system-wide settings',
+          breadcrumbs: [
+            { text: 'Super Admin', href: '/superadmin/dashboard' },
+            { text: 'Settings', active: true }
+          ]
+        }
+      }
+    ]
   },
 
   {
@@ -840,26 +1126,538 @@ const routes: RouteRecordRaw[] = [
             { text: 'Audit', active: true }
           ]
         }
+      },
+      {
+        path: 'team',
+        name: 'AdminTeam',
+        component: () => import('@/views/team/Team.vue'),
+        meta: {
+          title: 'Team Management',
+          description: 'Manage admin team members',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin/dashboard' },
+            { text: 'Team', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing',
+        name: 'AdminBilling',
+        component: () => import('@/views/billing/Billing.vue'),
+        meta: {
+          title: 'Billing Management',
+          description: 'Manage admin billing and subscriptions',
+          breadcrumbs: [
+            { text: 'Admin Dashboard', href: '/admin/dashboard' },
+            { text: 'Billing', active: true }
+          ]
+        }
       }
     ]
   },
 
+  // Tech Support Routes - /{role}/{page}/{subpage} pattern
   {
-    path: '/tech-support',
-    redirect: '/dashboard/tech-support',
-    meta: { requiresAuth: true, requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT] }
+    path: '/support',
+    component: DynamicLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.TECH_SUPPORT] },
+    children: [
+      {
+        path: '',
+        redirect: '/support/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'TechSupportDashboard',
+        component: TechSupportDashboard,
+        meta: {
+          title: 'Tech Support Dashboard',
+          description: 'Technical support and customer assistance',
+          breadcrumbs: [
+            { text: 'Tech Support Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'tickets',
+        name: 'TechSupportTickets',
+        component: SupportTickets,
+        meta: {
+          title: 'Support Tickets',
+          description: 'Manage customer support tickets and requests',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Tickets', active: true }
+          ]
+        }
+      },
+      {
+        path: 'tickets/create',
+        name: 'TechSupportCreateTicket',
+        component: () => import('@/views/dashboard/support/TicketManagement.vue'),
+        meta: {
+          title: 'Create Ticket',
+          description: 'Create new support ticket',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Tickets', href: '/support/tickets' },
+            { text: 'Create Ticket', active: true }
+          ]
+        }
+      },
+      {
+        path: 'tickets/assigned',
+        name: 'TechSupportAssignedTickets',
+        component: () => import('@/views/dashboard/support/TicketManagement.vue'),
+        meta: {
+          title: 'Assigned Tickets',
+          description: 'View tickets assigned to you',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Tickets', href: '/support/tickets' },
+            { text: 'Assigned', active: true }
+          ]
+        }
+      },
+      {
+        path: 'messages',
+        name: 'TechSupportMessages',
+        component: SupportMessages,
+        meta: {
+          title: 'Messages',
+          description: 'Manage customer messages and communications',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Messages', active: true }
+          ]
+        }
+      },
+      {
+        path: 'notifications',
+        name: 'TechSupportNotifications',
+        component: SupportNotifications,
+        meta: {
+          title: 'Notifications',
+          description: 'Manage system notifications and alerts',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Notifications', active: true }
+          ]
+        }
+      },
+      {
+        path: 'knowledge-base',
+        name: 'TechSupportKnowledgeBase',
+        component: () => import('@/views/dashboard/support/KnowledgeBase.vue'),
+        meta: {
+          title: 'Knowledge Base',
+          description: 'Access support documentation and guides',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Knowledge Base', active: true }
+          ]
+        }
+      },
+      {
+        path: 'system-health',
+        name: 'TechSupportSystemHealth',
+        component: () => import('@/views/dashboard/support/DiagnosticTools.vue'),
+        meta: {
+          title: 'System Health',
+          description: 'Monitor system health and performance',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'System Health', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team',
+        name: 'TechSupportTeam',
+        component: () => import('@/views/dashboard/support/Team.vue'),
+        meta: {
+          title: 'Team Management',
+          description: 'Manage support team',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Team', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing',
+        name: 'TechSupportBilling',
+        component: () => import('@/views/dashboard/support/Billing.vue'),
+        meta: {
+          title: 'Billing & Payments',
+          description: 'Manage billing and payments',
+          breadcrumbs: [
+            { text: 'Tech Support', href: '/support/dashboard' },
+            { text: 'Billing', active: true }
+          ]
+        }
+      }
+    ]
   },
 
+  // Agency Routes - /{role}/{page}/{subpage} pattern
   {
     path: '/agency',
-    redirect: '/agency/dashboard',
-    meta: { requiresAuth: true, requiresRole: [USER_ROLES.AGENCY] }
+    component: DynamicLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.AGENCY] },
+    children: [
+      {
+        path: '',
+        redirect: '/agency/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'AgencyDashboard',
+        component: AgencyDashboard,
+        meta: {
+          title: 'Agency Dashboard',
+          description: 'Complete agency management and team oversight',
+          breadcrumbs: [
+            { text: 'Agency Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'overview',
+        name: 'AgencyOverview',
+        component: () => import('@/views/dashboard/agency/index.vue'),
+        meta: {
+          title: 'Agency Overview',
+          description: 'Agency performance and statistics overview',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Overview', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team',
+        name: 'AgencyTeam',
+        component: () => import('@/views/dashboard/agency/TeamPerformanceOverview.vue'),
+        meta: {
+          title: 'Team Management',
+          description: 'Manage agency team members',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Team', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team/members',
+        name: 'AgencyTeamMembers',
+        component: () => import('@/views/dashboard/agency/TeamPerformanceOverview.vue'),
+        meta: {
+          title: 'Team Members',
+          description: 'View and manage team members',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Team', href: '/agency/team' },
+            { text: 'Members', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team/invitations',
+        name: 'AgencyTeamInvitations',
+        component: () => import('@/views/dashboard/agency/TeamPerformanceOverview.vue'),
+        meta: {
+          title: 'Team Invitations',
+          description: 'Manage team member invitations',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Team', href: '/agency/team' },
+            { text: 'Invitations', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns',
+        name: 'AgencyCampaigns',
+        component: () => import('@/views/dashboard/agency/CampaignStrategyHub.vue'),
+        meta: {
+          title: 'Agency Campaigns',
+          description: 'Manage agency campaigns',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Campaigns', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/create',
+        name: 'AgencyCreateCampaign',
+        component: () => import('@/views/dashboard/agency/CampaignStrategyHub.vue'),
+        meta: {
+          title: 'Create Campaign',
+          description: 'Create new agency campaign',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Campaigns', href: '/agency/campaigns' },
+            { text: 'Create Campaign', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/analytics',
+        name: 'AgencyCampaignAnalytics',
+        component: () => import('@/views/dashboard/agency/CampaignStrategyHub.vue'),
+        meta: {
+          title: 'Campaign Analytics',
+          description: 'Analyze campaign performance',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Campaigns', href: '/agency/campaigns' },
+            { text: 'Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'clients',
+        name: 'AgencyClients',
+        component: () => import('@/views/dashboard/agency/ClientManagement.vue'),
+        meta: {
+          title: 'Client Management',
+          description: 'Manage agency clients',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Clients', active: true }
+          ]
+        }
+      },
+      {
+        path: 'clients/create',
+        name: 'AgencyCreateClient',
+        component: () => import('@/views/dashboard/agency/ClientManagement.vue'),
+        meta: {
+          title: 'Add Client',
+          description: 'Add new client to agency',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Clients', href: '/agency/clients' },
+            { text: 'Add Client', active: true }
+          ]
+        }
+      },
+      {
+        path: 'reports',
+        name: 'AgencyReports',
+        component: () => import('@/views/dashboard/agency/FinancialManagement.vue'),
+        meta: {
+          title: 'Agency Reports',
+          description: 'Generate and view agency reports',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Reports', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing',
+        name: 'AgencyBilling',
+        component: () => import('@/views/dashboard/agency/FinancialManagement.vue'),
+        meta: {
+          title: 'Billing & Payments',
+          description: 'Manage agency billing and payments',
+          breadcrumbs: [
+            { text: 'Agency', href: '/agency/dashboard' },
+            { text: 'Billing', active: true }
+          ]
+        }
+      }
+    ]
   },
 
+  // Media Buyer Routes - /{role}/{page}/{subpage} pattern
   {
-    path: '/media-buyer',
-    redirect: '/dashboard/media-buyer',
-    meta: { requiresAuth: true, requiresRole: [USER_ROLES.MEDIA_BUYER] }
+    path: '/mediabuyer',
+    component: DynamicLayout,
+    meta: { requiresAuth: true, requiresRole: [USER_ROLES.MEDIA_BUYER] },
+    children: [
+      {
+        path: '',
+        redirect: '/mediabuyer/dashboard'
+      },
+      {
+        path: 'dashboard',
+        name: 'MediaBuyerDashboard',
+        component: MediaBuyerDashboard,
+        meta: {
+          title: 'Media Buyer Dashboard',
+          description: 'Campaign execution and optimization center',
+          breadcrumbs: [
+            { text: 'Media Buyer Dashboard', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns',
+        name: 'MediaBuyerCampaigns',
+        component: () => import('@/views/dashboard/mediabuyer/CampaignOverview.vue'),
+        meta: {
+          title: 'Campaign Management',
+          description: 'Manage and monitor campaigns',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Campaigns', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/create',
+        name: 'MediaBuyerCreateCampaign',
+        component: () => import('@/views/dashboard/mediabuyer/CampaignCreation.vue'),
+        meta: {
+          title: 'Create Campaign',
+          description: 'Create new media buying campaign',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Campaigns', href: '/mediabuyer/campaigns' },
+            { text: 'Create Campaign', active: true }
+          ]
+        }
+      },
+      {
+        path: 'campaigns/optimize',
+        name: 'MediaBuyerOptimizeCampaigns',
+        component: () => import('@/views/dashboard/mediabuyer/OptimizationCenter.vue'),
+        meta: {
+          title: 'Campaign Optimization',
+          description: 'Optimize campaign performance',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Campaigns', href: '/mediabuyer/campaigns' },
+            { text: 'Optimize', active: true }
+          ]
+        }
+      },
+      {
+        path: 'leads',
+        name: 'MediaBuyerLeads',
+        component: () => import('@/views/dashboard/mediabuyer/PerformanceAnalytics.vue'),
+        meta: {
+          title: 'Lead Management',
+          description: 'Manage and track leads',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Leads', active: true }
+          ]
+        }
+      },
+      {
+        path: 'leads/management',
+        name: 'MediaBuyerLeadManagement',
+        component: () => import('@/views/dashboard/mediabuyer/PerformanceAnalytics.vue'),
+        meta: {
+          title: 'Lead Management Tools',
+          description: 'Advanced lead management and tracking',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Leads', href: '/mediabuyer/leads' },
+            { text: 'Management', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analytics',
+        name: 'MediaBuyerAnalytics',
+        component: () => import('@/views/dashboard/mediabuyer/PerformanceAnalytics.vue'),
+        meta: {
+          title: 'Analytics Dashboard',
+          description: 'Campaign analytics and insights',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Analytics', active: true }
+          ]
+        }
+      },
+      {
+        path: 'analytics/performance',
+        name: 'MediaBuyerPerformanceAnalytics',
+        component: () => import('@/views/dashboard/mediabuyer/PerformanceAnalytics.vue'),
+        meta: {
+          title: 'Performance Analytics',
+          description: 'Detailed performance metrics and analysis',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Analytics', href: '/mediabuyer/analytics' },
+            { text: 'Performance', active: true }
+          ]
+        }
+      },
+      {
+        path: 'ai',
+        name: 'MediaBuyerAI',
+        component: () => import('@/views/dashboard/mediabuyer/CreativeStudio.vue'),
+        meta: {
+          title: 'AI Tools',
+          description: 'AI-powered optimization and insights',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'AI Tools', active: true }
+          ]
+        }
+      },
+      {
+        path: 'ai/recommendations',
+        name: 'MediaBuyerAIRecommendations',
+        component: () => import('@/views/dashboard/mediabuyer/CreativeStudio.vue'),
+        meta: {
+          title: 'AI Recommendations',
+          description: 'AI-generated campaign recommendations',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'AI Tools', href: '/mediabuyer/ai' },
+            { text: 'Recommendations', active: true }
+          ]
+        }
+      },
+      {
+        path: 'ai/insights',
+        name: 'MediaBuyerAIInsights',
+        component: () => import('@/views/dashboard/mediabuyer/CreativeStudio.vue'),
+        meta: {
+          title: 'AI Insights',
+          description: 'AI-powered campaign insights and predictions',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'AI Tools', href: '/mediabuyer/ai' },
+            { text: 'Insights', active: true }
+          ]
+        }
+      },
+      {
+        path: 'team',
+        name: 'MediaBuyerTeam',
+        component: () => import('@/views/dashboard/mediabuyer/Team.vue'),
+        meta: {
+          title: 'Team Management',
+          description: 'Manage media buyer team',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Team', active: true }
+          ]
+        }
+      },
+      {
+        path: 'billing',
+        name: 'MediaBuyerBilling',
+        component: () => import('@/views/dashboard/mediabuyer/Billing.vue'),
+        meta: {
+          title: 'Billing & Payments',
+          description: 'Manage billing and payments',
+          breadcrumbs: [
+            { text: 'Media Buyer', href: '/mediabuyer/dashboard' },
+            { text: 'Billing', active: true }
+          ]
+        }
+      }
+    ]
   },
 
   // Profile Routes
@@ -1434,970 +2232,22 @@ const routes: RouteRecordRaw[] = [
     ]
   },
 
-  // Admin Dashboard - Top-level admin routes
+  // Admin routes
   {
     path: '/admin',
     component: DynamicLayout,
-    meta: { requiresAuth: true, requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN] },
+    meta: {
+      requiresAuth: true,
+      requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN]
+    },
     children: [
       {
         path: '',
-        redirect: 'dashboard'
-      },
-      {
-        path: 'dashboard',
         name: 'AdminDashboard',
         component: AdminDashboard,
         meta: {
           title: 'Admin Dashboard',
-          description: 'Platform administration and user management',
-          requiresAuth: true,
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin Dashboard', active: true }
-          ]
-        }
-      },
-      // User Management routes
-      {
-        path: 'users/create',
-        name: 'AdminCreateUser',
-        component: () => import('@/views/dashboard/admin/users/CreateUser.vue'),
-        meta: {
-          title: 'Create User',
-          description: 'Create new system user',
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin', href: '/admin/dashboard' },
-            { text: 'Users', href: '/admin/users' },
-            { text: 'Create User', active: true }
-          ]
-        }
-      },
-      {
-        path: 'roles',
-        name: 'AdminUserRoles',
-        component: () => import('@/views/dashboard/admin/users/Roles.vue'),
-        meta: {
-          title: 'Roles & Permissions',
-          description: 'Manage user roles and permissions',
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin', href: '/admin/dashboard' },
-            { text: 'Roles & Permissions', active: true }
-          ]
-        }
-      },
-      // Agency Management routes
-      {
-        path: 'agencies',
-        name: 'AdminAgencies',
-        component: () => import('@/views/dashboard/admin/agencies/Agencies.vue'),
-        meta: {
-          title: 'All Agencies',
-          description: 'View and manage all agencies',
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin', href: '/admin/dashboard' },
-            { text: 'Agencies', active: true }
-          ]
-        }
-      },
-      {
-        path: 'agencies/create',
-        name: 'AdminCreateAgency',
-        component: () => import('@/views/dashboard/admin/agencies/CreateAgency.vue'),
-        meta: {
-          title: 'Create Agency',
-          description: 'Register new agency',
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin', href: '/admin/dashboard' },
-            { text: 'Agencies', href: '/admin/agencies' },
-            { text: 'Create Agency', active: true }
-          ]
-        }
-      },
-      {
-        path: 'agencies/approvals',
-        name: 'AdminAgencyApprovals',
-        component: () => import('@/views/dashboard/admin/agencies/AgencyApprovals.vue'),
-        meta: {
-          title: 'Pending Approvals',
-          description: 'Review pending agency applications',
-          requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-          breadcrumbs: [
-            { text: 'Admin', href: '/admin/dashboard' },
-            { text: 'Agencies', href: '/admin/agencies' },
-            { text: 'Pending Approvals', active: true }
-          ]
-        }
-      },
-      // Content Management routes
-       {
-         path: 'content/ads',
-         name: 'AdminContentAds',
-         component: () => import('@/views/dashboard/admin/content/AdsLibrary.vue'),
-         meta: {
-           title: 'Ad Content Management',
-           description: 'Manage and moderate ad content',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Content', href: '/admin/content' },
-             { text: 'Ads', active: true }
-           ]
-         }
-       },
-       {
-         path: 'content/templates',
-         name: 'AdminContentTemplates',
-         component: () => import('@/views/dashboard/admin/content/AdTemplates.vue'),
-         meta: {
-           title: 'Ad Templates',
-           description: 'Manage ad templates',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Content', href: '/admin/content' },
-             { text: 'Templates', active: true }
-           ]
-         }
-       },
-       {
-         path: 'content/creatives',
-         name: 'AdminContentCreatives',
-         component: () => import('@/views/dashboard/admin/content/CreativeAssets.vue'),
-         meta: {
-           title: 'Creative Assets',
-           description: 'Manage creative assets',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Content', href: '/admin/content' },
-             { text: 'Creatives', active: true }
-           ]
-         }
-       },
-       // Monitoring & Analytics routes
-       {
-         path: 'monitoring',
-         name: 'AdminMonitoring',
-         component: MonitoringSystem,
-         meta: {
-           title: 'System Monitoring',
-           description: 'Monitor system performance and health',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Monitoring', active: true }
-           ]
-         }
-       },
-       {
-         path: 'monitoring/analytics',
-         name: 'AdminMonitoringAnalytics',
-         component: MonitoringPlatform,
-         meta: {
-           title: 'Platform Analytics',
-           description: 'View platform analytics and insights',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Monitoring', href: '/admin/monitoring' },
-             { text: 'Analytics', active: true }
-           ]
-         }
-       },
-       {
-         path: 'monitoring/users',
-         name: 'AdminUserAnalytics',
-         component: MonitoringUsers,
-         meta: {
-           title: 'User Analytics',
-           description: 'Analyze user behavior and engagement',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Monitoring', href: '/admin/monitoring' },
-             { text: 'User Analytics', active: true }
-           ]
-         }
-       },
-       {
-         path: 'monitoring/logs',
-         name: 'AdminSystemLogs',
-         component: MonitoringLogs,
-         meta: {
-           title: 'System Logs',
-           description: 'View and analyze system logs',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Monitoring', href: '/admin/monitoring' },
-             { text: 'System Logs', active: true }
-           ]
-         }
-       },
-       // Campaign Management routes
-       {
-         path: 'campaigns',
-         name: 'AdminCampaigns',
-         component: () => import('@/views/dashboard/admin/campaigns/Campaigns.vue'),
-         meta: {
-           title: 'Campaign Management',
-           description: 'Manage and oversee all campaigns',
-           requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-           breadcrumbs: [
-             { text: 'Admin', href: '/admin/dashboard' },
-             { text: 'Campaigns', active: true }
-           ]
-         }
-       },
-        {
-           path: 'campaigns/moderation',
-           name: 'AdminCampaignModeration',
-           component: () => import('@/views/dashboard/admin/campaigns/ContentModeration.vue'),
-          meta: {
-            title: 'Campaign Moderation',
-            description: 'Moderate and review campaigns',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Campaigns', href: '/admin/campaigns' },
-              { text: 'Moderation', active: true }
-            ]
-          }
-        },
-        {
-          path: 'campaigns/analytics',
-          name: 'AdminCampaignAnalytics',
-          component: () => import('@/views/dashboard/admin/campaigns/CampaignAnalytics.vue'),
-          meta: {
-            title: 'Campaign Analytics',
-            description: 'Analyze campaign performance and metrics',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Campaigns', href: '/admin/campaigns' },
-              { text: 'Analytics', active: true }
-            ]
-          }
-        },
-        // Support routes
-        {
-          path: 'support/messages',
-          name: 'AdminSupportMessages',
-          component: SupportMessages,
-          meta: {
-            title: 'Support Messages',
-            description: 'Manage support messages',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Support', href: '/admin/support' },
-              { text: 'Messages', active: true }
-            ]
-          }
-        },
-        {
-          path: 'support/tickets',
-          name: 'AdminSupportTickets',
-          component: SupportTickets,
-          meta: {
-            title: 'Support Tickets',
-            description: 'Manage support tickets',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Support', href: '/admin/support' },
-              { text: 'Tickets', active: true }
-            ]
-          }
-        },
-        {
-          path: 'support/notifications',
-          name: 'AdminSupportNotifications',
-          component: SupportNotifications,
-          meta: {
-            title: 'Support Notifications',
-            description: 'Manage support notifications',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Support', href: '/admin/support' },
-              { text: 'Notifications', active: true }
-            ]
-          }
-        },
-        // Additional monitoring routes
-        {
-          path: 'monitoring/platform',
-          name: 'AdminMonitoringPlatform',
-          component: MonitoringPlatform,
-          meta: {
-            title: 'Platform Monitoring',
-            description: 'Monitor platform performance',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Monitoring', href: '/admin/monitoring' },
-              { text: 'Platform', active: true }
-            ]
-          }
-        },
-        {
-          path: 'monitoring/system',
-          name: 'AdminMonitoringSystem',
-          component: MonitoringSystem,
-          meta: {
-            title: 'System Monitoring',
-            description: 'Monitor system health and performance',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Monitoring', href: '/admin/monitoring' },
-              { text: 'System', active: true }
-            ]
-          }
-        },
-        // Profile route
-        {
-          path: 'profile',
-          name: 'AdminProfile',
-          component: Profile,
-          meta: {
-            title: 'Admin Profile',
-            description: 'Manage admin profile settings',
-            requiresRole: [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-            breadcrumbs: [
-              { text: 'Admin', href: '/admin/dashboard' },
-              { text: 'Profile', active: true }
-            ]
-          }
-        }
-    ]
-  },
-  {
-    path: '/admin/teams',
-    name: 'AdminTeams',
-    component: AdminTeams,
-    meta: {
-      title: 'Team Management',
-      description: 'Manage system teams',
-      requiresAuth: true,
-      requiresRole: ['admin', 'super_admin'],
-      breadcrumbs: [
-        { text: 'Dashboard', href: '/dashboard' },
-        { text: 'Admin', href: '/admin' },
-        { text: 'Teams', active: true }
-      ]
-    }
-  },
-  {
-    path: '/admin/settings',
-    name: 'AdminSettings',
-    component: AdminSettings,
-    meta: {
-      title: 'System Settings',
-      description: 'Configure system settings',
-      requiresAuth: true,
-      requiresRole: 'super_admin',
-      breadcrumbs: [
-        { text: 'Dashboard', href: '/dashboard' },
-        { text: 'Admin', href: '/admin' },
-        { text: 'Settings', active: true }
-      ]
-    }
-  },
-  {
-    path: '/admin/security',
-    name: 'EnterpriseSecurity',
-    component: EnterpriseSecurity,
-    meta: {
-      title: 'Enterprise Security',
-      description: 'Manage enterprise security features',
-      requiresAuth: true,
-      requiresRole: 'admin',
-      breadcrumbs: [
-        { text: 'Dashboard', href: '/dashboard' },
-        { text: 'Admin', href: '/admin' },
-        { text: 'Security', active: true }
-      ]
-    }
-  },
-
-  // Settings route (general)
-  {
-    path: '/settings',
-    name: 'Settings',
-    component: DynamicLayout,
-    meta: { requiresAuth: true },
-    redirect: '/profile/security', // Default redirect to profile security
-    children: []
-  },
-
-  // Debug route at root level
-  {
-    path: '/debug-admin-root',
-    name: 'DebugAdminRoot',
-    component: RoutingDebug,
-    meta: {
-      title: 'Debug Admin Root',
-      description: 'Debug admin route at root level'
-    }
-  },
-
-  // Agency routes
-  {
-    path: '/agency',
-    component: DynamicLayout,
-    meta: { requiresAuth: true, requiresRole: [USER_ROLES.AGENCY] },
-    children: [
-      {
-        path: '',
-        redirect: '/agency/dashboard'
-      },
-      {
-        path: 'dashboard',
-        name: 'AgencyDashboardMain',
-        component: AgencyDashboard,
-        meta: {
-          title: 'Agency Dashboard',
-          description: 'Agency management dashboard',
-          breadcrumbs: [
-            { text: 'Agency', active: true }
-          ]
-        }
-      },
-      {
-        path: 'campaigns',
-        name: 'AgencyCampaigns',
-        component: Campaigns,
-        meta: {
-          title: 'Campaigns',
-          description: 'Manage your campaigns',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Campaigns', active: true }
-          ]
-        }
-      },
-      {
-        path: 'campaigns/create',
-        name: 'AgencyCampaignCreate',
-        component: CampaignCreate,
-        meta: {
-          title: 'Create Campaign',
-          description: 'Create a new campaign',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Campaigns', href: '/agency/campaigns' },
-            { text: 'Create', active: true }
-          ]
-        }
-      },
-      {
-        path: 'campaigns/active',
-        name: 'AgencyCampaignsActive',
-        component: Campaigns,
-        meta: {
-          title: 'Active Campaigns',
-          description: 'View and manage active campaigns',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Campaigns', href: '/agency/campaigns' },
-            { text: 'Active', active: true }
-          ]
-        }
-      },
-      {
-        path: 'campaigns/draft',
-        name: 'AgencyCampaignsDraft',
-        component: Campaigns,
-        meta: {
-          title: 'Draft Campaigns',
-          description: 'Campaign drafts and templates',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Campaigns', href: '/agency/campaigns' },
-            { text: 'Draft', active: true }
-          ]
-        }
-      },
-      {
-        path: 'campaigns/completed',
-        name: 'AgencyCampaignsCompleted',
-        component: Campaigns,
-        meta: {
-          title: 'Completed Campaigns',
-          description: 'Finished campaigns',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Campaigns', href: '/agency/campaigns' },
-            { text: 'Completed', active: true }
-          ]
-        }
-      },
-      {
-        path: 'clients',
-        name: 'AgencyClients',
-        component: () => import('@/components/agency/CollaborationHub.vue'),
-        meta: {
-          title: 'Clients',
-          description: 'Manage your clients',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Clients', active: true }
-          ]
-        }
-      },
-      {
-        path: 'clients/create',
-        name: 'AgencyClientCreate',
-        component: () => import('@/components/agency/wizards/ClientOnboardingWizard.vue'),
-        meta: {
-          title: 'Add Client',
-          description: 'Add a new client',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Clients', href: '/agency/clients' },
-            { text: 'Add Client', active: true }
-          ]
-        }
-      },
-      {
-        path: 'collaboration-hub',
-        name: 'AgencyCollaborationHub',
-        component: () => import('@/components/agency/CollaborationHub.vue'),
-        meta: {
-          title: 'Collaboration Hub',
-          description: 'Team collaboration and communication center',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Collaboration Hub', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance',
-        name: 'AgencyPerformance',
-        component: Analytics,
-        meta: {
-          title: 'Performance',
-          description: 'View performance analytics',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance-tracking',
-        name: 'AgencyPerformanceTracking',
-        component: Analytics,
-        meta: {
-          title: 'Performance Tracking',
-          description: 'Track campaign performance metrics',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance Tracking', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance/overview',
-        name: 'AgencyPerformanceOverview',
-        component: Analytics,
-        meta: {
-          title: 'Performance Overview',
-          description: 'Overall performance metrics',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', href: '/agency/performance' },
-            { text: 'Overview', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance/campaigns',
-        name: 'AgencyPerformanceCampaigns',
-        component: Analytics,
-        meta: {
-          title: 'Campaign Analytics',
-          description: 'Individual campaign performance',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', href: '/agency/performance' },
-            { text: 'Campaigns', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance/roi',
-        name: 'AgencyPerformanceROI',
-        component: Analytics,
-        meta: {
-          title: 'ROI Analysis',
-          description: 'Return on investment analysis',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', href: '/agency/performance' },
-            { text: 'ROI Analysis', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance/attribution',
-        name: 'AgencyPerformanceAttribution',
-        component: Analytics,
-        meta: {
-          title: 'Attribution',
-          description: 'Attribution modeling and analysis',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', href: '/agency/performance' },
-            { text: 'Attribution', active: true }
-          ]
-        }
-      },
-      {
-        path: 'performance/reports',
-        name: 'AgencyPerformanceReports',
-        component: Reports,
-        meta: {
-          title: 'Custom Reports',
-          description: 'Create and manage custom reports',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Performance', href: '/agency/performance' },
-            { text: 'Reports', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget',
-        name: 'AgencyBudget',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Budget',
-          description: 'Manage budget and finances',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget/overview',
-        name: 'AgencyBudgetOverview',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Budget Overview',
-          description: 'Overall budget status',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', href: '/agency/budget' },
-            { text: 'Overview', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget/allocation',
-        name: 'AgencyBudgetAllocation',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Budget Allocation',
-          description: 'Allocate budgets across campaigns',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', href: '/agency/budget' },
-            { text: 'Allocation', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget/tracking',
-        name: 'AgencyBudgetTracking',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Spend Tracking',
-          description: 'Track campaign spending',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', href: '/agency/budget' },
-            { text: 'Tracking', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget/forecasting',
-        name: 'AgencyBudgetForecasting',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Budget Forecasting',
-          description: 'Budget forecasting and planning',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', href: '/agency/budget' },
-            { text: 'Forecasting', active: true }
-          ]
-        }
-      },
-      {
-        path: 'budget/alerts',
-        name: 'AgencyBudgetAlerts',
-        component: () => import('@/views/billing/WalletSystem.vue'),
-        meta: {
-          title: 'Budget Alerts',
-          description: 'Budget threshold alerts',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Budget', href: '/agency/budget' },
-            { text: 'Alerts', active: true }
-          ]
-        }
-      },
-      {
-        path: 'leads',
-        name: 'AgencyLeads',
-        component: () => import('@/views/leads/LeadDashboard.vue'),
-        meta: {
-          title: 'Leads',
-          description: 'Track and manage leads',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Leads', active: true }
-          ]
-        }
-      },
-      {
-        path: 'leads/overview',
-        name: 'AgencyLeadsOverview',
-        component: () => import('@/views/leads/LeadDashboard.vue'),
-        meta: {
-          title: 'Lead Overview',
-          description: 'Lead generation overview',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Leads', href: '/agency/leads' },
-            { text: 'Overview', active: true }
-          ]
-        }
-      },
-      {
-        path: 'leads/tracking',
-        name: 'AgencyLeadsTracking',
-        component: () => import('@/views/leads/Leads.vue'),
-        meta: {
-          title: 'Lead Tracking',
-          description: 'Track lead sources and quality',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Leads', href: '/agency/leads' },
-            { text: 'Tracking', active: true }
-          ]
-        }
-      },
-      {
-        path: 'leads/conversion',
-        name: 'AgencyLeadsConversion',
-        component: () => import('@/views/leads/LeadQualificationEngine.vue'),
-        meta: {
-          title: 'Conversion Tracking',
-          description: 'Track lead conversions',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Leads', href: '/agency/leads' },
-            { text: 'Conversion', active: true }
-          ]
-        }
-      },
-      {
-        path: 'leads/attribution',
-        name: 'AgencyLeadsAttribution',
-        component: () => import('@/views/leads/CRMIntegration.vue'),
-        meta: {
-          title: 'Lead Attribution',
-          description: 'Lead attribution analysis',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Leads', href: '/agency/leads' },
-            { text: 'Attribution', active: true }
-          ]
-        }
-      },
-      {
-        path: 'team',
-        name: 'AgencyTeam',
-        component: Team,
-        meta: {
-          title: 'Team',
-          description: 'Manage your team',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Team', active: true }
-          ]
-        }
-      },
-      {
-        path: 'team/members',
-        name: 'AgencyTeamMembers',
-        component: Team,
-        meta: {
-          title: 'Team Members',
-          description: 'Manage team members',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Team', href: '/agency/team' },
-            { text: 'Members', active: true }
-          ]
-        }
-      },
-      {
-        path: 'team/roles',
-        name: 'AgencyTeamRoles',
-        component: Team,
-        meta: {
-          title: 'Roles & Permissions',
-          description: 'Manage roles and permissions',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Team', href: '/agency/team' },
-            { text: 'Roles', active: true }
-          ]
-        }
-      },
-      {
-        path: 'team/invitations',
-        name: 'AgencyTeamInvitations',
-        component: Team,
-        meta: {
-          title: 'Invitations',
-          description: 'Manage team invitations',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Team', href: '/agency/team' },
-            { text: 'Invitations', active: true }
-          ]
-        }
-      },
-      {
-        path: 'team/activity',
-        name: 'AgencyTeamActivity',
-        component: Team,
-        meta: {
-          title: 'Team Activity',
-          description: 'Team activity and performance',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Team', href: '/agency/team' },
-            { text: 'Activity', active: true }
-          ]
-        }
-      },
-      {
-        path: 'profile',
-        name: 'AgencyProfile',
-        component: Profile,
-        meta: {
-          title: 'Profile',
-          description: 'Manage your profile',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Profile', active: true }
-          ]
-        }
-      },
-      {
-        path: 'settings',
-        name: 'AgencySettings',
-        component: () => import('@/views/profile/Profile.vue'),
-        meta: {
-          title: 'Settings',
-          description: 'Agency settings',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Settings', active: true }
-          ]
-        }
-      },
-      {
-        path: 'billing',
-        name: 'AgencyBilling',
-        component: () => import('@/views/billing/PaymentManagement.vue'),
-        meta: {
-          title: 'Billing',
-          description: 'Manage billing and subscriptions',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Billing', active: true }
-          ]
-        }
-      },
-      {
-        path: 'notifications',
-        name: 'AgencyNotifications',
-        component: () => import('@/views/dashboard/admin/support/Notifications.vue'),
-        meta: {
-          title: 'Notifications',
-          description: 'View notifications',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Notifications', active: true }
-          ]
-        }
-      },
-      {
-        path: 'reports',
-        name: 'AgencyReports',
-        component: Reports,
-        meta: {
-          title: 'Reports',
-          description: 'View reports and analytics',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Reports', active: true }
-          ]
-        }
-      },
-      {
-        path: 'activity',
-        name: 'AgencyActivity',
-        component: () => import('@/components/dashboard/ActivityFeed.vue'),
-        meta: {
-          title: 'Activity',
-          description: 'View recent activity',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Activity', active: true }
-          ]
-        }
-      },
-      {
-        path: 'financial-management',
-        name: 'AgencyFinancialManagement',
-        component: () => import('@/views/billing/FinancialReporting.vue'),
-        meta: {
-          title: 'Financial Management',
-          description: 'Manage agency finances and reporting',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Financial Management', active: true }
-          ]
-        }
-      },
-      {
-        path: 'support/create',
-        name: 'AgencySupportCreate',
-        component: () => import('@/views/support/SupportTickets.vue'),
-        meta: {
-          title: 'Create Support Ticket',
-          description: 'Create a new support ticket',
-          breadcrumbs: [
-            { text: 'Agency', href: '/agency' },
-            { text: 'Support', active: true }
-          ]
+          description: 'Administrative dashboard'
         }
       }
     ]
@@ -2436,181 +2286,31 @@ const routes: RouteRecordRaw[] = [
 // Create router
 const router = createRouter({
   history: createWebHistory(),
-  routes,
-  scrollBehavior(to, _from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
-    } else if (to.hash) {
-      return { el: to.hash, behavior: 'smooth' }
-    } else {
-      return { top: 0, behavior: 'smooth' }
-    }
-  }
-})
-
-// Debug: Log all registered routes
-console.log('🔍 Router - All registered routes:')
-router.getRoutes().forEach(route => {
-  console.log('🔍 Route:', {
-    name: route.name,
-    path: route.path,
-    meta: route.meta
-  })
+  routes
 })
 
 // Navigation guards
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
-  const appStore = useAppStore()
-  const notificationStore = useNotificationStore()
-
-  // Debug logging
-  console.log('🔍 Router Guard - Navigation attempt:', {
-    to: to.path,
-    from: from.path,
-    name: to.name,
-    matched: to.matched.map(route => ({ name: route.name, path: route.path, meta: route.meta })),
-    meta: to.meta,
-    isAuthenticated: authStore.isAuthenticated,
-    user: authStore.user,
-    userRole: authStore.userRole
-  })
-
-  // Show loading
-  appStore.setLoading(true)
-
-  try {
-    // Check authentication if required
-    console.log('🔍 Router Guard - Checking auth requirements:', {
-      requiresAuth: to.meta.requiresAuth,
-      isAuthenticated: authStore.isAuthenticated,
-      shouldCheckAuth: to.meta.requiresAuth === true && !authStore.isAuthenticated
-    })
+  
+  // Check if route requires authentication
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next('/auth/login')
+    return
+  }
+  
+  // Check if route requires specific role
+  if (to.meta.requiresRole && authStore.isAuthenticated) {
+    const userRole = authStore.user?.primaryRole || ''
+    const requiredRoles = Array.isArray(to.meta.requiresRole) ? to.meta.requiresRole : [to.meta.requiresRole]
     
-    if (to.meta.requiresAuth === true && !authStore.isAuthenticated) {
-      console.log('🔍 Router Guard - Auth required but not authenticated, checking auth...')
-      
-      try {
-        const isAuthenticated = await authStore.checkAuth()
-        console.log('🔍 Router Guard - Auth check result:', isAuthenticated)
-        
-        if (!isAuthenticated) {
-          console.log('🔍 Router Guard - Auth check failed, redirecting to login')
-          appStore.setLoading(false)
-          next('/auth/login')
-          return
-        }
-        
-        console.log('🔍 Router Guard - Auth check passed, user is now authenticated')
-      } catch (error) {
-        console.error('❌ Router Guard - Auth check error:', error)
-        appStore.setLoading(false)
-        next('/auth/login')
-        return
-      }
-    }
-
-    // Redirect authenticated users away from guest pages
-    if (to.meta.requiresGuest && authStore.isAuthenticated) {
-      console.log('🔍 Router Guard - Guest page but user authenticated, redirecting to dashboard')
-      next(authStore.defaultDashboardRoute)
+    if (!requiredRoles.includes(userRole)) {
+      next('/unauthorized')
       return
     }
-
-    // Check role requirements
-    if (to.meta.requiresRole) {
-      if (!authStore.user) {
-        console.log('🔍 Router Guard - Role required but user not authenticated, redirecting to login')
-        next('/auth/login')
-        return
-      }
-      
-      const requiredRoles = Array.isArray(to.meta.requiresRole) 
-        ? to.meta.requiresRole 
-        : [to.meta.requiresRole]
-      
-      console.log('🔍 Router Guard - Role check:', {
-        requiredRoles,
-        userRole: authStore.user.role,
-        hasRole: requiredRoles.includes(authStore.user.role)
-      })
-      
-      if (!requiredRoles.includes(authStore.user.role)) {
-        console.log('🔍 Router Guard - Role check failed, redirecting to unauthorized')
-        next('/unauthorized')
-        return
-      }
-    }
-
-    // Check permission requirements
-    if (to.meta.requiresPermission && authStore.user) {
-      const requiredPermissions = Array.isArray(to.meta.requiresPermission)
-        ? to.meta.requiresPermission
-        : [to.meta.requiresPermission]
-      
-      const hasPermission = requiredPermissions.some(permission =>
-        authStore.user?.permissions.includes(permission)
-      )
-      
-      console.log('🔍 Router Guard - Permission check:', {
-        requiredPermissions,
-        userPermissions: authStore.user.permissions,
-        hasPermission
-      })
-      
-      if (!hasPermission) {
-        console.log('🔍 Router Guard - Permission check failed, redirecting to unauthorized')
-        next('/unauthorized')
-        return
-      }
-    }
-
-    // Check team requirements
-    if (to.meta.requiresTeam && authStore.user && !authStore.user.teamId) {
-      console.log('🔍 Router Guard - Team required but user has no team')
-      notificationStore.warning('Team Required', 'You need to be part of a team to access this page.')
-      next(authStore.defaultDashboardRoute)
-      return
-    }
-
-    // Check email verification
-    if (to.meta.requiresVerification && authStore.user && !authStore.user.emailVerified) {
-      console.log('🔍 Router Guard - Email verification required')
-      notificationStore.warning('Email Verification Required', 'Please verify your email address to continue.')
-      next('/auth/verify-email')
-      return
-    }
-
-    console.log('🔍 Router Guard - All checks passed, proceeding to route')
-    next()
-  } catch (error) {
-    console.error('❌ Router Guard - Navigation error:', error)
-    // Navigation guard error handling
-    notificationStore.error('Navigation Error', 'An error occurred while navigating.')
-    next('/server-error')
   }
-})
-
-router.afterEach((to) => {
-  const appStore = useAppStore()
-
-  // Hide loading
-  appStore.setLoading(false)
-
-  // Set page title and breadcrumbs
-  if (to.meta.title) {
-    appStore.setPageTitle(to.meta.title as string, to.meta.description as string)
-  }
-
-  if (to.meta.breadcrumbs) {
-    appStore.setBreadcrumbs(to.meta.breadcrumbs as any[])
-  }
-
-  // Track page view (analytics)
-  if (import.meta.env.PROD) {
-    // Add analytics tracking here
-    // Page view tracked: to.path
-  }
+  
+  next()
 })
 
 export default router

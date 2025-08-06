@@ -3,7 +3,7 @@
     <ol class="flex items-center space-x-2">
       <li>
         <router-link 
-          to="/dashboard/super-admin" 
+          to="/superadmin" 
           class="flex items-center hover:text-gray-800 transition-colors"
         >
           <Icon name="home" class="w-4 h-4 mr-1" />
@@ -58,7 +58,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
   // Skip 'dashboard' and 'super-admin' as they're handled by the home link
   const relevantSegments = pathSegments.slice(2)
   
-  let currentPath = '/dashboard/super-admin'
+  let currentPath = '/superadmin'
   
   for (let i = 0; i < relevantSegments.length; i++) {
     const segment = relevantSegments[i]

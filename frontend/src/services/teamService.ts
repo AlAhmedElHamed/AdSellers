@@ -124,7 +124,7 @@ export interface UpdateMemberRequest {
 class TeamService {
   // Team Management
   async getTeams(): Promise<Team[]> {
-    const response = await apiClient.get('/api/teams')
+    const response = await apiClient.get('/api/v1/teams')
     return response.data.map((team: any) => ({
       ...team,
       createdAt: new Date(team.createdAt),
@@ -133,7 +133,7 @@ class TeamService {
   }
 
   async getTeam(teamId: string): Promise<Team> {
-    const response = await apiClient.get(`/api/teams/${teamId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}`)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -142,7 +142,7 @@ class TeamService {
   }
 
   async createTeam(data: CreateTeamRequest): Promise<Team> {
-    const response = await apiClient.post('/api/teams', data)
+    const response = await apiClient.post('/api/v1/teams', data)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -151,7 +151,7 @@ class TeamService {
   }
 
   async updateTeam(teamId: string, data: UpdateTeamRequest): Promise<Team> {
-    const response = await apiClient.put(`/api/teams/${teamId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}`, data)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -160,14 +160,14 @@ class TeamService {
   }
 
   async deleteTeam(teamId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}`)
   }
 
   async uploadTeamLogo(teamId: string, file: File): Promise<{ logo: string }> {
     const formData = new FormData()
     formData.append('logo', file)
     
-    const response = await apiClient.post(`/api/teams/${teamId}/logo`, formData, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/logo`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -176,12 +176,12 @@ class TeamService {
   }
 
   async removeTeamLogo(teamId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/logo`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/logo`)
   }
 
   // Team Members
   async getMembers(teamId: string): Promise<TeamMember[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/members`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/members`)
     return response.data.map((member: any) => ({
       ...member,
       joinedAt: new Date(member.joinedAt),
@@ -191,7 +191,7 @@ class TeamService {
   }
 
   async getMember(teamId: string, userId: string): Promise<TeamMember> {
-    const response = await apiClient.get(`/api/teams/${teamId}/members/${userId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/members/${userId}`)
     return {
       ...response.data,
       joinedAt: new Date(response.data.joinedAt),
@@ -201,7 +201,7 @@ class TeamService {
   }
 
   async updateMember(teamId: string, userId: string, data: UpdateMemberRequest): Promise<TeamMember> {
-    const response = await apiClient.put(`/api/teams/${teamId}/members/${userId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/members/${userId}`, data)
     return {
       ...response.data,
       joinedAt: new Date(response.data.joinedAt),
@@ -211,16 +211,16 @@ class TeamService {
   }
 
   async removeMember(teamId: string, userId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/members/${userId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/members/${userId}`)
   }
 
   async leaveTeam(teamId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/leave`)
+    await apiClient.post(`/api/v1/teams/${teamId}/leave`)
   }
 
   // Team Invitations
   async getInvitations(teamId: string): Promise<TeamInvitation[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/invitations`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/invitations`)
     return response.data.map((invitation: any) => ({
       ...invitation,
       invitedAt: new Date(invitation.invitedAt),
@@ -230,7 +230,7 @@ class TeamService {
   }
 
   async inviteMember(teamId: string, data: InviteMemberRequest): Promise<TeamInvitation> {
-    const response = await apiClient.post(`/api/teams/${teamId}/invitations`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/invitations`, data)
     return {
       ...response.data,
       invitedAt: new Date(response.data.invitedAt),
@@ -239,15 +239,15 @@ class TeamService {
   }
 
   async resendInvitation(teamId: string, invitationId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/invitations/${invitationId}/resend`)
+    await apiClient.post(`/api/v1/teams/${teamId}/invitations/${invitationId}/resend`)
   }
 
   async cancelInvitation(teamId: string, invitationId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/invitations/${invitationId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/invitations/${invitationId}`)
   }
 
   async acceptInvitation(token: string): Promise<{ team: Team; member: TeamMember }> {
-    const response = await apiClient.post('/api/invitations/accept', { token })
+    const response = await apiClient.post('/api/v1/invitations/accept', { token })
     return {
       team: {
         ...response.data.team,
@@ -262,14 +262,14 @@ class TeamService {
   }
 
   async declineInvitation(token: string): Promise<void> {
-    await apiClient.post('/api/invitations/decline', { token })
+    await apiClient.post('/api/v1/invitations/decline', { token })
   }
 
   async getInvitationDetails(token: string): Promise<{
     invitation: TeamInvitation
     team: Team
   }> {
-    const response = await apiClient.get(`/api/invitations/${token}`)
+    const response = await apiClient.get(`/api/v1/invitations/${token}`)
     return {
       invitation: {
         ...response.data.invitation,
@@ -289,7 +289,7 @@ class TeamService {
     activities: TeamActivity[]
     total: number
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/activity`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/activity`, {
       params: { limit, offset }
     })
     
@@ -308,7 +308,7 @@ class TeamService {
     description: string
     category: string
   }[]> {
-    const response = await apiClient.get('/api/teams/permissions')
+    const response = await apiClient.get('/api/v1/teams/permissions')
     return response.data
   }
 
@@ -317,17 +317,17 @@ class TeamService {
     description: string
     defaultPermissions: TeamPermission[]
   }[]> {
-    const response = await apiClient.get('/api/teams/roles')
+    const response = await apiClient.get('/api/v1/teams/roles')
     return response.data
   }
 
   async checkPermission(teamId: string, permission: TeamPermission): Promise<boolean> {
-    const response = await apiClient.get(`/api/teams/${teamId}/permissions/${permission}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/permissions/${permission}`)
     return response.data.hasPermission
   }
 
   async getUserPermissions(teamId: string, userId?: string): Promise<TeamPermission[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/permissions`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/permissions`, {
       params: userId ? { userId } : {}
     })
     return response.data.permissions
@@ -343,18 +343,18 @@ class TeamService {
     totalRevenue: number
     growthRate: number
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/stats`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/stats`)
     return response.data
   }
 
   // Team Settings
   async updateSettings(teamId: string, settings: Partial<TeamSettings>): Promise<TeamSettings> {
-    const response = await apiClient.put(`/api/teams/${teamId}/settings`, settings)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/settings`, settings)
     return response.data
   }
 
   async getSettings(teamId: string): Promise<TeamSettings> {
-    const response = await apiClient.get(`/api/teams/${teamId}/settings`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/settings`)
     return response.data
   }
 
@@ -369,7 +369,7 @@ class TeamService {
     amount: number
     currency: string
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/billing`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/billing`)
     return {
       ...response.data,
       nextBillingDate: new Date(response.data.nextBillingDate)
@@ -380,7 +380,7 @@ class TeamService {
     paymentUrl: string
     sessionId: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/billing/upgrade`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/billing/upgrade`, {
       plan,
       billingCycle
     })
@@ -394,7 +394,7 @@ class TeamService {
     config: Record<string, any>
     lastSync?: Date
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/integrations`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/integrations`)
     return response.data.map((integration: any) => ({
       ...integration,
       lastSync: integration.lastSync ? new Date(integration.lastSync) : undefined
@@ -402,15 +402,28 @@ class TeamService {
   }
 
   async enableIntegration(teamId: string, integration: string, config: Record<string, any>): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/integrations/${integration}/enable`, config)
+    await apiClient.post(`/api/v1/teams/${teamId}/integrations/${integration}/enable`, config)
   }
 
   async disableIntegration(teamId: string, integration: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/integrations/${integration}/disable`)
+    await apiClient.post(`/api/v1/teams/${teamId}/integrations/${integration}/disable`)
   }
 
   async syncIntegration(teamId: string, integration: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/integrations/${integration}/sync`)
+    await apiClient.post(`/api/v1/teams/${teamId}/integrations/${integration}/sync`)
+  }
+
+  // Add team member method
+  async addTeamMember(teamId: string, memberData: any): Promise<{ data: TeamMember }> {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/members`, memberData)
+    return {
+      data: {
+        ...response.data,
+        joinedAt: new Date(response.data.joinedAt),
+        invitedAt: response.data.invitedAt ? new Date(response.data.invitedAt) : undefined,
+        lastActiveAt: response.data.lastActiveAt ? new Date(response.data.lastActiveAt) : undefined
+      }
+    }
   }
 }
 

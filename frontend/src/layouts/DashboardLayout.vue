@@ -27,194 +27,8 @@
         <div class="menu-divider mt-0"></div>
 
         <!-- Navigation Menu -->
-        <ul class="menu-inner py-1">
-          <!-- Dashboard -->
-          <li class="menu-item" :class="{ active: $route.name === 'Dashboard' }">
-            <router-link to="/dashboard" class="menu-link">
-              <i class="menu-icon icon-base ti tabler-smart-home"></i>
-              <div data-i18n="Dashboard">Dashboard</div>
-            </router-link>
-          </li>
-
-          <!-- Marketing -->
-          <li class="menu-header small">
-            <span class="menu-header-text" data-i18n="Marketing">Marketing</span>
-          </li>
-          
-          <li class="menu-item" :class="{ 
-            active: $route.path.startsWith('/campaigns'),
-            open: $route.path.startsWith('/campaigns')
-          }">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-              <i class="menu-icon icon-base ti tabler-target"></i>
-              <div data-i18n="Campaigns">Campaigns</div>
-            </a>
-            <ul class="menu-sub">
-              <li class="menu-item" :class="{ active: $route.name === 'Campaigns' }">
-                <router-link to="/campaigns" class="menu-link">
-                  <div data-i18n="All Campaigns">All Campaigns</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'CampaignCreate' }">
-                <router-link to="/campaigns/create" class="menu-link">
-                  <div data-i18n="Create Campaign">Create Campaign</div>
-                </router-link>
-              </li>
-            </ul>
-          </li>
-
-          <!-- Leads -->
-          <li class="menu-item" :class="{ active: $route.path.startsWith('/leads') }">
-            <router-link to="/leads" class="menu-link">
-              <i class="menu-icon icon-base ti tabler-users"></i>
-              <div data-i18n="Leads">Leads</div>
-            </router-link>
-          </li>
-
-          <!-- Analytics -->
-          <li class="menu-item" :class="{ 
-            active: $route.path.startsWith('/analytics'),
-            open: $route.path.startsWith('/analytics')
-          }">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-              <i class="menu-icon icon-base ti tabler-chart-bar"></i>
-              <div data-i18n="Analytics">Analytics</div>
-            </a>
-            <ul class="menu-sub">
-              <li class="menu-item" :class="{ active: $route.name === 'Analytics' }">
-                <router-link to="/analytics" class="menu-link">
-                  <div data-i18n="Overview">Overview</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'Reports' }">
-                <router-link to="/analytics/reports" class="menu-link">
-                  <div data-i18n="Reports">Reports</div>
-                </router-link>
-              </li>
-            </ul>
-          </li>
-
-          <!-- AI Intelligence -->
-          <li class="menu-header small">
-            <span class="menu-header-text" data-i18n="AI Intelligence">AI Intelligence</span>
-          </li>
-          
-          <li class="menu-item" :class="{ 
-            active: $route.path.startsWith('/ai'),
-            open: $route.path.startsWith('/ai')
-          }">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-              <i class="menu-icon icon-base ti tabler-brain"></i>
-              <div data-i18n="AI Intelligence">AI Intelligence</div>
-            </a>
-            <ul class="menu-sub">
-              <li class="menu-item" :class="{ active: $route.name === 'AIDashboard' }">
-                <router-link to="/ai" class="menu-link">
-                  <div data-i18n="Dashboard">Dashboard</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'AIAnalysis' }">
-                <router-link to="/ai/analysis" class="menu-link">
-                  <div data-i18n="Website Analysis">Website Analysis</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'AdCopyGenerator' }">
-                <router-link to="/ai/ad-copy-generator" class="menu-link">
-                  <div data-i18n="Ad Copy Generator">Ad Copy Generator</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'CreativeAssetSuggestions' }">
-                <router-link to="/ai/creative-asset-suggestions" class="menu-link">
-                  <div data-i18n="Creative Assets">Creative Assets</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'PerformanceAnalytics' }">
-                <router-link to="/ai/performance-analytics" class="menu-link">
-                  <div data-i18n="Performance Analytics">Performance Analytics</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'ContinuousLearning' }">
-                <router-link to="/ai/continuous-learning" class="menu-link">
-                  <div data-i18n="Continuous Learning">Continuous Learning</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'ABTestingIntelligence' }">
-                <router-link to="/ai/ab-testing-intelligence" class="menu-link">
-                  <div data-i18n="A/B Testing Intelligence">A/B Testing Intelligence</div>
-                </router-link>
-              </li>
-            </ul>
-          </li>
-
-          <!-- Team -->
-          <li class="menu-header small" v-if="hasTeam">
-            <span class="menu-header-text" data-i18n="Team">Team</span>
-          </li>
-          
-          <li class="menu-item" v-if="hasTeam" :class="{ 
-            active: $route.path.startsWith('/team'),
-            open: $route.path.startsWith('/team')
-          }">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-              <i class="menu-icon icon-base ti tabler-users-group"></i>
-              <div data-i18n="Team">Team</div>
-            </a>
-            <ul class="menu-sub">
-              <li class="menu-item" :class="{ active: $route.name === 'Team' }">
-                <router-link to="/team" class="menu-link">
-                  <div data-i18n="Members">Members</div>
-                </router-link>
-              </li>
-              <li class="menu-item" v-if="canManageTeam" :class="{ active: $route.name === 'TeamSettings' }">
-                <router-link to="/team/settings" class="menu-link">
-                  <div data-i18n="Settings">Settings</div>
-                </router-link>
-              </li>
-              <li class="menu-item" v-if="canManageTeam" :class="{ active: $route.name === 'TeamInvitations' }">
-                <router-link to="/team/invitations" class="menu-link">
-                  <div data-i18n="Invitations">Invitations</div>
-                </router-link>
-              </li>
-            </ul>
-          </li>
-
-          <!-- Administration -->
-          <li class="menu-header small" v-if="isAdmin">
-            <span class="menu-header-text" data-i18n="Administration">Administration</span>
-          </li>
-          
-          <li class="menu-item" v-if="isAdmin" :class="{ 
-            active: $route.path.startsWith('/admin'),
-            open: $route.path.startsWith('/admin')
-          }">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-              <i class="menu-icon icon-base ti tabler-settings"></i>
-              <div data-i18n="Admin">Admin</div>
-            </a>
-            <ul class="menu-sub">
-              <li class="menu-item" :class="{ active: $route.name === 'AdminDashboard' }">
-                <router-link to="/admin" class="menu-link">
-                  <div data-i18n="Dashboard">Dashboard</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'AdminUsers' }">
-                <router-link to="/admin/users" class="menu-link">
-                  <div data-i18n="Users">Users</div>
-                </router-link>
-              </li>
-              <li class="menu-item" :class="{ active: $route.name === 'AdminTeams' }">
-                <router-link to="/admin/teams" class="menu-link">
-                  <div data-i18n="Teams">Teams</div>
-                </router-link>
-              </li>
-              <li class="menu-item" v-if="isSuperAdmin" :class="{ active: $route.name === 'AdminSettings' }">
-                <router-link to="/admin/settings" class="menu-link">
-                  <div data-i18n="Settings">Settings</div>
-                </router-link>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <!-- Role-based Navigation Component -->
+        <RoleBasedNavigation />
       </aside>
 
       <!-- Mobile menu toggler -->
@@ -235,7 +49,7 @@
             </a>
           </div>
 
-          <div class="navbar-nav-right d-flex align-items-center justify-content-between w-100" id="navbar-collapse">
+          <div class="navbar-nav-right d-flex align-items-center justify-content-between w-100 flex-wrap" id="navbar-collapse">
             <!-- Search -->
             <div class="navbar-nav align-items-center">
               <div class="nav-item navbar-search-wrapper px-md-0 px-2 mb-0">
@@ -253,7 +67,7 @@
             </div>
             <!-- /Search -->
 
-            <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+            <ul class="navbar-nav flex-row align-items-center ms-md-auto flex-nowrap">
               <!-- Language Switcher -->
               <li class="nav-item dropdown-language dropdown">
                 <LanguageSwitcher />
@@ -450,6 +264,7 @@ import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
 import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
+import RoleBasedNavigation from '@/components/navigation/RoleBasedNavigation.vue'
 // Store imports commented out until stores are implemented
 // import { useNotificationStore } from '@/stores/notifications'
 // import { useAuth } from '@/plugins/auth'
@@ -604,12 +419,15 @@ onMounted(() => {
   flex-direction: row;
   position: relative;
   background: var(--bs-body-bg);
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .layout-container {
   display: flex;
   width: 100%;
   min-height: 100vh;
+  flex: 1;
 }
 
 // Enhanced Sidebar Styling
@@ -618,6 +436,7 @@ onMounted(() => {
   left: 0;
   top: 0;
   width: 280px;
+  max-width: 280px;
   height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-right: none;
@@ -634,7 +453,6 @@ onMounted(() => {
     right: 0;
     bottom: 0;
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
     pointer-events: none;
   }
   
@@ -728,6 +546,7 @@ onMounted(() => {
   flex-direction: column;
   min-height: 100vh;
   width: calc(100% - 280px);
+  flex: 1;
   transition: margin-left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
@@ -737,11 +556,18 @@ onMounted(() => {
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   padding: 1rem 2rem;
   flex-shrink: 0;
-  min-height: 80px;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  width: 100%;
   display: flex;
   align-items: center;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   backdrop-filter: blur(10px);
+  overflow: visible;
+  position: sticky;
+  top: 0;
+  z-index: 1001;
   
   .navbar-search-wrapper {
     .input-group {
@@ -769,8 +595,15 @@ onMounted(() => {
   }
   
   .navbar-nav {
+    height: 100%;
+    overflow: visible;
+    flex-wrap: nowrap;
+    
     .nav-item {
       margin: 0 0.25rem;
+      position: relative;
+      height: auto;
+      flex-shrink: 0;
       
       .nav-link {
         padding: 0.5rem;
@@ -788,6 +621,13 @@ onMounted(() => {
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         border-radius: 0.75rem;
         padding: 0.5rem;
+        position: absolute;
+        z-index: 1002;
+        top: 100%;
+        left: 0;
+        min-width: 200px;
+        max-height: 400px;
+        overflow-y: auto;
         
         .dropdown-item {
           border-radius: 0.5rem;
@@ -820,9 +660,11 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  height: calc(100vh - 80px);
+  min-height: calc(100vh - 60px);
+  max-height: calc(100vh - 60px);
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   position: relative;
+  width: 100%;
   
   &::before {
     content: '';
@@ -835,6 +677,11 @@ onMounted(() => {
     backdrop-filter: blur(10px);
     pointer-events: none;
   }
+  
+  @media (max-width: 1199.98px) {
+    min-height: calc(100vh - 56px);
+    max-height: calc(100vh - 56px);
+  }
 }
 
 .container-xxl {
@@ -843,9 +690,34 @@ onMounted(() => {
   overflow-y: auto;
   position: relative;
   z-index: 1;
+  max-width: 100%;
+  width: 100%;
   
   @media (max-width: 767.98px) {
     padding: 1rem;
+  }
+  
+  @media (max-width: 575.98px) {
+    padding: 0.75rem;
+  }
+}
+
+// Additional responsive improvements
+@media (max-width: 575.98px) {
+  .layout-navbar {
+    .navbar-nav-right {
+      justify-content: center;
+    }
+    
+    .navbar-nav {
+      .nav-item {
+        margin: 0 0.1rem;
+        
+        .nav-link {
+          padding: 0.25rem;
+        }
+      }
+    }
   }
 }
 
@@ -1060,6 +932,8 @@ onMounted(() => {
   .layout-menu {
     transform: translateX(-100%);
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+    width: 280px;
+    max-width: 90vw;
     
     &.show {
       transform: translateX(0);
@@ -1069,16 +943,20 @@ onMounted(() => {
   .layout-page {
     margin-left: 0 !important;
     width: 100% !important;
+    max-width: 100vw;
   }
   
   .layout-menu.menu-collapsed + .layout-page {
     margin-left: 0 !important;
     width: 100% !important;
+    max-width: 100vw;
   }
   
   .layout-navbar {
-    padding: 0.75rem 1rem;
-    min-height: 70px;
+    padding: 0.875rem 1rem;
+    height: 56px;
+    position: sticky;
+    top: 0;
     
     .navbar-search-wrapper {
       display: none;
@@ -1086,12 +964,26 @@ onMounted(() => {
   }
   
   .content-wrapper {
-    height: calc(100vh - 70px);
+    min-height: calc(100vh - 56px);
+    max-height: calc(100vh - 56px);
   }
 }
 
 @media (max-width: 767.98px) {
+  .layout-menu {
+    width: 280px;
+    max-width: 85vw;
+  }
+  
   .layout-navbar {
+    padding: 0.75rem 1rem;
+    height: 56px;
+    
+    .navbar-nav-right {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
     .navbar-nav {
       .nav-item {
         margin: 0 0.125rem;
@@ -1100,6 +992,10 @@ onMounted(() => {
           padding: 0.375rem;
         }
       }
+    }
+    
+    .navbar-search-wrapper {
+      display: none;
     }
   }
   
@@ -1125,8 +1021,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
-  backdrop-filter: blur(5px);
+  background: transparent;
   z-index: 999;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
   

@@ -175,11 +175,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     error.value = null
     
     try {
-      // TODO: Implement getRoleSpecificData in dashboardApiService
-      // const userRole = role || authStore.user?.role || UserRole.MEDIA_BUYER
-      // const data = await dashboardApiService.getRoleSpecificData(userRole)
-      // roleSpecificData.value = data
-      roleSpecificData.value = null
+      const userRole = role || authStore.user?.role || UserRole.MEDIA_BUYER
+      const data = await dashboardApiService.getRoleSpecificData(userRole)
+      roleSpecificData.value = data
       lastUpdated.value = new Date()
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to load role-specific data'
@@ -215,10 +213,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
     error.value = null
     
     try {
-      // TODO: Implement getSystemHealth in dashboardApiService
-      // const healthData = await dashboardApiService.getSystemHealth()
-      // systemHealth.value = healthData
-      systemHealth.value = null
+      const healthData = await dashboardApiService.getSystemHealth()
+      systemHealth.value = healthData
       lastUpdated.value = new Date()
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to load system health'
@@ -236,17 +232,15 @@ export const useDashboardStore = defineStore('dashboard', () => {
     
     try {
       const userRole = role || authStore.user?.role || UserRole.MEDIA_BUYER
-      const [metricsData, activityData] = await Promise.all([
+      const [metricsData, activityData, realtimeData] = await Promise.all([
         dashboardApiService.getDashboardMetrics(userRole),
-        dashboardApiService.getRecentActivity(userRole, authStore.user?.teamId)
-        // TODO: Implement getRealtimeMetrics in dashboardApiService
-        // dashboardApiService.getRealtimeMetrics(userRole, authStore.user?.teamId)
+        dashboardApiService.getRecentActivity(userRole, authStore.user?.teamId),
+        dashboardApiService.getRealtimeMetrics(userRole, authStore.user?.teamId)
       ])
       
       metrics.value = metricsData
       recentActivity.value = activityData
-      // TODO: Set systemHealth from realtimeData when getRealtimeMetrics is implemented
-      systemHealth.value = {
+      systemHealth.value = realtimeData?.systemHealth || {
         status: 'healthy',
         uptime: 99.9,
         responseTime: 150,

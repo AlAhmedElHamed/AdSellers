@@ -233,7 +233,7 @@ class LeadService {
     limit: number
     totalPages: number
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads`, {
       params: options
     })
     
@@ -263,7 +263,7 @@ class LeadService {
   }
 
   async getLead(teamId: string, leadId: string): Promise<Lead> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/${leadId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/${leadId}`)
     
     return {
       ...response.data,
@@ -288,7 +288,7 @@ class LeadService {
   }
 
   async createLead(teamId: string, data: CreateLeadRequest): Promise<Lead> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads`, data)
     
     return {
       ...response.data,
@@ -298,7 +298,7 @@ class LeadService {
   }
 
   async updateLead(teamId: string, leadId: string, data: UpdateLeadRequest): Promise<Lead> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/${leadId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/${leadId}`, data)
     
     return {
       ...response.data,
@@ -310,14 +310,14 @@ class LeadService {
   }
 
   async deleteLead(teamId: string, leadId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/leads/${leadId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/leads/${leadId}`)
   }
 
   async bulkUpdateLeads(teamId: string, leadIds: string[], updates: UpdateLeadRequest): Promise<{
     updated: number
     errors: { leadId: string; error: string }[]
   }> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/bulk`, {
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/bulk`, {
       leadIds,
       updates
     })
@@ -328,7 +328,7 @@ class LeadService {
     deleted: number
     errors: { leadId: string; error: string }[]
   }> {
-    const response = await apiClient.delete(`/api/teams/${teamId}/leads/bulk`, {
+    const response = await apiClient.delete(`/api/v1/teams/${teamId}/leads/bulk`, {
       data: { leadIds }
     })
     return response.data
@@ -340,7 +340,7 @@ class LeadService {
     type: LeadNote['type']
     isPrivate?: boolean
   }): Promise<LeadNote> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/${leadId}/notes`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/${leadId}/notes`, data)
     
     return {
       ...response.data,
@@ -352,7 +352,7 @@ class LeadService {
     content: string
     isPrivate?: boolean
   }): Promise<LeadNote> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/${leadId}/notes/${noteId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/${leadId}/notes/${noteId}`, data)
     
     return {
       ...response.data,
@@ -361,11 +361,11 @@ class LeadService {
   }
 
   async deleteNote(teamId: string, leadId: string, noteId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/leads/${leadId}/notes/${noteId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/leads/${leadId}/notes/${noteId}`)
   }
 
   async addTouchpoint(teamId: string, leadId: string, data: Omit<LeadTouchpoint, 'id' | 'createdBy' | 'createdAt'>): Promise<LeadTouchpoint> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/${leadId}/touchpoints`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/${leadId}/touchpoints`, data)
     
     return {
       ...response.data,
@@ -376,12 +376,12 @@ class LeadService {
 
   // Lead Scoring
   async getLeadScoring(teamId: string, leadId: string): Promise<LeadScoring> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/${leadId}/scoring`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/${leadId}/scoring`)
     return response.data
   }
 
   async updateLeadScore(teamId: string, leadId: string, score: number, reason?: string): Promise<Lead> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/${leadId}/score`, {
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/${leadId}/score`, {
       score,
       reason
     })
@@ -394,29 +394,29 @@ class LeadService {
   }
 
   async getScoringRules(teamId: string): Promise<ScoringRule[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/scoring-rules`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/scoring-rules`)
     return response.data
   }
 
   async createScoringRule(teamId: string, rule: Omit<ScoringRule, 'id'>): Promise<ScoringRule> {
-    const response = await apiClient.post(`/api/teams/${teamId}/scoring-rules`, rule)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/scoring-rules`, rule)
     return response.data
   }
 
   async updateScoringRule(teamId: string, ruleId: string, rule: Partial<ScoringRule>): Promise<ScoringRule> {
-    const response = await apiClient.put(`/api/teams/${teamId}/scoring-rules/${ruleId}`, rule)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/scoring-rules/${ruleId}`, rule)
     return response.data
   }
 
   async deleteScoringRule(teamId: string, ruleId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/scoring-rules/${ruleId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/scoring-rules/${ruleId}`)
   }
 
   async recalculateScores(teamId: string, leadIds?: string[]): Promise<{
     processed: number
     updated: number
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/recalculate-scores`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/recalculate-scores`, {
       leadIds
     })
     return response.data
@@ -427,7 +427,7 @@ class LeadService {
     startDate: Date
     endDate: Date
   }): Promise<LeadAnalytics> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/analytics`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/analytics`, {
       params: dateRange
     })
     
@@ -449,7 +449,7 @@ class LeadService {
     conversionRate: number
     averageTime: number
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/funnel`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/funnel`, {
       params: dateRange
     })
     return response.data
@@ -469,7 +469,7 @@ class LeadService {
     if (data.assignTo) formData.append('assignTo', data.assignTo)
     if (data.tags) formData.append('tags', JSON.stringify(data.tags))
     
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/import`, formData, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/import`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -482,7 +482,7 @@ class LeadService {
     progress: number
     result?: LeadImportResult
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/import/${importId}/status`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/import/${importId}/status`)
     return response.data
   }
 
@@ -490,7 +490,7 @@ class LeadService {
     downloadUrl: string
     expiresAt: Date
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/export`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/export`, data)
     
     return {
       downloadUrl: response.data.downloadUrl,
@@ -504,14 +504,14 @@ class LeadService {
     confidence: number
     source: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/${leadId}/enrich`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/${leadId}/enrich`)
     return response.data
   }
 
   async bulkEnrichLeads(teamId: string, leadIds: string[]): Promise<{
     enrichmentId: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/leads/bulk-enrich`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/leads/bulk-enrich`, {
       leadIds
     })
     return response.data
@@ -526,13 +526,13 @@ class LeadService {
       confidence: number
     }[]
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/leads/enrichment/${enrichmentId}/status`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/leads/enrichment/${enrichmentId}/status`)
     return response.data
   }
 
   // Lead Assignment & Distribution
   async assignLead(teamId: string, leadId: string, userId: string): Promise<Lead> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/${leadId}/assign`, {
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/${leadId}/assign`, {
       userId
     })
     
@@ -547,7 +547,7 @@ class LeadService {
     assigned: number
     errors: { leadId: string; error: string }[]
   }> {
-    const response = await apiClient.put(`/api/teams/${teamId}/leads/bulk-assign`, {
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/leads/bulk-assign`, {
       leadIds,
       userId
     })
@@ -561,7 +561,7 @@ class LeadService {
     assignTo: string
     isActive: boolean
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/assignment-rules`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/assignment-rules`)
     return response.data
   }
 
@@ -576,7 +576,7 @@ class LeadService {
     assignTo: string
     isActive: boolean
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/assignment-rules`, rule)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/assignment-rules`, rule)
     return response.data
   }
 
@@ -586,7 +586,7 @@ class LeadService {
     count: number
     color?: string
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-tags`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-tags`)
     return response.data
   }
 
@@ -594,7 +594,7 @@ class LeadService {
     name: string
     color?: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-tags`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-tags`, {
       name,
       color
     })
@@ -609,7 +609,7 @@ class LeadService {
     isRequired: boolean
     isActive: boolean
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-custom-fields`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-custom-fields`)
     return response.data
   }
 
@@ -626,7 +626,7 @@ class LeadService {
     isRequired: boolean
     isActive: boolean
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-custom-fields`, field)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-custom-fields`, field)
     return response.data
   }
 }

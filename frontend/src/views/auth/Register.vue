@@ -549,7 +549,7 @@ const handleSocialRegister = async (provider: 'google' | 'facebook' | 'linkedin'
     isLoading.value = true
     
     // Get social auth URL from backend
-    const response = await fetch(`/api/auth/social/${provider}`)
+    const response = await fetch(`/api/v1/auth/social/${provider}`)
     const data = await response.json()
     
     if (data.url) {

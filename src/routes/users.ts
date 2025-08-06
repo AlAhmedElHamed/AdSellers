@@ -3,6 +3,7 @@ import { asyncHandler } from '../middleware/errorHandler';
 import { authenticate } from '../middleware/auth';
 import { AuthenticatedRequest } from '../types/auth';
 import { logger } from '../utils/logger';
+import { db as prisma } from '../config/database';
 
 const router = Router();
 
@@ -29,7 +30,7 @@ router.get('/profile', authenticate, asyncHandler(async (req: Request, res: Resp
       firstName: user.name?.split(' ')[0] || '',
       lastName: user.name?.split(' ')[1] || '',
       avatar: user.avatar || null,
-      role: user.primaryRole,
+      primaryRole: user.userRoles?.[0]?.role?.name || 'agency', // Use primaryRole for frontend compatibility
       permissions: user.userRoles?.map(ur => ur.role?.name || '').filter(Boolean) || [],
       emailVerified: !!user.emailVerified,
       emailVerifiedAt: user.emailVerified || null,
@@ -110,7 +111,7 @@ router.put('/profile', authenticate, asyncHandler(async (req: Request, res: Resp
     }
     
     // Update user in database
-    const prisma = req.app.locals.prisma;
+    // Using imported prisma instance
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: updateData,
@@ -184,7 +185,6 @@ router.post('/avatar', authenticate, asyncHandler(async (req: Request, res: Resp
     const avatarUrl = `https://adsellers-avatars.example.com/user-${user.id}-${Date.now()}.jpg`;
     
     // Update user in database
-    const prisma = req.app.locals.prisma;
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -223,7 +223,6 @@ router.get('/teams', authenticate, asyncHandler(async (req: Request, res: Respon
     }
     
     // Get user's team memberships from database
-    const prisma = req.app.locals.prisma;
     const teamMemberships = await prisma.teamMembership.findMany({
       where: { userId: user.id },
       include: {
@@ -277,8 +276,6 @@ router.post('/teams', authenticate, asyncHandler(async (req: Request, res: Respo
         message: 'Team name is required and must be at least 3 characters'
       });
     }
-    
-    const prisma = req.app.locals.prisma;
     
     // Create the team and add the user as owner in a transaction
     const result = await prisma.$transaction(async (tx: any) => {
@@ -356,7 +353,6 @@ router.get('/activities', authenticate, asyncHandler(async (req: Request, res: R
     const offset = (page - 1) * limit;
     
     // Get user activities from database
-    const prisma = req.app.locals.prisma;
     const activities = await prisma.userActivity.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },

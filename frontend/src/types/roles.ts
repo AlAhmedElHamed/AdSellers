@@ -97,11 +97,11 @@ export const ROLE_COLORS: Record<UserRole, string> = {
 
 // Dashboard Routes for Each Role
 export const ROLE_DASHBOARD_ROUTES: Record<UserRole, string> = {
-  [USER_ROLES.SUPER_ADMIN]: '/dashboard/super-admin',
+  [USER_ROLES.SUPER_ADMIN]: '/superadmin/dashboard',
   [USER_ROLES.ADMIN]: '/admin/dashboard',
-  [USER_ROLES.TECH_SUPPORT]: '/dashboard/tech-support',
-  [USER_ROLES.AGENCY]: '/agency',
-  [USER_ROLES.MEDIA_BUYER]: '/dashboard/media-buyer'
+  [USER_ROLES.TECH_SUPPORT]: '/support/dashboard',
+  [USER_ROLES.AGENCY]: '/agency/dashboard',
+  [USER_ROLES.MEDIA_BUYER]: '/mediabuyer/dashboard'
 };
 
 // Role-based permission mappings

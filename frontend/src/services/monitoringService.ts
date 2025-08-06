@@ -695,7 +695,7 @@ export class MonitoringService {
     this.registerHealthCheck('api', async () => {
       try {
         const start = Date.now()
-        const response = await fetch('/api/health', { method: 'HEAD' })
+        const response = await fetch('/api/v1/health', { method: 'HEAD' })
         const responseTime = Date.now() - start
         
         return {

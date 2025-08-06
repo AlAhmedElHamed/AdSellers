@@ -150,7 +150,7 @@ class NotificationCenterService {
   connectToNotifications(userId: string): void {
     if (this.eventSource?.readyState === EventSource.OPEN) return
 
-    const url = `${process.env.VUE_APP_API_URL}/api/notifications/stream/${userId}`
+    const url = `${process.env.VUE_APP_API_URL}/api/v1/notifications/stream/${userId}`
     this.eventSource = new EventSource(url)
 
     this.eventSource.onopen = () => {
@@ -227,11 +227,11 @@ class NotificationCenterService {
       }
     }
 
-    return this.api.get<PaginatedResponse<Notification>>(`/api/notifications?${params}`)
+    return this.api.get<PaginatedResponse<Notification>>(`/api/v1/notifications?${params}`)
   }
 
   async getNotification(id: string): Promise<Notification> {
-    return this.api.get<Notification>(`/api/notifications/${id}`)
+    return this.api.get<Notification>(`/api/v1/notifications/${id}`)
   }
 
   async createNotification(data: {
@@ -247,103 +247,103 @@ class NotificationCenterService {
     channels?: string[]
     expiresAt?: string
   }): Promise<Notification> {
-    return this.api.post<Notification>('/api/notifications', data)
+    return this.api.post<Notification>('/api/v1/notifications', data)
   }
 
   async markAsRead(id: string): Promise<void> {
-    await this.api.patch(`/api/notifications/${id}/read`)
+    await this.api.patch(`/api/v1/notifications/${id}/read`)
   }
 
   async markAsUnread(id: string): Promise<void> {
-    await this.api.patch(`/api/notifications/${id}/unread`)
+    await this.api.patch(`/api/v1/notifications/${id}/unread`)
   }
 
   async markAllAsRead(filter?: NotificationFilter): Promise<void> {
-    await this.api.patch('/api/notifications/read-all', { filter })
+    await this.api.patch('/api/v1/notifications/read-all', { filter })
   }
 
   async pinNotification(id: string): Promise<void> {
-    await this.api.patch(`/api/notifications/${id}/pin`)
+    await this.api.patch(`/api/v1/notifications/${id}/pin`)
   }
 
   async unpinNotification(id: string): Promise<void> {
-    await this.api.patch(`/api/notifications/${id}/unpin`)
+    await this.api.patch(`/api/v1/notifications/${id}/unpin`)
   }
 
   async deleteNotification(id: string): Promise<void> {
-    await this.api.delete(`/api/notifications/${id}`)
+    await this.api.delete(`/api/v1/notifications/${id}`)
   }
 
   async deleteAllRead(): Promise<void> {
-    await this.api.delete('/api/notifications/read')
+    await this.api.delete('/api/v1/notifications/read')
   }
 
   async snoozeNotification(id: string, until: string): Promise<void> {
-    await this.api.patch(`/api/notifications/${id}/snooze`, { until })
+    await this.api.patch(`/api/v1/notifications/${id}/snooze`, { until })
   }
 
   // Bulk Operations
   async bulkMarkAsRead(ids: string[]): Promise<void> {
-    await this.api.patch('/api/notifications/bulk/read', { ids })
+    await this.api.patch('/api/v1/notifications/bulk/read', { ids })
   }
 
   async bulkMarkAsUnread(ids: string[]): Promise<void> {
-    await this.api.patch('/api/notifications/bulk/unread', { ids })
+    await this.api.patch('/api/v1/notifications/bulk/unread', { ids })
   }
 
   async bulkDelete(ids: string[]): Promise<void> {
-    await this.api.delete('/api/notifications/bulk', { data: { ids } })
+    await this.api.delete('/api/v1/notifications/bulk', { data: { ids } })
   }
 
   async bulkPin(ids: string[]): Promise<void> {
-    await this.api.patch('/api/notifications/bulk/pin', { ids })
+    await this.api.patch('/api/v1/notifications/bulk/pin', { ids })
   }
 
   async bulkUnpin(ids: string[]): Promise<void> {
-    await this.api.patch('/api/notifications/bulk/unpin', { ids })
+    await this.api.patch('/api/v1/notifications/bulk/unpin', { ids })
   }
 
   // Templates
   async getTemplates(): Promise<NotificationTemplate[]> {
-    return this.api.get<NotificationTemplate[]>('/api/notifications/templates')
+    return this.api.get<NotificationTemplate[]>('/api/v1/notifications/templates')
   }
 
   async getTemplate(id: string): Promise<NotificationTemplate> {
-    return this.api.get<NotificationTemplate>(`/api/notifications/templates/${id}`)
+    return this.api.get<NotificationTemplate>(`/api/v1/notifications/templates/${id}`)
   }
 
   async createTemplate(data: Omit<NotificationTemplate, 'id' | 'createdAt' | 'updatedAt'>): Promise<NotificationTemplate> {
-    return this.api.post<NotificationTemplate>('/api/notifications/templates', data)
+    return this.api.post<NotificationTemplate>('/api/v1/notifications/templates', data)
   }
 
   async updateTemplate(id: string, data: Partial<NotificationTemplate>): Promise<NotificationTemplate> {
-    return this.api.patch<NotificationTemplate>(`/api/notifications/templates/${id}`, data)
+    return this.api.patch<NotificationTemplate>(`/api/v1/notifications/templates/${id}`, data)
   }
 
   async deleteTemplate(id: string): Promise<void> {
-    await this.api.delete(`/api/notifications/templates/${id}`)
+    await this.api.delete(`/api/v1/notifications/templates/${id}`)
   }
 
   async testTemplate(id: string, variables?: Record<string, any>): Promise<void> {
-    await this.api.post(`/api/notifications/templates/${id}/test`, { variables })
+    await this.api.post(`/api/v1/notifications/templates/${id}/test`, { variables })
   }
 
   // Preferences
   async getPreferences(): Promise<NotificationPreference[]> {
-    return this.api.get<NotificationPreference[]>('/api/notifications/preferences')
+    return this.api.get<NotificationPreference[]>('/api/v1/notifications/preferences')
   }
 
   async updatePreferences(preferences: Partial<NotificationPreference>[]): Promise<NotificationPreference[]> {
-    return this.api.patch<NotificationPreference[]>('/api/notifications/preferences', { preferences })
+    return this.api.patch<NotificationPreference[]>('/api/v1/notifications/preferences', { preferences })
   }
 
   async resetPreferences(): Promise<NotificationPreference[]> {
-    return this.api.post<NotificationPreference[]>('/api/notifications/preferences/reset')
+    return this.api.post<NotificationPreference[]>('/api/v1/notifications/preferences/reset')
   }
 
   // Bulk Notifications
   async sendBulkNotification(request: BulkNotificationRequest): Promise<{ jobId: string; estimatedCount: number }> {
-    return this.api.post('/api/notifications/bulk/send', request)
+    return this.api.post('/api/v1/notifications/bulk/send', request)
   }
 
   async getBulkJobStatus(jobId: string): Promise<{
@@ -354,7 +354,7 @@ class NotificationCenterService {
     failed: number
     errors?: string[]
   }> {
-    return this.api.get(`/api/notifications/bulk/jobs/${jobId}`)
+    return this.api.get(`/api/v1/notifications/bulk/jobs/${jobId}`)
   }
 
   // Statistics
@@ -370,15 +370,15 @@ class NotificationCenterService {
       if (filter.type?.length) params.append('type', filter.type.join(','))
     }
 
-    return this.api.get<NotificationStats>(`/api/notifications/stats?${params}`)
+    return this.api.get<NotificationStats>(`/api/v1/notifications/stats?${params}`)
   }
 
   async getEngagementStats(period: string = '30d'): Promise<any> {
-    return this.api.get(`/api/notifications/engagement?period=${period}`)
+    return this.api.get(`/api/v1/notifications/engagement?period=${period}`)
   }
 
   async getDeliveryReport(period: string = '30d'): Promise<any> {
-    return this.api.get(`/api/notifications/delivery-report?period=${period}`)
+    return this.api.get(`/api/v1/notifications/delivery-report?period=${period}`)
   }
 
   // Search
@@ -391,7 +391,7 @@ class NotificationCenterService {
       if (filters.priority?.length) params.append('priority', filters.priority.join(','))
     }
 
-    return this.api.get<Notification[]>(`/api/notifications/search?${params}`)
+    return this.api.get<Notification[]>(`/api/v1/notifications/search?${params}`)
   }
 
   // Export
@@ -407,7 +407,7 @@ class NotificationCenterService {
       }
     }
 
-    await this.api.download(`/api/notifications/export?${params}`)
+    await this.api.download(`/api/v1/notifications/export?${params}`)
   }
 
   // Push Notifications (Browser)
@@ -442,7 +442,7 @@ class NotificationCenterService {
         applicationServerKey: process.env.VUE_APP_VAPID_PUBLIC_KEY
       })
 
-      await this.api.post('/api/notifications/push/subscribe', {
+      await this.api.post('/api/v1/notifications/push/subscribe', {
         subscription: subscription.toJSON()
       })
     } catch (error) {
@@ -459,7 +459,7 @@ class NotificationCenterService {
         const subscription = await registration.pushManager.getSubscription()
         if (subscription) {
           await subscription.unsubscribe()
-          await this.api.delete('/api/notifications/push/unsubscribe')
+          await this.api.delete('/api/v1/notifications/push/unsubscribe')
         }
       }
     } catch (error) {

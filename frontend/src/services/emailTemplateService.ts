@@ -109,64 +109,64 @@ class EmailTemplateService {
       total: number
       page: number
       limit: number
-    }>('/api/email-templates', { params })
+    }>('/api/v1/email-templates', { params })
   }
 
   async getEmailTemplate(id: string): Promise<EmailTemplate> {
-    return await this.api.get<EmailTemplate>(`/api/email-templates/${id}`)
+    return await this.api.get<EmailTemplate>(`/api/v1/email-templates/${id}`)
   }
 
   async createEmailTemplate(template: Omit<EmailTemplate, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>): Promise<EmailTemplate> {
-    return await this.api.post<EmailTemplate>('/api/email-templates', template)
+    return await this.api.post<EmailTemplate>('/api/v1/email-templates', template)
   }
 
   async updateEmailTemplate(id: string, template: Partial<EmailTemplate>): Promise<EmailTemplate> {
-    return await this.api.put<EmailTemplate>(`/api/email-templates/${id}`, template)
+    return await this.api.put<EmailTemplate>(`/api/v1/email-templates/${id}`, template)
   }
 
   async deleteEmailTemplate(id: string): Promise<void> {
-    await this.api.delete(`/api/email-templates/${id}`)
+    await this.api.delete(`/api/v1/email-templates/${id}`)
   }
 
   async duplicateEmailTemplate(id: string, name: string): Promise<EmailTemplate> {
-    return await this.api.post<EmailTemplate>(`/api/email-templates/${id}/duplicate`, { name })
+    return await this.api.post<EmailTemplate>(`/api/v1/email-templates/${id}/duplicate`, { name })
   }
 
   async setDefaultTemplate(id: string, category: string): Promise<void> {
-    await this.api.post(`/api/email-templates/${id}/set-default`, { category })
+    await this.api.post(`/api/v1/email-templates/${id}/set-default`, { category })
   }
 
   // Template Categories
   async getTemplateCategories(): Promise<EmailTemplateCategory[]> {
-    return await this.api.get<EmailTemplateCategory[]>('/api/email-template-categories')
+    return await this.api.get<EmailTemplateCategory[]>('/api/v1/email-template-categories')
   }
 
   async createTemplateCategory(category: Omit<EmailTemplateCategory, 'id' | 'templateCount'>): Promise<EmailTemplateCategory> {
-    return await this.api.post<EmailTemplateCategory>('/api/email-template-categories', category)
+    return await this.api.post<EmailTemplateCategory>('/api/v1/email-template-categories', category)
   }
 
   async updateTemplateCategory(id: string, category: Partial<EmailTemplateCategory>): Promise<EmailTemplateCategory> {
-    return await this.api.put<EmailTemplateCategory>(`/api/email-template-categories/${id}`, category)
+    return await this.api.put<EmailTemplateCategory>(`/api/v1/email-template-categories/${id}`, category)
   }
 
   async deleteTemplateCategory(id: string): Promise<void> {
-    await this.api.delete(`/api/email-template-categories/${id}`)
+    await this.api.delete(`/api/v1/email-template-categories/${id}`)
   }
 
   // Template Preview and Testing
   async previewTemplate(id: string, variables: Record<string, any> = {}): Promise<EmailPreview> {
-    return await this.api.post<EmailPreview>(`/api/email-templates/${id}/preview`, { variables })
+    return await this.api.post<EmailPreview>(`/api/v1/email-templates/${id}/preview`, { variables })
   }
 
   async sendTestEmail(id: string, data: {
     recipients: string[]
     variables?: Record<string, any>
   }): Promise<void> {
-    await this.api.post(`/api/email-templates/${id}/test`, data)
+    await this.api.post(`/api/v1/email-templates/${id}/test`, data)
   }
 
   async generatePreviewImage(id: string): Promise<{ imageUrl: string }> {
-    return await this.api.post<{ imageUrl: string }>(`/api/email-templates/${id}/preview-image`)
+    return await this.api.post<{ imageUrl: string }>(`/api/v1/email-templates/${id}/preview-image`)
   }
 
   // Email Campaigns
@@ -187,35 +187,35 @@ class EmailTemplateService {
       total: number
       page: number
       limit: number
-    }>('/api/email-campaigns', { params })
+    }>('/api/v1/email-campaigns', { params })
   }
 
   async getEmailCampaign(id: string): Promise<EmailCampaign> {
-    return await this.api.get<EmailCampaign>(`/api/email-campaigns/${id}`)
+    return await this.api.get<EmailCampaign>(`/api/v1/email-campaigns/${id}`)
   }
 
   async createEmailCampaign(campaign: Omit<EmailCampaign, 'id' | 'stats' | 'createdAt' | 'updatedAt'>): Promise<EmailCampaign> {
-    return await this.api.post<EmailCampaign>('/api/email-campaigns', campaign)
+    return await this.api.post<EmailCampaign>('/api/v1/email-campaigns', campaign)
   }
 
   async updateEmailCampaign(id: string, campaign: Partial<EmailCampaign>): Promise<EmailCampaign> {
-    return await this.api.put<EmailCampaign>(`/api/email-campaigns/${id}`, campaign)
+    return await this.api.put<EmailCampaign>(`/api/v1/email-campaigns/${id}`, campaign)
   }
 
   async deleteEmailCampaign(id: string): Promise<void> {
-    await this.api.delete(`/api/email-campaigns/${id}`)
+    await this.api.delete(`/api/v1/email-campaigns/${id}`)
   }
 
   async sendEmailCampaign(id: string): Promise<void> {
-    await this.api.post(`/api/email-campaigns/${id}/send`)
+    await this.api.post(`/api/v1/email-campaigns/${id}/send`)
   }
 
   async scheduleEmailCampaign(id: string, scheduledAt: string): Promise<EmailCampaign> {
-    return await this.api.post<EmailCampaign>(`/api/email-campaigns/${id}/schedule`, { scheduledAt })
+    return await this.api.post<EmailCampaign>(`/api/v1/email-campaigns/${id}/schedule`, { scheduledAt })
   }
 
   async cancelEmailCampaign(id: string): Promise<EmailCampaign> {
-    return await this.api.post<EmailCampaign>(`/api/email-campaigns/${id}/cancel`)
+    return await this.api.post<EmailCampaign>(`/api/v1/email-campaigns/${id}/cancel`)
   }
 
   // Direct Email Sending
@@ -231,7 +231,7 @@ class EmailTemplateService {
     replyTo?: string
     subject?: string
   }): Promise<void> {
-    await this.api.post('/api/emails/send', data)
+    await this.api.post('/api/v1/emails/send', data)
   }
 
   async sendBulkEmails(emails: Array<{
@@ -240,16 +240,16 @@ class EmailTemplateService {
     variables?: Record<string, any>
     subject?: string
   }>): Promise<{ success: number; failed: number }> {
-    return await this.api.post<{ success: number; failed: number }>('/api/emails/bulk-send', { emails })
+    return await this.api.post<{ success: number; failed: number }>('/api/v1/emails/bulk-send', { emails })
   }
 
   // Template Variables
   async getTemplateVariables(templateId: string): Promise<TemplateVariable[]> {
-    return await this.api.get<TemplateVariable[]>(`/api/email-templates/${templateId}/variables`)
+    return await this.api.get<TemplateVariable[]>(`/api/v1/email-templates/${templateId}/variables`)
   }
 
   async updateTemplateVariables(templateId: string, variables: TemplateVariable[]): Promise<void> {
-    await this.api.put(`/api/email-templates/${templateId}/variables`, { variables })
+    await this.api.put(`/api/v1/email-templates/${templateId}/variables`, { variables })
   }
 
   async validateTemplateVariables(templateId: string, variables: Record<string, any>): Promise<{
@@ -265,12 +265,12 @@ class EmailTemplateService {
         variable: string
         message: string
       }>
-    }>(`/api/email-templates/${templateId}/validate-variables`, { variables })
+    }>(`/api/v1/email-templates/${templateId}/validate-variables`, { variables })
   }
 
   // Statistics and Analytics
   async getEmailStats(): Promise<EmailStats> {
-    return await this.api.get<EmailStats>('/api/emails/stats')
+    return await this.api.get<EmailStats>('/api/v1/emails/stats')
   }
 
   async getTemplateStats(templateId: string): Promise<{
@@ -286,7 +286,7 @@ class EmailTemplateService {
       clicked: number
     }>
   }> {
-    return await this.api.get(`/api/email-templates/${templateId}/stats`)
+    return await this.api.get(`/api/v1/email-templates/${templateId}/stats`)
   }
 
   async getCampaignStats(campaignId: string): Promise<EmailCampaign['stats'] & {
@@ -305,7 +305,7 @@ class EmailTemplateService {
       clicks: number
     }>
   }> {
-    return await this.api.get(`/api/email-campaigns/${campaignId}/stats`)
+    return await this.api.get(`/api/v1/email-campaigns/${campaignId}/stats`)
   }
 
   // Template Processing
@@ -337,7 +337,7 @@ class EmailTemplateService {
 
   // Template Import/Export
   async exportTemplate(id: string, format: 'html' | 'json' | 'mjml'): Promise<Blob> {
-    const response = await this.api.get(`/api/email-templates/${id}/export`, {
+    const response = await this.api.get(`/api/v1/email-templates/${id}/export`, {
       params: { format },
       responseType: 'blob'
     })
@@ -351,7 +351,7 @@ class EmailTemplateService {
       formData.append('category', category)
     }
 
-    return await this.api.post<EmailTemplate>('/api/email-templates/import', formData, {
+    return await this.api.post<EmailTemplate>('/api/v1/email-templates/import', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -359,7 +359,7 @@ class EmailTemplateService {
   }
 
   async exportTemplates(templateIds: string[], format: 'zip' | 'json'): Promise<Blob> {
-    const response = await this.api.post('/api/email-templates/bulk-export', {
+    const response = await this.api.post('/api/v1/email-templates/bulk-export', {
       templateIds,
       format
     }, {
@@ -377,7 +377,7 @@ class EmailTemplateService {
     thumbnail: string
     variables: string[]
   }>> {
-    return await this.api.get('/api/email-template-blocks')
+    return await this.api.get('/api/v1/email-template-blocks')
   }
 
   async saveTemplateBlock(block: {
@@ -386,7 +386,7 @@ class EmailTemplateService {
     htmlContent: string
     variables: string[]
   }): Promise<void> {
-    await this.api.post('/api/email-template-blocks', block)
+    await this.api.post('/api/v1/email-template-blocks', block)
   }
 
   // A/B Testing
@@ -420,7 +420,7 @@ class EmailTemplateService {
       }
     }
   }> {
-    return await this.api.post('/api/email-ab-tests', data)
+    return await this.api.post('/api/v1/email-ab-tests', data)
   }
 
   async getABTests(): Promise<Array<{
@@ -430,7 +430,7 @@ class EmailTemplateService {
     createdAt: string
     completedAt?: string
   }>> {
-    return await this.api.get('/api/email-ab-tests')
+    return await this.api.get('/api/v1/email-ab-tests')
   }
 
   async getABTestResults(testId: string): Promise<{
@@ -457,7 +457,7 @@ class EmailTemplateService {
       }
     }
   }> {
-    return await this.api.get(`/api/email-ab-tests/${testId}/results`)
+    return await this.api.get(`/api/v1/email-ab-tests/${testId}/results`)
   }
 
   // Unsubscribe Management
@@ -467,15 +467,15 @@ class EmailTemplateService {
     reason?: string
     campaignId?: string
   }>> {
-    return await this.api.get('/api/email-unsubscribes')
+    return await this.api.get('/api/v1/email-unsubscribes')
   }
 
   async addToUnsubscribeList(emails: string[]): Promise<void> {
-    await this.api.post('/api/email-unsubscribes', { emails })
+    await this.api.post('/api/v1/email-unsubscribes', { emails })
   }
 
   async removeFromUnsubscribeList(emails: string[]): Promise<void> {
-    await this.api.delete('/api/email-unsubscribes', { data: { emails } })
+    await this.api.delete('/api/v1/email-unsubscribes', { data: { emails } })
   }
 
   // Email Validation
@@ -486,7 +486,7 @@ class EmailTemplateService {
       reason: string
     }>
   }> {
-    return await this.api.post('/api/emails/validate', { emails })
+    return await this.api.post('/api/v1/emails/validate', { emails })
   }
 
   async cleanEmailList(emails: string[]): Promise<{
@@ -496,7 +496,7 @@ class EmailTemplateService {
       reason: string
     }>
   }> {
-    return await this.api.post('/api/emails/clean', { emails })
+    return await this.api.post('/api/v1/emails/clean', { emails })
   }
 }
 

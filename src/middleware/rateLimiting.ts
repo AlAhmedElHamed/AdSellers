@@ -57,34 +57,34 @@ class RateLimitingService {
   // Endpoint-specific rate limits
   private readonly endpointLimits: { [key: string]: RateLimitConfig } = {
     '/api/ai/analyze': {
-      points: 10, // 10 AI analyses
+      points: process.env.NODE_ENV === 'development' ? 1000 : 10, // 1000 in dev, 10 in prod
       duration: 3600, // per hour
-      blockDuration: 3600,
+      blockDuration: process.env.NODE_ENV === 'development' ? 60 : 3600, // 1 min in dev, 1 hour in prod
     },
     '/api/ai/recommendations': {
-      points: 20, // 20 recommendations
+      points: process.env.NODE_ENV === 'development' ? 1000 : 20, // 1000 in dev, 20 in prod
       duration: 3600, // per hour
-      blockDuration: 1800,
+      blockDuration: process.env.NODE_ENV === 'development' ? 60 : 1800, // 1 min in dev, 30 min in prod
     },
     '/api/campaigns/create': {
-      points: 5, // 5 campaign creations
+      points: process.env.NODE_ENV === 'development' ? 1000 : 5, // 1000 in dev, 5 in prod
       duration: 3600, // per hour
-      blockDuration: 3600,
+      blockDuration: process.env.NODE_ENV === 'development' ? 60 : 3600, // 1 min in dev, 1 hour in prod
     },
     '/api/leads/import': {
-      points: 3, // 3 lead imports
+      points: process.env.NODE_ENV === 'development' ? 1000 : 3, // 1000 in dev, 3 in prod
       duration: 3600, // per hour
-      blockDuration: 7200,
+      blockDuration: process.env.NODE_ENV === 'development' ? 60 : 7200, // 1 min in dev, 2 hours in prod
     },
     '/api/auth/login': {
-      points: 5, // 5 login attempts
-      duration: 900, // per 15 minutes
-      blockDuration: 1800, // block for 30 minutes
+      points: process.env.NODE_ENV === 'development' ? 1000 : 5, // 1000 login attempts in dev, 5 in prod
+      duration: process.env.NODE_ENV === 'development' ? 3600 : 900, // per hour in dev, per 15 min in prod
+      blockDuration: process.env.NODE_ENV === 'development' ? 10 : 1800, // 10 seconds in dev, 30 min in prod
     },
     '/api/auth/register': {
-      points: 3, // 3 registration attempts
+      points: process.env.NODE_ENV === 'development' ? 1000 : 3, // 1000 in dev, 3 in prod
       duration: 3600, // per hour
-      blockDuration: 3600,
+      blockDuration: process.env.NODE_ENV === 'development' ? 60 : 3600, // 1 min in dev, 1 hour in prod
     },
   };
 

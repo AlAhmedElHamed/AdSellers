@@ -9,7 +9,7 @@ export const techSupportNavigation: NavigationGroup[] = [
         id: 'overview',
         label: 'Overview',
         icon: 'cilSpeedometer',
-        route: '/tech-support/dashboard',
+        route: '/support/dashboard',
         description: 'Support overview and metrics',
         permissions: ['tech_support.dashboard.view']
       }
@@ -25,21 +25,21 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'tickets-active',
         label: 'Active Tickets',
-        route: '/tech-support/tickets/active',
+        route: '/support/tickets/active',
         description: 'Currently open support tickets',
         permissions: ['tech_support.tickets.view']
       },
       {
         id: 'tickets-assigned',
         label: 'My Tickets',
-        route: '/tech-support/tickets/assigned',
+        route: '/support/tickets/assigned',
         description: 'Tickets assigned to me',
         permissions: ['tech_support.tickets.view']
       },
       {
         id: 'tickets-pending',
         label: 'Pending Review',
-        route: '/tech-support/tickets/pending',
+        route: '/support/tickets/pending',
         description: 'Tickets awaiting review',
         permissions: ['tech_support.tickets.view'],
         badge: { text: '5', variant: 'warning' }
@@ -47,7 +47,7 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'tickets-escalated',
         label: 'Escalated',
-        route: '/tech-support/tickets/escalated',
+        route: '/support/tickets/escalated',
         description: 'Escalated support tickets',
         permissions: ['tech_support.tickets.view'],
         badge: { text: '2', variant: 'danger' }
@@ -55,14 +55,14 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'tickets-resolved',
         label: 'Resolved',
-        route: '/tech-support/tickets/resolved',
+        route: '/support/tickets/resolved',
         description: 'Recently resolved tickets',
         permissions: ['tech_support.tickets.view']
       },
       {
         id: 'tickets-create',
         label: 'Create Ticket',
-        route: '/tech-support/tickets/create',
+        route: '/support/tickets/create',
         description: 'Create new support ticket',
         permissions: ['tech_support.tickets.create']
       }
@@ -78,28 +78,28 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'kb-articles',
         label: 'Articles',
-        route: '/tech-support/knowledge-base/articles',
+        route: '/support/knowledge-base/articles',
         description: 'Browse knowledge base articles',
         permissions: ['tech_support.knowledge_base.view']
       },
       {
         id: 'kb-categories',
         label: 'Categories',
-        route: '/tech-support/knowledge-base/categories',
+        route: '/support/knowledge-base/categories',
         description: 'Article categories',
         permissions: ['tech_support.knowledge_base.view']
       },
       {
         id: 'kb-search',
         label: 'Search',
-        route: '/tech-support/knowledge-base/search',
+        route: '/support/knowledge-base/search',
         description: 'Search knowledge base',
         permissions: ['tech_support.knowledge_base.view']
       },
       {
         id: 'kb-create',
         label: 'Create Article',
-        route: '/tech-support/knowledge-base/create',
+        route: '/support/knowledge-base/create',
         description: 'Create new knowledge base article',
         permissions: ['tech_support.knowledge_base.create']
       }
@@ -115,28 +115,28 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'user-accounts',
         label: 'User Accounts',
-        route: '/tech-support/users/accounts',
+        route: '/support/users/accounts',
         description: 'Manage user accounts',
         permissions: ['tech_support.users.view']
       },
       {
         id: 'user-permissions',
         label: 'Permissions',
-        route: '/tech-support/users/permissions',
+        route: '/support/users/permissions',
         description: 'User permissions and roles',
         permissions: ['tech_support.users.permissions']
       },
       {
         id: 'user-sessions',
         label: 'Active Sessions',
-        route: '/tech-support/users/sessions',
+        route: '/support/users/sessions',
         description: 'Monitor active user sessions',
         permissions: ['tech_support.users.sessions']
       },
       {
         id: 'user-password-reset',
         label: 'Password Resets',
-        route: '/tech-support/users/password-resets',
+        route: '/support/users/password-resets',
         description: 'Handle password reset requests',
         permissions: ['tech_support.users.password_reset']
       }
@@ -152,28 +152,28 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'system-health',
         label: 'System Health',
-        route: '/tech-support/monitoring/health',
+        route: '/support/monitoring/health',
         description: 'Overall system health status',
         permissions: ['tech_support.monitoring.view']
       },
       {
         id: 'system-logs',
         label: 'System Logs',
-        route: '/tech-support/monitoring/logs',
+        route: '/support/monitoring/logs',
         description: 'View and analyze system logs',
         permissions: ['tech_support.monitoring.logs']
       },
       {
         id: 'performance-metrics',
         label: 'Performance',
-        route: '/tech-support/monitoring/performance',
+        route: '/support/monitoring/performance',
         description: 'System performance metrics',
         permissions: ['tech_support.monitoring.performance']
       },
       {
         id: 'alerts',
         label: 'Alerts',
-        route: '/tech-support/monitoring/alerts',
+        route: '/support/monitoring/alerts',
         description: 'System alerts and notifications',
         permissions: ['tech_support.monitoring.alerts'],
         badge: { text: '3', variant: 'warning' }
@@ -190,7 +190,7 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'escalations-pending',
         label: 'Pending',
-        route: '/tech-support/escalations/pending',
+        route: '/support/escalations/pending',
         description: 'Pending escalations',
         permissions: ['tech_support.escalations.view'],
         badge: { text: '2', variant: 'danger' }
@@ -198,21 +198,21 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'escalations-in-progress',
         label: 'In Progress',
-        route: '/tech-support/escalations/in-progress',
+        route: '/support/escalations/in-progress',
         description: 'Escalations being handled',
         permissions: ['tech_support.escalations.view']
       },
       {
         id: 'escalations-resolved',
         label: 'Resolved',
-        route: '/tech-support/escalations/resolved',
+        route: '/support/escalations/resolved',
         description: 'Resolved escalations',
         permissions: ['tech_support.escalations.view']
       },
       {
         id: 'escalations-create',
         label: 'Create Escalation',
-        route: '/tech-support/escalations/create',
+        route: '/support/escalations/create',
         description: 'Escalate an issue',
         permissions: ['tech_support.escalations.create']
       }
@@ -228,21 +228,21 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'live-chat',
         label: 'Live Chat',
-        route: '/tech-support/communication/chat',
+        route: '/support/communication/chat',
         description: 'Live chat support',
         permissions: ['tech_support.communication.chat']
       },
       {
         id: 'email-support',
         label: 'Email Support',
-        route: '/tech-support/communication/email',
+        route: '/support/communication/email',
         description: 'Email support management',
         permissions: ['tech_support.communication.email']
       },
       {
         id: 'announcements',
         label: 'Announcements',
-        route: '/tech-support/communication/announcements',
+        route: '/support/communication/announcements',
         description: 'System announcements',
         permissions: ['tech_support.communication.announcements']
       }
@@ -258,21 +258,21 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'diagnostics',
         label: 'Diagnostics',
-        route: '/tech-support/tools/diagnostics',
+        route: '/support/tools/diagnostics',
         description: 'System diagnostic tools',
         permissions: ['tech_support.tools.diagnostics']
       },
       {
         id: 'maintenance',
         label: 'Maintenance',
-        route: '/tech-support/tools/maintenance',
+        route: '/support/tools/maintenance',
         description: 'System maintenance tools',
         permissions: ['tech_support.tools.maintenance']
       },
       {
         id: 'backup-recovery',
         label: 'Backup & Recovery',
-        route: '/tech-support/tools/backup',
+        route: '/support/tools/backup',
         description: 'Backup and recovery tools',
         permissions: ['tech_support.tools.backup']
       }
@@ -288,21 +288,21 @@ export const techSupportNavigation: NavigationGroup[] = [
       {
         id: 'ticket-analytics',
         label: 'Ticket Analytics',
-        route: '/tech-support/reports/tickets',
+        route: '/support/reports/tickets',
         description: 'Support ticket analytics',
         permissions: ['tech_support.reports.view']
       },
       {
         id: 'performance-reports',
         label: 'Performance Reports',
-        route: '/tech-support/reports/performance',
+        route: '/support/reports/performance',
         description: 'Support team performance',
         permissions: ['tech_support.reports.view']
       },
       {
         id: 'user-activity',
         label: 'User Activity',
-        route: '/tech-support/reports/user-activity',
+        route: '/support/reports/user-activity',
         description: 'User activity reports',
         permissions: ['tech_support.reports.view']
       }
@@ -315,7 +315,7 @@ export const techSupportQuickActions: QuickAction[] = [
     id: 'create-ticket',
     label: 'Create Ticket',
     icon: 'cilPlus',
-    route: '/tech-support/tickets/create',
+    route: '/support/tickets/create',
     description: 'Create new support ticket',
     permissions: ['tech_support.tickets.create']
   },
@@ -323,7 +323,7 @@ export const techSupportQuickActions: QuickAction[] = [
     id: 'escalate-issue',
     label: 'Escalate Issue',
     icon: 'cilWarning',
-    route: '/tech-support/escalations/create',
+    route: '/support/escalations/create',
     description: 'Escalate critical issue',
     permissions: ['tech_support.escalations.create']
   },
@@ -331,7 +331,7 @@ export const techSupportQuickActions: QuickAction[] = [
     id: 'system-health',
     label: 'System Health',
     icon: 'cilMonitor',
-    route: '/tech-support/monitoring/health',
+    route: '/support/monitoring/health',
     description: 'Check system health',
     permissions: ['tech_support.monitoring.view']
   },
@@ -339,7 +339,7 @@ export const techSupportQuickActions: QuickAction[] = [
     id: 'knowledge-search',
     label: 'Search KB',
     icon: 'cilMagnifyingGlass',
-    route: '/tech-support/knowledge-base/search',
+    route: '/support/knowledge-base/search',
     description: 'Search knowledge base',
     permissions: ['tech_support.knowledge_base.view']
   }
@@ -353,7 +353,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['tech_support.dashboard.view'],
     config: {
-      endpoint: '/api/tech-support/metrics/active-tickets',
+      endpoint: '/api/v1/support/metrics/active-tickets',
       refreshInterval: 30000
     }
   },
@@ -364,7 +364,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['tech_support.dashboard.view'],
     config: {
-      endpoint: '/api/tech-support/metrics/response-time',
+      endpoint: '/api/v1/support/metrics/response-time',
       refreshInterval: 60000
     }
   },
@@ -375,7 +375,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['tech_support.escalations.view'],
     config: {
-      endpoint: '/api/tech-support/metrics/escalations',
+      endpoint: '/api/v1/support/metrics/escalations',
       refreshInterval: 30000
     }
   },
@@ -386,7 +386,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['tech_support.monitoring.alerts'],
     config: {
-      endpoint: '/api/tech-support/metrics/alerts',
+      endpoint: '/api/v1/support/metrics/alerts',
       refreshInterval: 15000
     }
   },
@@ -397,7 +397,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['tech_support.reports.view'],
     config: {
-      endpoint: '/api/tech-support/charts/ticket-trends',
+      endpoint: '/api/v1/support/charts/ticket-trends',
       chartType: 'line',
       refreshInterval: 300000
     }
@@ -409,7 +409,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['tech_support.reports.view'],
     config: {
-      endpoint: '/api/tech-support/charts/resolution-stats',
+      endpoint: '/api/v1/support/charts/resolution-stats',
       chartType: 'doughnut',
       refreshInterval: 300000
     }
@@ -421,7 +421,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'large',
     permissions: ['tech_support.tickets.view'],
     config: {
-      endpoint: '/api/tech-support/tickets/recent',
+      endpoint: '/api/v1/support/tickets/recent',
       limit: 10,
       refreshInterval: 60000
     }
@@ -433,7 +433,7 @@ export const techSupportWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['tech_support.monitoring.view'],
     config: {
-      endpoint: '/api/tech-support/system/status',
+      endpoint: '/api/v1/support/system/status',
       refreshInterval: 30000
     }
   }

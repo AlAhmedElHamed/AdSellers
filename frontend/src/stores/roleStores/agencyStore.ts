@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { User } from '@/types/auth'
-import { dashboardApiService } from '@/services/dashboardApiService'
+import DashboardApiService from '@/services/dashboardApiService'
 import { teamService } from '@/services/teamService'
 import { financialService } from '@/services/financialService'
 import { campaignService } from '@/services/campaignService'
@@ -123,8 +123,8 @@ export const useAgencyStore = defineStore('agency', () => {
   const fetchTeamMembers = async () => {
     try {
       isLoading.value = true
-      const response = await teamService.getTeamMembers()
-      teamMembers.value = response.data
+      const response = await teamService.getMembers("")
+      teamMembers.value = response
     } catch (error) {
       console.error('Failed to fetch team members:', error)
       throw error
@@ -135,8 +135,9 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const fetchTeamPerformance = async () => {
     try {
-      const response = await dashboardApiService.getTeamPerformance()
-      teamPerformance.value = response.data
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.getTeamPerformance()
+      teamPerformance.value = response
     } catch (error) {
       console.error('Failed to fetch team performance:', error)
       throw error
@@ -145,11 +146,15 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const fetchClients = async () => {
     try {
-      const response = await dashboardApiService.getClients()
+      isLoading.value = true
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.getClients()
       clients.value = response.data
     } catch (error) {
       console.error('Failed to fetch clients:', error)
       throw error
+    } finally {
+      isLoading.value = false
     }
   }
 
@@ -175,7 +180,8 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const fetchAIInsights = async () => {
     try {
-      const response = await dashboardApiService.getAIInsights()
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.getAIInsights()
       aiInsights.value = response.data
     } catch (error) {
       console.error('Failed to fetch AI insights:', error)
@@ -185,7 +191,7 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const addTeamMember = async (memberData: Partial<TeamMember>) => {
     try {
-      const response = await teamService.addTeamMember(memberData)
+      const response = await teamService.addTeamMember("", memberData)
       teamMembers.value.push(response.data)
       return response.data
     } catch (error) {
@@ -196,12 +202,12 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const updateTeamMember = async (memberId: string, updates: Partial<TeamMember>) => {
     try {
-      const response = await teamService.updateTeamMember(memberId, updates)
+      const response = await teamService.updateMember("", memberId, updates)
       const index = teamMembers.value.findIndex(m => m.id === memberId)
       if (index !== -1) {
-        teamMembers.value[index] = { ...teamMembers.value[index], ...response.data }
+        teamMembers.value[index] = response
       }
-      return response.data
+      return response
     } catch (error) {
       console.error('Failed to update team member:', error)
       throw error
@@ -210,7 +216,7 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const removeTeamMember = async (memberId: string) => {
     try {
-      await teamService.removeTeamMember(memberId)
+      await teamService.removeMember("", memberId)
       teamMembers.value = teamMembers.value.filter(m => m.id !== memberId)
     } catch (error) {
       console.error('Failed to remove team member:', error)
@@ -220,7 +226,8 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const addClient = async (clientData: Partial<ClientData>) => {
     try {
-      const response = await dashboardApiService.addClient(clientData)
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.addClient(clientData)
       clients.value.push(response.data)
       return response.data
     } catch (error) {
@@ -231,7 +238,8 @@ export const useAgencyStore = defineStore('agency', () => {
 
   const updateClient = async (clientId: string, updates: Partial<ClientData>) => {
     try {
-      const response = await dashboardApiService.updateClient(clientId, updates)
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.updateClient(clientId, updates)
       const index = clients.value.findIndex(c => c.id === clientId)
       if (index !== -1) {
         clients.value[index] = { ...clients.value[index], ...response.data }
@@ -243,7 +251,7 @@ export const useAgencyStore = defineStore('agency', () => {
     }
   }
 
-  const createCampaignStrategy = async (strategyData: Partial<CampaignStrategy>) => {
+  const createCampaignStrategy = async (strategyData: any) => {
     try {
       const response = await campaignService.createCampaignStrategy(strategyData)
       campaignStrategies.value.push(response.data)
@@ -254,12 +262,12 @@ export const useAgencyStore = defineStore('agency', () => {
     }
   }
 
-  const updateCampaignStrategy = async (strategyId: string, updates: Partial<CampaignStrategy>) => {
+  const updateCampaignStrategy = async (strategyId: string, updates: any) => {
     try {
       const response = await campaignService.updateCampaignStrategy(strategyId, updates)
       const index = campaignStrategies.value.findIndex(s => s.id === strategyId)
       if (index !== -1) {
-        campaignStrategies.value[index] = { ...campaignStrategies.value[index], ...response.data }
+        campaignStrategies.value[index] = response.data
       }
       return response.data
     } catch (error) {

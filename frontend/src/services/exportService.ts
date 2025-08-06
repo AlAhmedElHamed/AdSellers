@@ -356,7 +356,7 @@ class ExportService {
 
     try {
       // In real implementation, would save to backend
-      const response = await this.api.post<ScheduledReport>('/api/reports/schedule', scheduledReport)
+      const response = await this.api.post<ScheduledReport>('/api/v1/reports/schedule', scheduledReport)
       return response
     } catch (error) {
       console.error('Failed to schedule report:', error)
@@ -369,7 +369,7 @@ class ExportService {
    */
   async getScheduledReports(): Promise<ScheduledReport[]> {
     try {
-      const response = await this.api.get<ScheduledReport[]>('/api/reports/scheduled')
+      const response = await this.api.get<ScheduledReport[]>('/api/v1/reports/scheduled')
       return response
     } catch (error) {
       console.error('Failed to fetch scheduled reports:', error)
@@ -403,7 +403,7 @@ class ExportService {
    */
   async updateScheduledReport(id: string, updates: Partial<ScheduledReport>): Promise<ScheduledReport> {
     try {
-      const response = await this.api.put<ScheduledReport>(`/api/reports/scheduled/${id}`, updates)
+      const response = await this.api.put<ScheduledReport>(`/api/v1/reports/scheduled/${id}`, updates)
       return response
     } catch (error) {
       console.error('Failed to update scheduled report:', error)
@@ -416,7 +416,7 @@ class ExportService {
    */
   async deleteScheduledReport(id: string): Promise<void> {
     try {
-      await this.api.delete(`/api/reports/scheduled/${id}`)
+      await this.api.delete(`/api/v1/reports/scheduled/${id}`)
     } catch (error) {
       console.error('Failed to delete scheduled report:', error)
       throw error
@@ -428,7 +428,7 @@ class ExportService {
    */
   async getExportJob(jobId: string): Promise<ExportJob> {
     try {
-      const response = await this.api.get<ExportJob>(`/api/exports/${jobId}`)
+      const response = await this.api.get<ExportJob>(`/api/v1/exports/${jobId}`)
       return response
     } catch (error) {
       console.error('Failed to get export job:', error)
@@ -441,7 +441,7 @@ class ExportService {
    */
   async getExportJobs(): Promise<ExportJob[]> {
     try {
-      const response = await this.api.get<ExportJob[]>('/api/exports')
+      const response = await this.api.get<ExportJob[]>('/api/v1/exports')
       return response
     } catch (error) {
       console.error('Failed to fetch export jobs:', error)
@@ -454,7 +454,7 @@ class ExportService {
    */
   async cancelExportJob(jobId: string): Promise<void> {
     try {
-      await this.api.post(`/api/exports/${jobId}/cancel`)
+      await this.api.post(`/api/v1/exports/${jobId}/cancel`)
     } catch (error) {
       console.error('Failed to cancel export job:', error)
       throw error

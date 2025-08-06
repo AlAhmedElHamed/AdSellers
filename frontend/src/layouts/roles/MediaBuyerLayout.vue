@@ -57,7 +57,7 @@ import type { NavigationItem } from '@/types/navigation'
 
 // Components
 import MediaBuyerHeader from '@/components/navigation/MediaBuyerHeader.vue'
-import MediaBuyerSidebar from '@/components/navigation/MediaBuyerSidebar.vue'
+import MediaBuyerSidebar from '@/components/navigation/NavigationMediaBuyerSidebar.vue'
 import MediaBuyerBreadcrumb from '@/components/navigation/MediaBuyerBreadcrumb.vue'
 import MediaBuyerFooter from '@/components/navigation/MediaBuyerFooter.vue'
 

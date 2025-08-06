@@ -168,7 +168,7 @@ class AILeadScoringService {
    */
   async getModels(): Promise<LeadScoringModel[]> {
     try {
-      const response = await this.api.get<LeadScoringModel[]>('/api/ai/models/lead-scoring')
+      const response = await this.api.get<LeadScoringModel[]>('/api/v1/ai/models/lead-scoring')
       return response
     } catch (error) {
       console.error('Failed to fetch scoring models:', error)
@@ -181,7 +181,7 @@ class AILeadScoringService {
    */
   async getCurrentModel(): Promise<LeadScoringModel> {
     try {
-      const response = await this.api.get<LeadScoringModel>('/api/ai/models/lead-scoring/current')
+      const response = await this.api.get<LeadScoringModel>('/api/v1/ai/models/lead-scoring/current')
       return response
     } catch (error) {
       console.error('Failed to get current model:', error)
@@ -194,7 +194,7 @@ class AILeadScoringService {
    */
   async switchModel(modelId: string): Promise<void> {
     try {
-      await this.api.post(`/api/ai/models/lead-scoring/${modelId}/activate`)
+      await this.api.post(`/api/v1/ai/models/lead-scoring/${modelId}/activate`)
       this.currentModel = await this.getCurrentModel()
       this.clearCache()
     } catch (error) {
@@ -212,7 +212,7 @@ class AILeadScoringService {
     onProgress?: (progress: number) => void
   ): Promise<LeadScoringModel> {
     try {
-      const response = await this.api.post<{ jobId: string }>('/api/ai/models/lead-scoring/train', {
+      const response = await this.api.post<{ jobId: string }>('/api/v1/ai/models/lead-scoring/train', {
         name,
         trainingData
       })
@@ -231,7 +231,7 @@ class AILeadScoringService {
    */
   async getModelPerformance(modelId: string): Promise<ModelPerformance> {
     try {
-      const response = await this.api.get<ModelPerformance>(`/api/ai/models/lead-scoring/${modelId}/performance`)
+      const response = await this.api.get<ModelPerformance>(`/api/v1/ai/models/lead-scoring/${modelId}/performance`)
       return response
     } catch (error) {
       console.error('Failed to get model performance:', error)
@@ -244,7 +244,7 @@ class AILeadScoringService {
    */
   async getScoringFeatures(): Promise<ScoringFeature[]> {
     try {
-      const response = await this.api.get<ScoringFeature[]>('/api/ai/features/lead-scoring')
+      const response = await this.api.get<ScoringFeature[]>('/api/v1/ai/features/lead-scoring')
       return response
     } catch (error) {
       console.error('Failed to get scoring features:', error)
@@ -257,7 +257,7 @@ class AILeadScoringService {
    */
   async updateFeatureWeights(weights: Record<string, number>): Promise<void> {
     try {
-      await this.api.put('/api/ai/features/lead-scoring/weights', { weights })
+      await this.api.put('/api/v1/ai/features/lead-scoring/weights', { weights })
       this.clearCache() // Clear cache as scoring will change
     } catch (error) {
       console.error('Failed to update feature weights:', error)
@@ -270,7 +270,7 @@ class AILeadScoringService {
    */
   async getScoringRules(): Promise<ScoringRule[]> {
     try {
-      const response = await this.api.get<ScoringRule[]>('/api/ai/rules/lead-scoring')
+      const response = await this.api.get<ScoringRule[]>('/api/v1/ai/rules/lead-scoring')
       return response
     } catch (error) {
       console.error('Failed to get scoring rules:', error)
@@ -285,8 +285,8 @@ class AILeadScoringService {
     try {
       const isUpdate = 'id' in rule
       const endpoint = isUpdate 
-        ? `/api/ai/rules/lead-scoring/${rule.id}`
-        : '/api/ai/rules/lead-scoring'
+        ? `/api/v1/ai/rules/lead-scoring/${rule.id}`
+        : '/api/v1/ai/rules/lead-scoring'
       
       const response = await this.api[isUpdate ? 'put' : 'post']<ScoringRule>(endpoint, rule)
       this.clearCache() // Clear cache as scoring rules changed
@@ -302,7 +302,7 @@ class AILeadScoringService {
    */
   async deleteScoringRule(ruleId: string): Promise<void> {
     try {
-      await this.api.delete(`/api/ai/rules/lead-scoring/${ruleId}`)
+      await this.api.delete(`/api/v1/ai/rules/lead-scoring/${ruleId}`)
       this.clearCache()
     } catch (error) {
       console.error('Failed to delete scoring rule:', error)
@@ -319,7 +319,7 @@ class AILeadScoringService {
     reason: string
   }>> {
     try {
-      const response = await this.api.get(`/api/leads/${leadId}/score-history`)
+      const response = await this.api.get(`/api/v1/leads/${leadId}/score-history`)
       return response.map((item: any) => ({
         ...item,
         timestamp: new Date(item.timestamp)
@@ -343,7 +343,7 @@ class AILeadScoringService {
     }>
   }> {
     try {
-      const response = await this.api.get(`/api/leads/${leadId}/score-explanation`)
+      const response = await this.api.get(`/api/v1/leads/${leadId}/score-explanation`)
       return response
     } catch (error) {
       console.error('Failed to get score explanation:', error)
@@ -414,7 +414,7 @@ class AILeadScoringService {
         return this.fallbackPrediction(features)
       }
 
-      const response = await this.api.post('/api/ai/predict/lead-score', {
+      const response = await this.api.post('/api/v1/ai/predict/lead-score', {
         modelId: this.currentModel.id,
         features
       })
@@ -659,7 +659,7 @@ class AILeadScoringService {
     return new Promise((resolve, reject) => {
       const poll = async () => {
         try {
-          const response = await this.api.get(`/api/ai/training-jobs/${jobId}`)
+          const response = await this.api.get(`/api/v1/ai/training-jobs/${jobId}`)
           
           if (onProgress) {
             onProgress(response.progress)

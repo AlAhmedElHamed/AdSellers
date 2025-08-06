@@ -202,7 +202,7 @@ const loadSystemInfo = async () => {
 }
 
 const openKnowledgeBase = () => {
-  router.push('/tech-support/knowledge-base')
+  router.push('/support/knowledge-base')
 }
 
 const openSystemDocs = () => {
@@ -210,7 +210,7 @@ const openSystemDocs = () => {
 }
 
 const escalateToAdmin = () => {
-  router.push('/tech-support/escalations/create?type=admin')
+  router.push('/support/escalations/create?type=admin')
 }
 
 const triggerSystemAlert = () => {
@@ -220,12 +220,12 @@ const triggerSystemAlert = () => {
 }
 
 const requestMaintenance = () => {
-  router.push('/tech-support/maintenance/request')
+  router.push('/support/maintenance/request')
 }
 
 const emergencyEscalation = () => {
   // Emergency escalation to highest level
-  router.push('/tech-support/escalations/emergency')
+  router.push('/support/escalations/emergency')
 }
 
 onMounted(() => {

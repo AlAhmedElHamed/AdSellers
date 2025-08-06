@@ -46,7 +46,7 @@ export const useAuthStore = defineStore('auth', () => {
   const token = computed(() => accessToken.value)
   
   // Role-based computed properties using new role system
-  const userRole = computed(() => user.value?.role)
+  const userRole = computed(() => user.value?.primaryRole)
   const isAdSellersEmployeeUser = computed(() => 
     userRole.value ? isAdSellersEmployee(userRole.value) : false
   )

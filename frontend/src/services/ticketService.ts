@@ -143,11 +143,11 @@ class TicketService {
       }
     }
 
-    return this.api.get<PaginatedResponse<Ticket>>(`/api/tickets?${params}`)
+    return this.api.get<PaginatedResponse<Ticket>>(`/api/v1/tickets?${params}`)
   }
 
   async getTicket(id: string): Promise<Ticket> {
-    return this.api.get<Ticket>(`/api/tickets/${id}`)
+    return this.api.get<Ticket>(`/api/v1/tickets/${id}`)
   }
 
   async createTicket(data: CreateTicketRequest): Promise<Ticket> {
@@ -167,34 +167,34 @@ class TicketService {
       })
     }
 
-    return this.api.post<Ticket>('/api/tickets', formData, {
+    return this.api.post<Ticket>('/api/v1/tickets', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async updateTicket(id: string, data: UpdateTicketRequest): Promise<Ticket> {
-    return this.api.patch<Ticket>(`/api/tickets/${id}`, data)
+    return this.api.patch<Ticket>(`/api/v1/tickets/${id}`, data)
   }
 
   async deleteTicket(id: string): Promise<void> {
-    await this.api.delete(`/api/tickets/${id}`)
+    await this.api.delete(`/api/v1/tickets/${id}`)
   }
 
   async assignTicket(id: string, assigneeId: string): Promise<Ticket> {
-    return this.api.patch<Ticket>(`/api/tickets/${id}/assign`, { assignedTo: assigneeId })
+    return this.api.patch<Ticket>(`/api/v1/tickets/${id}/assign`, { assignedTo: assigneeId })
   }
 
   async closeTicket(id: string, resolution?: string): Promise<Ticket> {
-    return this.api.patch<Ticket>(`/api/tickets/${id}/close`, { resolution })
+    return this.api.patch<Ticket>(`/api/v1/tickets/${id}/close`, { resolution })
   }
 
   async reopenTicket(id: string, reason?: string): Promise<Ticket> {
-    return this.api.patch<Ticket>(`/api/tickets/${id}/reopen`, { reason })
+    return this.api.patch<Ticket>(`/api/v1/tickets/${id}/reopen`, { reason })
   }
 
   // Message Management
   async getTicketMessages(ticketId: string): Promise<TicketMessage[]> {
-    return this.api.get<TicketMessage[]>(`/api/tickets/${ticketId}/messages`)
+    return this.api.get<TicketMessage[]>(`/api/v1/tickets/${ticketId}/messages`)
   }
 
   async createMessage(ticketId: string, data: CreateMessageRequest): Promise<TicketMessage> {
@@ -208,13 +208,13 @@ class TicketService {
       })
     }
 
-    return this.api.post<TicketMessage>(`/api/tickets/${ticketId}/messages`, formData, {
+    return this.api.post<TicketMessage>(`/api/v1/tickets/${ticketId}/messages`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async markMessageAsRead(ticketId: string, messageId: string): Promise<void> {
-    await this.api.patch(`/api/tickets/${ticketId}/messages/${messageId}/read`)
+    await this.api.patch(`/api/v1/tickets/${ticketId}/messages/${messageId}/read`)
   }
 
   // Attachments
@@ -222,17 +222,17 @@ class TicketService {
     const formData = new FormData()
     formData.append('file', file)
 
-    return this.api.post<TicketAttachment>(`/api/tickets/${ticketId}/attachments`, formData, {
+    return this.api.post<TicketAttachment>(`/api/v1/tickets/${ticketId}/attachments`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async deleteAttachment(ticketId: string, attachmentId: string): Promise<void> {
-    await this.api.delete(`/api/tickets/${ticketId}/attachments/${attachmentId}`)
+    await this.api.delete(`/api/v1/tickets/${ticketId}/attachments/${attachmentId}`)
   }
 
   async downloadAttachment(ticketId: string, attachmentId: string): Promise<void> {
-    await this.api.download(`/api/tickets/${ticketId}/attachments/${attachmentId}/download`)
+    await this.api.download(`/api/v1/tickets/${ticketId}/attachments/${attachmentId}/download`)
   }
 
   // Statistics and Analytics
@@ -248,33 +248,33 @@ class TicketService {
       if (filter.category?.length) params.append('category', filter.category.join(','))
     }
 
-    return this.api.get<TicketStats>(`/api/tickets/stats?${params}`)
+    return this.api.get<TicketStats>(`/api/v1/tickets/stats?${params}`)
   }
 
   async getTicketTrends(period: string = '30d'): Promise<any> {
-    return this.api.get(`/api/tickets/trends?period=${period}`)
+    return this.api.get(`/api/v1/tickets/trends?period=${period}`)
   }
 
   // Templates
   async getTicketTemplates(): Promise<TicketTemplate[]> {
-    return this.api.get<TicketTemplate[]>('/api/tickets/templates')
+    return this.api.get<TicketTemplate[]>('/api/v1/tickets/templates')
   }
 
   async createTicketTemplate(template: Omit<TicketTemplate, 'id' | 'createdAt'>): Promise<TicketTemplate> {
-    return this.api.post<TicketTemplate>('/api/tickets/templates', template)
+    return this.api.post<TicketTemplate>('/api/v1/tickets/templates', template)
   }
 
   async updateTicketTemplate(id: string, template: Partial<TicketTemplate>): Promise<TicketTemplate> {
-    return this.api.patch<TicketTemplate>(`/api/tickets/templates/${id}`, template)
+    return this.api.patch<TicketTemplate>(`/api/v1/tickets/templates/${id}`, template)
   }
 
   async deleteTicketTemplate(id: string): Promise<void> {
-    await this.api.delete(`/api/tickets/templates/${id}`)
+    await this.api.delete(`/api/v1/tickets/templates/${id}`)
   }
 
   // Satisfaction Survey
   async submitSatisfactionSurvey(ticketId: string, rating: number, feedback?: string): Promise<void> {
-    await this.api.post(`/api/tickets/${ticketId}/satisfaction`, {
+    await this.api.post(`/api/v1/tickets/${ticketId}/satisfaction`, {
       rating,
       feedback
     })
@@ -282,21 +282,21 @@ class TicketService {
 
   // Bulk Operations
   async bulkUpdateTickets(ticketIds: string[], updates: UpdateTicketRequest): Promise<void> {
-    await this.api.patch('/api/tickets/bulk', {
+    await this.api.patch('/api/v1/tickets/bulk', {
       ticketIds,
       updates
     })
   }
 
   async bulkAssignTickets(ticketIds: string[], assigneeId: string): Promise<void> {
-    await this.api.patch('/api/tickets/bulk/assign', {
+    await this.api.patch('/api/v1/tickets/bulk/assign', {
       ticketIds,
       assigneeId
     })
   }
 
   async bulkCloseTickets(ticketIds: string[], resolution?: string): Promise<void> {
-    await this.api.patch('/api/tickets/bulk/close', {
+    await this.api.patch('/api/v1/tickets/bulk/close', {
       ticketIds,
       resolution
     })
@@ -312,7 +312,7 @@ class TicketService {
       if (filters.category?.length) params.append('category', filters.category.join(','))
     }
 
-    return this.api.get<Ticket[]>(`/api/tickets/search?${params}`)
+    return this.api.get<Ticket[]>(`/api/v1/tickets/search?${params}`)
   }
 
   // Export
@@ -329,7 +329,7 @@ class TicketService {
       }
     }
 
-    await this.api.download(`/api/tickets/export?${params}`)
+    await this.api.download(`/api/v1/tickets/export?${params}`)
   }
 
   // Real-time Updates

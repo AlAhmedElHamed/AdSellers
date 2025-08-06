@@ -140,18 +140,18 @@ class KnowledgeBaseService {
       }
     }
 
-    return this.api.get<PaginatedResponse<Article>>(`/api/knowledge-base/articles?${params}`)
+    return this.api.get<PaginatedResponse<Article>>(`/api/v1/knowledge-base/articles?${params}`)
   }
 
   async getArticle(id: string): Promise<Article> {
-    const article = await this.api.get<Article>(`/api/knowledge-base/articles/${id}`)
+    const article = await this.api.get<Article>(`/api/v1/knowledge-base/articles/${id}`)
     // Track view
     this.trackView(id)
     return article
   }
 
   async getArticleBySlug(slug: string): Promise<Article> {
-    const article = await this.api.get<Article>(`/api/knowledge-base/articles/slug/${slug}`)
+    const article = await this.api.get<Article>(`/api/v1/knowledge-base/articles/slug/${slug}`)
     // Track view
     this.trackView(article.id)
     return article
@@ -185,38 +185,38 @@ class KnowledgeBaseService {
       })
     }
 
-    return this.api.post<Article>('/api/knowledge-base/articles', formData, {
+    return this.api.post<Article>('/api/v1/knowledge-base/articles', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async updateArticle(id: string, data: Partial<Article>): Promise<Article> {
-    return this.api.patch<Article>(`/api/knowledge-base/articles/${id}`, data)
+    return this.api.patch<Article>(`/api/v1/knowledge-base/articles/${id}`, data)
   }
 
   async deleteArticle(id: string): Promise<void> {
-    await this.api.delete(`/api/knowledge-base/articles/${id}`)
+    await this.api.delete(`/api/v1/knowledge-base/articles/${id}`)
   }
 
   async publishArticle(id: string): Promise<Article> {
-    return this.api.patch<Article>(`/api/knowledge-base/articles/${id}/publish`)
+    return this.api.patch<Article>(`/api/v1/knowledge-base/articles/${id}/publish`)
   }
 
   async unpublishArticle(id: string): Promise<Article> {
-    return this.api.patch<Article>(`/api/knowledge-base/articles/${id}/unpublish`)
+    return this.api.patch<Article>(`/api/v1/knowledge-base/articles/${id}/unpublish`)
   }
 
   async duplicateArticle(id: string): Promise<Article> {
-    return this.api.post<Article>(`/api/knowledge-base/articles/${id}/duplicate`)
+    return this.api.post<Article>(`/api/v1/knowledge-base/articles/${id}/duplicate`)
   }
 
   // Category Management
   async getCategories(): Promise<ArticleCategory[]> {
-    return this.api.get<ArticleCategory[]>('/api/knowledge-base/categories')
+    return this.api.get<ArticleCategory[]>('/api/v1/knowledge-base/categories')
   }
 
   async getCategory(id: string): Promise<ArticleCategory> {
-    return this.api.get<ArticleCategory>(`/api/knowledge-base/categories/${id}`)
+    return this.api.get<ArticleCategory>(`/api/v1/knowledge-base/categories/${id}`)
   }
 
   async createCategory(data: {
@@ -226,19 +226,19 @@ class KnowledgeBaseService {
     color?: string
     parentId?: string
   }): Promise<ArticleCategory> {
-    return this.api.post<ArticleCategory>('/api/knowledge-base/categories', data)
+    return this.api.post<ArticleCategory>('/api/v1/knowledge-base/categories', data)
   }
 
   async updateCategory(id: string, data: Partial<ArticleCategory>): Promise<ArticleCategory> {
-    return this.api.patch<ArticleCategory>(`/api/knowledge-base/categories/${id}`, data)
+    return this.api.patch<ArticleCategory>(`/api/v1/knowledge-base/categories/${id}`, data)
   }
 
   async deleteCategory(id: string): Promise<void> {
-    await this.api.delete(`/api/knowledge-base/categories/${id}`)
+    await this.api.delete(`/api/v1/knowledge-base/categories/${id}`)
   }
 
   async reorderCategories(categoryIds: string[]): Promise<void> {
-    await this.api.patch('/api/knowledge-base/categories/reorder', { categoryIds })
+    await this.api.patch('/api/v1/knowledge-base/categories/reorder', { categoryIds })
   }
 
   // Search
@@ -253,15 +253,15 @@ class KnowledgeBaseService {
     if (options?.limit) params.append('limit', options.limit.toString())
     if (options?.includeContent) params.append('includeContent', 'true')
 
-    return this.api.get<SearchResult[]>(`/api/knowledge-base/search?${params}`)
+    return this.api.get<SearchResult[]>(`/api/v1/knowledge-base/search?${params}`)
   }
 
   async getSearchSuggestions(query: string): Promise<string[]> {
-    return this.api.get<string[]>(`/api/knowledge-base/search/suggestions?q=${query}`)
+    return this.api.get<string[]>(`/api/v1/knowledge-base/search/suggestions?q=${query}`)
   }
 
   async getPopularSearches(limit: number = 10): Promise<{ query: string; count: number }[]> {
-    return this.api.get(`/api/knowledge-base/search/popular?limit=${limit}`)
+    return this.api.get(`/api/v1/knowledge-base/search/popular?limit=${limit}`)
   }
 
   // Feedback
@@ -270,17 +270,17 @@ class KnowledgeBaseService {
     comment?: string
     email?: string
   }): Promise<void> {
-    await this.api.post(`/api/knowledge-base/articles/${articleId}/feedback`, data)
+    await this.api.post(`/api/v1/knowledge-base/articles/${articleId}/feedback`, data)
   }
 
   async getFeedback(articleId: string): Promise<ArticleFeedback[]> {
-    return this.api.get<ArticleFeedback[]>(`/api/knowledge-base/articles/${articleId}/feedback`)
+    return this.api.get<ArticleFeedback[]>(`/api/v1/knowledge-base/articles/${articleId}/feedback`)
   }
 
   // Analytics
   async trackView(articleId: string): Promise<void> {
     try {
-      await this.api.post(`/api/knowledge-base/articles/${articleId}/view`)
+      await this.api.post(`/api/v1/knowledge-base/articles/${articleId}/view`)
     } catch (error) {
       // Silently fail for analytics
       // Failed to track article view
@@ -288,7 +288,7 @@ class KnowledgeBaseService {
   }
 
   async getStats(): Promise<KnowledgeBaseStats> {
-    return this.api.get<KnowledgeBaseStats>('/api/knowledge-base/stats')
+    return this.api.get<KnowledgeBaseStats>('/api/v1/knowledge-base/stats')
   }
 
   async getArticleStats(articleId: string): Promise<{
@@ -300,16 +300,16 @@ class KnowledgeBaseService {
     rating: number
     viewsOverTime: { date: string; views: number }[]
   }> {
-    return this.api.get(`/api/knowledge-base/articles/${articleId}/stats`)
+    return this.api.get(`/api/v1/knowledge-base/articles/${articleId}/stats`)
   }
 
   // Related Articles
   async getRelatedArticles(articleId: string, limit: number = 5): Promise<Article[]> {
-    return this.api.get<Article[]>(`/api/knowledge-base/articles/${articleId}/related?limit=${limit}`)
+    return this.api.get<Article[]>(`/api/v1/knowledge-base/articles/${articleId}/related?limit=${limit}`)
   }
 
   async updateRelatedArticles(articleId: string, relatedIds: string[]): Promise<void> {
-    await this.api.patch(`/api/knowledge-base/articles/${articleId}/related`, { relatedIds })
+    await this.api.patch(`/api/v1/knowledge-base/articles/${articleId}/related`, { relatedIds })
   }
 
   // Attachments
@@ -318,18 +318,18 @@ class KnowledgeBaseService {
     formData.append('file', file)
 
     return this.api.post<ArticleAttachment>(
-      `/api/knowledge-base/articles/${articleId}/attachments`,
+      `/api/v1/knowledge-base/articles/${articleId}/attachments`,
       formData,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     )
   }
 
   async deleteAttachment(articleId: string, attachmentId: string): Promise<void> {
-    await this.api.delete(`/api/knowledge-base/articles/${articleId}/attachments/${attachmentId}`)
+    await this.api.delete(`/api/v1/knowledge-base/articles/${articleId}/attachments/${attachmentId}`)
   }
 
   async downloadAttachment(articleId: string, attachmentId: string): Promise<void> {
-    await this.api.download(`/api/knowledge-base/articles/${articleId}/attachments/${attachmentId}/download`)
+    await this.api.download(`/api/v1/knowledge-base/articles/${articleId}/attachments/${attachmentId}/download`)
   }
 
   // Bulk Operations
@@ -339,14 +339,14 @@ class KnowledgeBaseService {
     visibility?: string
     tags?: string[]
   }): Promise<void> {
-    await this.api.patch('/api/knowledge-base/articles/bulk', {
+    await this.api.patch('/api/v1/knowledge-base/articles/bulk', {
       articleIds,
       updates
     })
   }
 
   async bulkDeleteArticles(articleIds: string[]): Promise<void> {
-    await this.api.delete('/api/knowledge-base/articles/bulk', {
+    await this.api.delete('/api/v1/knowledge-base/articles/bulk', {
       data: { articleIds }
     })
   }
@@ -364,7 +364,7 @@ class KnowledgeBaseService {
       }
     }
 
-    await this.api.download(`/api/knowledge-base/export?${params}`)
+    await this.api.download(`/api/v1/knowledge-base/export?${params}`)
   }
 
   async importArticles(file: File, options?: {
@@ -379,18 +379,18 @@ class KnowledgeBaseService {
     if (options?.status) formData.append('status', options.status)
     if (options?.overwrite) formData.append('overwrite', options.overwrite.toString())
 
-    return this.api.post('/api/knowledge-base/import', formData, {
+    return this.api.post('/api/v1/knowledge-base/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   // Templates
   async getTemplates(): Promise<{ id: string; name: string; content: string }[]> {
-    return this.api.get('/api/knowledge-base/templates')
+    return this.api.get('/api/v1/knowledge-base/templates')
   }
 
   async createTemplate(data: { name: string; content: string }): Promise<void> {
-    await this.api.post('/api/knowledge-base/templates', data)
+    await this.api.post('/api/v1/knowledge-base/templates', data)
   }
 
   // Utility Methods

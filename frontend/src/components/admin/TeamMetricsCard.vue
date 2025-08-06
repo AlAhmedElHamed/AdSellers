@@ -31,11 +31,11 @@
             <i class="fas fa-user-check"></i>
           </div>
           <div class="metric-content">
-            <div class="metric-value">{{ teamMetrics.activeUsers }}</div>
+            <div class="metric-value">{{ teamMetrics?.activeUsers || 0 }}</div>
             <div class="metric-label">Active Users</div>
-            <div class="metric-change" :class="getChangeClass(teamMetrics.activeUsersChange)">
-              <i :class="getChangeIcon(teamMetrics.activeUsersChange)"></i>
-              {{ Math.abs(teamMetrics.activeUsersChange) }}%
+            <div class="metric-change" :class="getChangeClass(teamMetrics?.activeUsersChange || 0)">
+              <i :class="getChangeIcon(teamMetrics?.activeUsersChange || 0)"></i>
+              {{ Math.abs(teamMetrics?.activeUsersChange || 0) }}%
             </div>
           </div>
         </div>
@@ -45,11 +45,11 @@
             <i class="fas fa-users-cog"></i>
           </div>
           <div class="metric-content">
-            <div class="metric-value">{{ teamMetrics.totalTeams }}</div>
+            <div class="metric-value">{{ teamMetrics?.totalTeams || 0 }}</div>
             <div class="metric-label">Total Teams</div>
-            <div class="metric-change" :class="getChangeClass(teamMetrics.totalTeamsChange)">
-              <i :class="getChangeIcon(teamMetrics.totalTeamsChange)"></i>
-              {{ Math.abs(teamMetrics.totalTeamsChange) }}%
+            <div class="metric-change" :class="getChangeClass(teamMetrics?.totalTeamsChange || 0)">
+              <i :class="getChangeIcon(teamMetrics?.totalTeamsChange || 0)"></i>
+              {{ Math.abs(teamMetrics?.totalTeamsChange || 0) }}%
             </div>
           </div>
         </div>
@@ -59,11 +59,11 @@
             <i class="fas fa-chart-line"></i>
           </div>
           <div class="metric-content">
-            <div class="metric-value">{{ teamMetrics.avgPerformance }}%</div>
+            <div class="metric-value">{{ teamMetrics?.avgPerformance || 0 }}%</div>
             <div class="metric-label">Avg Performance</div>
-            <div class="metric-change" :class="getChangeClass(teamMetrics.avgPerformanceChange)">
-              <i :class="getChangeIcon(teamMetrics.avgPerformanceChange)"></i>
-              {{ Math.abs(teamMetrics.avgPerformanceChange) }}%
+            <div class="metric-change" :class="getChangeClass(teamMetrics?.avgPerformanceChange || 0)">
+              <i :class="getChangeIcon(teamMetrics?.avgPerformanceChange || 0)"></i>
+              {{ Math.abs(teamMetrics?.avgPerformanceChange || 0) }}%
             </div>
           </div>
         </div>
@@ -73,11 +73,11 @@
             <i class="fas fa-handshake"></i>
           </div>
           <div class="metric-content">
-            <div class="metric-value">{{ teamMetrics.collaborationScore }}</div>
+            <div class="metric-value">{{ teamMetrics?.collaborationScore || 0 }}</div>
             <div class="metric-label">Collaboration Score</div>
-            <div class="metric-change" :class="getChangeClass(teamMetrics.collaborationChange)">
-              <i :class="getChangeIcon(teamMetrics.collaborationChange)"></i>
-              {{ Math.abs(teamMetrics.collaborationChange) }}%
+            <div class="metric-change" :class="getChangeClass(teamMetrics?.collaborationChange || 0)">
+              <i :class="getChangeIcon(teamMetrics?.collaborationChange || 0)"></i>
+              {{ Math.abs(teamMetrics?.collaborationChange || 0) }}%
             </div>
           </div>
         </div>
@@ -138,115 +138,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, onMounted, nextTick, watch } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
-
-interface TeamMetrics {
-  activeUsers: number
-  activeUsersChange: number
-  totalTeams: number
-  totalTeamsChange: number
-  avgPerformance: number
-  avgPerformanceChange: number
-  collaborationScore: number
-  collaborationChange: number
-}
-
-interface TopTeam {
-  id: string
-  name: string
-  avatar: string
-  memberCount: number
-  performance: number
-  trend: number
-}
-
-interface Activity {
-  id: string
-  type: 'user_joined' | 'team_created' | 'performance_milestone' | 'collaboration'
-  description: string
-  timestamp: Date
-}
+import { 
+  useDashboardApi,
+  AdminTeamMetrics,
+  TopTeam,
+  TeamActivity
+} from '@/services/dashboardApiService'
 
 const notificationStore = useNotificationStore()
+const dashboardApi = useDashboardApi()
 
 // Reactive data
 const loading = ref(false)
 const selectedPeriod = ref('7d')
 const performanceChart = ref<HTMLCanvasElement>()
 
-const teamMetrics = reactive<TeamMetrics>({
-  activeUsers: 247,
-  activeUsersChange: 12.5,
-  totalTeams: 34,
-  totalTeamsChange: 8.2,
-  avgPerformance: 87,
-  avgPerformanceChange: 5.3,
-  collaborationScore: 92,
-  collaborationChange: 3.1
-})
+// Replace mock data with reactive refs for API responses
+const teamMetrics = ref<AdminTeamMetrics | null>(null)
+const topTeams = ref<TopTeam[]>([])
+const recentActivities = ref<TeamActivity[]>([])
 
-const topTeams = ref<TopTeam[]>([
-  {
-    id: '1',
-    name: 'Marketing Innovators',
-    avatar: '/avatars/team1.jpg',
-    memberCount: 12,
-    performance: 95,
-    trend: 8.2
-  },
-  {
-    id: '2',
-    name: 'Creative Solutions',
-    avatar: '/avatars/team2.jpg',
-    memberCount: 8,
-    performance: 92,
-    trend: 5.7
-  },
-  {
-    id: '3',
-    name: 'Data Analytics',
-    avatar: '/avatars/team3.jpg',
-    memberCount: 15,
-    performance: 89,
-    trend: -2.1
-  },
-  {
-    id: '4',
-    name: 'Campaign Masters',
-    avatar: '/avatars/team4.jpg',
-    memberCount: 10,
-    performance: 87,
-    trend: 12.3
-  }
-])
-
-const recentActivities = ref<Activity[]>([
-  {
-    id: '1',
-    type: 'user_joined',
-    description: 'Sarah Johnson joined Marketing Innovators team',
-    timestamp: new Date(Date.now() - 1000 * 60 * 15)
-  },
-  {
-    id: '2',
-    type: 'performance_milestone',
-    description: 'Creative Solutions achieved 90% performance milestone',
-    timestamp: new Date(Date.now() - 1000 * 60 * 45)
-  },
-  {
-    id: '3',
-    type: 'team_created',
-    description: 'New team "Growth Hackers" was created',
-    timestamp: new Date(Date.now() - 1000 * 60 * 120)
-  },
-  {
-    id: '4',
-    type: 'collaboration',
-    description: 'Cross-team collaboration project initiated',
-    timestamp: new Date(Date.now() - 1000 * 60 * 180)
-  }
-])
 
 // Methods
 const refreshMetrics = async () => {
@@ -272,9 +185,28 @@ const refreshMetrics = async () => {
 }
 
 const loadMetrics = async () => {
-  // Simulate loading metrics based on selected period
-  // In real implementation, this would make an API call
-  console.log('Loading metrics for period:', selectedPeriod.value)
+  loading.value = true
+  try {
+    // Fetch all admin dashboard data in parallel
+    const [metricsData, topTeamsData, activitiesData] = await Promise.all([
+      dashboardApi.getAdminTeamMetrics(selectedPeriod.value),
+      dashboardApi.getTopPerformingTeams(selectedPeriod.value),
+      dashboardApi.getTeamActivities(selectedPeriod.value)
+    ])
+
+    teamMetrics.value = metricsData
+    topTeams.value = topTeamsData
+    recentActivities.value = activitiesData
+  } catch (error) {
+    console.error('Failed to load admin metrics:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Load Failed',
+      message: 'Failed to load team metrics'
+    })
+  } finally {
+    loading.value = false
+  }
 }
 
 const getChangeClass = (change: number) => {
@@ -326,6 +258,11 @@ const initializeChart = () => {
   // Using Chart.js or similar library
   console.log('Initializing performance chart')
 }
+
+// Watchers
+watch(selectedPeriod, () => {
+  loadMetrics()
+})
 
 // Lifecycle
 onMounted(async () => {

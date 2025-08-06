@@ -56,19 +56,19 @@
         <div class="footer-section">
           <h4 class="footer-title">Quick Links</h4>
           <div class="footer-links">
-            <router-link to="/media-buyer/tools/keyword-planner" class="footer-link">
+            <router-link to="/mediabuyer/tools/keyword-planner" class="footer-link">
               <CIcon icon="cilTag" />
               Keyword Planner
             </router-link>
-            <router-link to="/media-buyer/optimization/recommendations" class="footer-link">
+            <router-link to="/mediabuyer/optimization/recommendations" class="footer-link">
               <CIcon icon="cilLightbulb" />
               Optimization Tips
             </router-link>
-            <router-link to="/media-buyer/reports/performance" class="footer-link">
+            <router-link to="/mediabuyer/reports/performance" class="footer-link">
               <CIcon icon="cilDescription" />
               Performance Reports
             </router-link>
-            <router-link to="/media-buyer/tools/bid-calculator" class="footer-link">
+            <router-link to="/mediabuyer/tools/bid-calculator" class="footer-link">
               <CIcon icon="cilCalculator" />
               Bid Calculator
             </router-link>
@@ -215,11 +215,11 @@ const downloadReports = async () => {
 }
 
 const openBulkEditor = () => {
-  router.push('/media-buyer/tools/bulk-editor')
+  router.push('/mediabuyer/tools/bulk-editor')
 }
 
 const scheduleReport = () => {
-  router.push('/media-buyer/reports/schedule')
+  router.push('/mediabuyer/reports/schedule')
 }
 
 // Simulate real-time updates

@@ -329,6 +329,356 @@ export class CampaignService {
       roas
     };
   }
+
+  /**
+   * Get campaign metrics summary for dashboard
+   */
+  async getCampaignMetricsSummary(userId: string, timeframe: string, teamId?: string): Promise<any> {
+    const dateRange = this.getDateRange(timeframe);
+    
+    const where: any = {
+      userId,
+      createdAt: {
+        gte: dateRange.start,
+        lte: dateRange.end
+      }
+    };
+    
+    if (teamId) where.teamId = teamId;
+    
+    const campaigns = await prisma.campaign.findMany({
+      where,
+      include: {
+        _count: {
+          select: {
+            adSets: true
+          }
+        }
+      }
+    });
+    
+    // Calculate aggregated metrics
+    const totalCampaigns = campaigns.length;
+    const activeCampaigns = campaigns.filter(c => c.status === 'active').length;
+    const totalSpend = campaigns.reduce((sum, c) => sum + parseFloat(c.totalSpend?.toString() || '0'), 0);
+    const totalRevenue = campaigns.reduce((sum, c) => sum + parseFloat(c.totalRevenue?.toString() || '0'), 0);
+    const totalImpressions = campaigns.reduce((sum, c) => sum + (c.impressions || 0), 0);
+    const totalClicks = campaigns.reduce((sum, c) => sum + (c.clicks || 0), 0);
+    const totalConversions = campaigns.reduce((sum, c) => sum + (c.conversions || 0), 0);
+    
+    return {
+      totalCampaigns,
+      activeCampaigns,
+      totalSpend,
+      totalRevenue,
+      totalImpressions,
+      totalClicks,
+      totalConversions,
+      averageCTR: totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0,
+      averageROAS: totalSpend > 0 ? totalRevenue / totalSpend : 0,
+      averageCPA: totalConversions > 0 ? totalSpend / totalConversions : 0
+    };
+  }
+  
+  /**
+   * Get campaign performance trends
+   */
+  async getCampaignTrends(userId: string, timeframe: string, metric: string, teamId?: string): Promise<any> {
+    const dateRange = this.getDateRange(timeframe);
+    const days = Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / (1000 * 60 * 60 * 24));
+    
+    const where: any = {
+      userId,
+      createdAt: {
+        gte: dateRange.start,
+        lte: dateRange.end
+      }
+    };
+    
+    if (teamId) where.teamId = teamId;
+    
+    const campaigns = await prisma.campaign.findMany({ where });
+    
+    // Generate trend data (in real implementation, this would come from platform APIs)
+    const trendData = [];
+    for (let i = 0; i < days; i++) {
+      const date = new Date(dateRange.start.getTime() + i * 24 * 60 * 60 * 1000);
+      let value = 0;
+      
+      switch (metric) {
+        case 'impressions':
+          value = Math.floor(Math.random() * 10000) + 5000;
+          break;
+        case 'clicks':
+          value = Math.floor(Math.random() * 500) + 100;
+          break;
+        case 'conversions':
+          value = Math.floor(Math.random() * 50) + 10;
+          break;
+        case 'spend':
+          value = Math.floor(Math.random() * 1000) + 200;
+          break;
+        default:
+          value = Math.floor(Math.random() * 1000);
+      }
+      
+      trendData.push({
+        date: date.toISOString().split('T')[0],
+        value
+      });
+    }
+    
+    return trendData;
+  }
+  
+  /**
+   * Get budget utilization data
+   */
+  async getBudgetUtilization(userId: string, timeframe: string, teamId?: string): Promise<any> {
+    const dateRange = this.getDateRange(timeframe);
+    
+    const where: any = {
+      userId,
+      createdAt: {
+        gte: dateRange.start,
+        lte: dateRange.end
+      }
+    };
+    
+    if (teamId) where.teamId = teamId;
+    
+    const campaigns = await prisma.campaign.findMany({ where });
+    
+    const totalBudget = campaigns.reduce((sum, c) => sum + parseFloat(c.budget?.toString() || '0'), 0);
+    const totalSpent = campaigns.reduce((sum, c) => sum + parseFloat(c.totalSpend?.toString() || '0'), 0);
+    const utilizationRate = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+    
+    // Calculate daily spend rate
+    const days = Math.ceil((dateRange.end.getTime() - dateRange.start.getTime()) / (1000 * 60 * 60 * 24));
+    const dailySpendRate = days > 0 ? totalSpent / days : 0;
+    
+    return {
+      totalBudget,
+      totalSpent,
+      remainingBudget: totalBudget - totalSpent,
+      utilizationRate,
+      dailySpendRate,
+      projectedSpend: dailySpendRate * 30, // 30-day projection
+      campaigns: campaigns.map(c => ({
+        id: c.id,
+        name: c.name,
+        budget: parseFloat(c.budget?.toString() || '0'),
+        spent: parseFloat(c.totalSpend?.toString() || '0'),
+        utilization: parseFloat(c.budget?.toString() || '0') > 0 ? 
+          (parseFloat(c.totalSpend?.toString() || '0') / parseFloat(c.budget?.toString() || '0')) * 100 : 0
+      }))
+    };
+  }
+  
+  /**
+   * Get top performing campaigns
+   */
+  async getTopPerformingCampaigns(userId: string, limit: number, metric: string, timeframe: string, teamId?: string): Promise<any> {
+    const dateRange = this.getDateRange(timeframe);
+    
+    const where: any = {
+      userId,
+      createdAt: {
+        gte: dateRange.start,
+        lte: dateRange.end
+      }
+    };
+    
+    if (teamId) where.teamId = teamId;
+    
+    const campaigns = await prisma.campaign.findMany({
+      where,
+      take: limit * 2, // Get more to sort and filter
+      include: {
+        user: {
+          select: {
+            name: true,
+            avatar: true
+          }
+        }
+      }
+    });
+    
+    // Sort campaigns by the specified metric
+    const sortedCampaigns = campaigns.sort((a, b) => {
+      let aValue = 0, bValue = 0;
+      
+      switch (metric) {
+        case 'roas':
+          aValue = a.roas || 0;
+          bValue = b.roas || 0;
+          break;
+        case 'impressions':
+          aValue = a.impressions || 0;
+          bValue = b.impressions || 0;
+          break;
+        case 'clicks':
+          aValue = a.clicks || 0;
+          bValue = b.clicks || 0;
+          break;
+        case 'conversions':
+          aValue = a.conversions || 0;
+          bValue = b.conversions || 0;
+          break;
+        case 'ctr':
+          aValue = a.ctr || 0;
+          bValue = b.ctr || 0;
+          break;
+        default:
+          aValue = parseFloat(a.totalRevenue?.toString() || '0');
+          bValue = parseFloat(b.totalRevenue?.toString() || '0');
+      }
+      
+      return bValue - aValue; // Descending order
+    }).slice(0, limit);
+    
+    return sortedCampaigns.map(campaign => ({
+      id: campaign.id,
+      name: campaign.name,
+      platform: campaign.platform,
+      status: campaign.status,
+      impressions: campaign.impressions || 0,
+      clicks: campaign.clicks || 0,
+      conversions: campaign.conversions || 0,
+      spend: parseFloat(campaign.totalSpend?.toString() || '0'),
+      revenue: parseFloat(campaign.totalRevenue?.toString() || '0'),
+      roas: campaign.roas || 0,
+      ctr: campaign.ctr || 0,
+      user: campaign.user
+    }));
+  }
+  
+  /**
+   * Get campaign insights and recommendations
+   */
+  async getCampaignInsights(userId: string, campaignId?: string, teamId?: string): Promise<any> {
+    const where: any = { userId };
+    if (campaignId) where.id = campaignId;
+    if (teamId) where.teamId = teamId;
+    
+    const campaigns = await prisma.campaign.findMany({ where });
+    
+    // Generate insights based on campaign performance
+    const insights = [];
+    const recommendations = [];
+    
+    for (const campaign of campaigns) {
+      const roas = campaign.roas || 0;
+      const ctr = campaign.ctr || 0;
+      const spend = parseFloat(campaign.totalSpend?.toString() || '0');
+      
+      // Performance insights
+      if (roas < 2) {
+        insights.push({
+          type: 'warning',
+          title: 'Low ROAS Alert',
+          description: `Campaign "${campaign.name}" has a ROAS of ${roas.toFixed(2)}, which is below the recommended 2.0 threshold.`,
+          campaignId: campaign.id,
+          metric: 'roas',
+          value: roas
+        });
+        
+        recommendations.push({
+          type: 'optimization',
+          title: 'Optimize Targeting',
+          description: `Consider refining audience targeting for "${campaign.name}" to improve ROAS.`,
+          campaignId: campaign.id,
+          priority: 'high',
+          estimatedImpact: 'Potential 15-25% ROAS improvement'
+        });
+      }
+      
+      if (ctr < 0.01) {
+        insights.push({
+          type: 'warning',
+          title: 'Low CTR Alert',
+          description: `Campaign "${campaign.name}" has a CTR of ${(ctr * 100).toFixed(2)}%, which is below industry average.`,
+          campaignId: campaign.id,
+          metric: 'ctr',
+          value: ctr
+        });
+        
+        recommendations.push({
+          type: 'creative',
+          title: 'Refresh Creative Assets',
+          description: `Update ad creatives for "${campaign.name}" to improve engagement and CTR.`,
+          campaignId: campaign.id,
+          priority: 'medium',
+          estimatedImpact: 'Potential 10-20% CTR improvement'
+        });
+      }
+      
+      if (spend > 1000 && roas > 3) {
+        insights.push({
+          type: 'success',
+          title: 'High Performing Campaign',
+          description: `Campaign "${campaign.name}" is performing exceptionally well with a ROAS of ${roas.toFixed(2)}.`,
+          campaignId: campaign.id,
+          metric: 'roas',
+          value: roas
+        });
+        
+        recommendations.push({
+          type: 'scaling',
+          title: 'Scale Budget',
+          description: `Consider increasing budget for "${campaign.name}" to maximize returns.`,
+          campaignId: campaign.id,
+          priority: 'high',
+          estimatedImpact: 'Potential 20-40% revenue increase'
+        });
+      }
+    }
+    
+    return {
+      insights,
+      recommendations,
+      summary: {
+        totalCampaigns: campaigns.length,
+        highPerformingCampaigns: campaigns.filter(c => (c.roas || 0) > 3).length,
+        underperformingCampaigns: campaigns.filter(c => (c.roas || 0) < 2).length,
+        averageROAS: campaigns.length > 0 ? 
+          campaigns.reduce((sum, c) => sum + (c.roas || 0), 0) / campaigns.length : 0
+      }
+    };
+  }
+  
+  /**
+   * Helper method to get date range based on timeframe
+   */
+  private getDateRange(timeframe: string): { start: Date; end: Date } {
+    const end = new Date();
+    let start = new Date();
+    
+    switch (timeframe) {
+      case 'today':
+        start.setHours(0, 0, 0, 0);
+        break;
+      case 'yesterday':
+        start.setDate(start.getDate() - 1);
+        start.setHours(0, 0, 0, 0);
+        end.setDate(end.getDate() - 1);
+        end.setHours(23, 59, 59, 999);
+        break;
+      case 'week':
+        start.setDate(start.getDate() - 7);
+        break;
+      case 'month':
+        start.setDate(start.getDate() - 30);
+        break;
+      case 'quarter':
+        start.setDate(start.getDate() - 90);
+        break;
+      default:
+        start.setDate(start.getDate() - 7);
+    }
+    
+    return { start, end };
+  }
 }
 
 export default new CampaignService();

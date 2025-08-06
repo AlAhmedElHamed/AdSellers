@@ -682,6 +682,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
+import { api } from '@/services/api'
 
 interface TeamMember {
   userId: string
@@ -760,7 +761,7 @@ const creationOptions = reactive({
   setupCalendar: false
 })
 
-// Mock data
+// Static data
 const steps = [
   { id: 'info', title: 'Information', description: 'Team details' },
   { id: 'members', title: 'Members', description: 'Add team members' },
@@ -768,50 +769,12 @@ const steps = [
   { id: 'review', title: 'Review', description: 'Create team' }
 ]
 
-const availableUsers = ref([
-  {
-    id: 'user_001',
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@company.com',
-    role: 'Senior Manager',
-    department: 'Marketing',
-    status: 'active',
-    avatar: null
-  },
-  {
-    id: 'user_002',
-    name: 'Mike Chen',
-    email: 'mike.chen@company.com',
-    role: 'Media Buyer',
-    department: 'Marketing',
-    status: 'active',
-    avatar: null
-  },
-  {
-    id: 'user_003',
-    name: 'Emily Davis',
-    email: 'emily.davis@company.com',
-    role: 'Creative Director',
-    department: 'Marketing',
-    status: 'active',
-    avatar: null
-  },
-  {
-    id: 'user_004',
-    name: 'David Wilson',
-    email: 'david.wilson@company.com',
-    role: 'Analytics Specialist',
-    department: 'Marketing',
-    status: 'active',
-    avatar: null
-  }
-])
+// Reactive data for API responses
+const availableUsers = ref<any[]>([])
+const loadingUsers = ref(false)
 
-const existingTeams = ref([
-  { id: 'team_001', name: 'Marketing Team', type: 'marketing' },
-  { id: 'team_002', name: 'Sales Team', type: 'sales' },
-  { id: 'team_003', name: 'Operations Team', type: 'operations' }
-])
+const existingTeams = ref<any[]>([])
+const loadingTeams = ref(false)
 
 const permissionCategories = [
   {
@@ -852,12 +815,8 @@ const permissionCategories = [
   }
 ]
 
-const availableClients = ref([
-  { id: 'client_001', name: 'TechCorp Inc.', industry: 'Technology' },
-  { id: 'client_002', name: 'Fashion Forward', industry: 'Retail' },
-  { id: 'client_003', name: 'Healthy Living Co.', industry: 'Health & Wellness' },
-  { id: 'client_004', name: 'Auto Solutions', industry: 'Automotive' }
-])
+const availableClients = ref<any[]>([])
+const loadingClients = ref(false)
 
 const availablePlatforms = ref([
   { id: 'facebook', name: 'Facebook', icon: 'fab fa-facebook' },
@@ -927,9 +886,81 @@ const removeGoal = (index: number) => {
   teamData.goals.splice(index, 1)
 }
 
+// API functions
+const fetchUsers = async () => {
+  loadingUsers.value = true
+  try {
+    const response = await api.get('/admin/users/directory')
+    if (response.data.success) {
+      availableUsers.value = response.data.data.map((user: any) => ({
+        id: user.id,
+        name: `${user.firstName} ${user.lastName}`,
+        email: user.email,
+        role: user.primaryRole || 'User',
+        department: user.department || 'General',
+        status: user.status,
+        avatar: user.avatar
+      }))
+      // Initialize search results with all users
+      searchResults.value = availableUsers.value
+    }
+  } catch (error) {
+    console.error('Failed to fetch users:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Load Users',
+      message: 'Could not load available users. Please try again.'
+    })
+  } finally {
+    loadingUsers.value = false
+  }
+}
+
+const fetchTeams = async () => {
+  loadingTeams.value = true
+  try {
+    const response = await api.get('/admin/teams')
+    if (response.data.success) {
+      existingTeams.value = response.data.data.map((team: any) => ({
+        id: team.id,
+        name: team.name,
+        type: team.type || 'general'
+      }))
+    }
+  } catch (error) {
+    console.error('Failed to fetch teams:', error)
+    // Set empty array as fallback
+    existingTeams.value = []
+  } finally {
+    loadingTeams.value = false
+  }
+}
+
+const fetchClients = async () => {
+  loadingClients.value = true
+  try {
+    const response = await api.get('/admin/clients')
+    if (response.data.success) {
+      availableClients.value = response.data.data.map((client: any) => ({
+        id: client.id,
+        name: client.name,
+        industry: client.industry || 'General'
+      }))
+    }
+  } catch (error) {
+    console.error('Failed to fetch clients:', error)
+    // Set default clients as fallback
+    availableClients.value = [
+      { id: 'client_001', name: 'Sample Client 1', industry: 'Technology' },
+      { id: 'client_002', name: 'Sample Client 2', industry: 'Retail' }
+    ]
+  } finally {
+    loadingClients.value = false
+  }
+}
+
 // Member management
 const searchUsers = () => {
-  // Mock search implementation
   const query = memberSearch.value.toLowerCase()
   searchResults.value = availableUsers.value.filter(user => 
     user.name.toLowerCase().includes(query) ||
@@ -984,31 +1015,53 @@ const createTeam = async () => {
   isCreating.value = true
   
   try {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    const newTeam = {
-      id: `team_${Date.now()}`,
-      ...teamData,
-      status: 'active',
-      createdAt: new Date(),
-      createdBy: 'current_user'
+    const teamPayload = {
+      name: teamData.name,
+      type: teamData.type,
+      department: teamData.department,
+      leadId: teamData.leadId || null,
+      parentTeamId: teamData.parentTeamId || null,
+      location: teamData.location,
+      description: teamData.description,
+      goals: teamData.goals,
+      members: teamData.members.map(member => ({
+        userId: member.userId,
+        teamRole: member.teamRole,
+        canManageTeam: member.canManageTeam
+      })),
+      permissions: teamData.permissions,
+      accessSettings: teamData.accessSettings,
+      accessibleClients: teamData.accessibleClients,
+      accessiblePlatforms: teamData.accessiblePlatforms,
+      creationOptions: {
+        sendInvitations: creationOptions.sendInvitations,
+        createSlackChannel: creationOptions.createSlackChannel,
+        setupCalendar: creationOptions.setupCalendar
+      }
     }
+
+    const response = await api.post('/admin/teams', teamPayload)
     
-    emit('team-created', newTeam)
-    
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'Team Created Successfully',
-      message: `Team "${teamData.name}" has been created with ${teamData.members.length} members`
-    })
-    
-    closeWizard()
-  } catch (error) {
+    if (response.data.success) {
+      const newTeam = response.data.data
+      emit('team-created', newTeam)
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'Team Created Successfully',
+        message: `Team "${teamData.name}" has been created with ${teamData.members.length} members`
+      })
+      
+      closeWizard()
+    } else {
+      throw new Error(response.data.message || 'Failed to create team')
+    }
+  } catch (error: any) {
+    console.error('Team creation failed:', error)
     notificationStore.addNotification({
       type: 'error',
       title: 'Team Creation Failed',
-      message: 'An error occurred while creating the team'
+      message: error.response?.data?.message || error.message || 'An error occurred while creating the team'
     })
   } finally {
     isCreating.value = false
@@ -1060,9 +1113,13 @@ const formatTeamRole = (role: string): string => {
 }
 
 // Lifecycle
-onMounted(() => {
-  // Initialize search with all users
-  searchResults.value = availableUsers.value
+onMounted(async () => {
+  // Initialize data from APIs
+  await Promise.all([
+    fetchUsers(),
+    fetchTeams(),
+    fetchClients()
+  ])
 })
 </script>
 

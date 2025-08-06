@@ -300,7 +300,7 @@ class CampaignService {
     dateRange?: DateRange
     search?: string
   }): Promise<Campaign[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns`, {
       params: filters
     })
     
@@ -323,7 +323,7 @@ class CampaignService {
   }
 
   async getCampaign(teamId: string, campaignId: string): Promise<Campaign> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}`)
     
     return {
       ...response.data,
@@ -344,7 +344,7 @@ class CampaignService {
   }
 
   async createCampaign(teamId: string, data: CreateCampaignRequest): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns`, data)
     
     return {
       ...response.data,
@@ -359,7 +359,7 @@ class CampaignService {
   }
 
   async updateCampaign(teamId: string, campaignId: string, data: UpdateCampaignRequest): Promise<Campaign> {
-    const response = await apiClient.put(`/api/teams/${teamId}/campaigns/${campaignId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/campaigns/${campaignId}`, data)
     
     return {
       ...response.data,
@@ -371,13 +371,11 @@ class CampaignService {
   }
 
   async deleteCampaign(teamId: string, campaignId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/campaigns/${campaignId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/campaigns/${campaignId}`)
   }
 
   async duplicateCampaign(teamId: string, campaignId: string, name: string): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/duplicate`, {
-      name
-    })
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/duplicate`, { name })
     
     return {
       ...response.data,
@@ -388,7 +386,7 @@ class CampaignService {
 
   // Campaign Status Management
   async launchCampaign(teamId: string, campaignId: string): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/launch`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/launch`)
     
     return {
       ...response.data,
@@ -399,7 +397,7 @@ class CampaignService {
   }
 
   async pauseCampaign(teamId: string, campaignId: string): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/pause`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/pause`)
     
     return {
       ...response.data,
@@ -409,7 +407,7 @@ class CampaignService {
   }
 
   async resumeCampaign(teamId: string, campaignId: string): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/resume`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/resume`)
     
     return {
       ...response.data,
@@ -419,7 +417,7 @@ class CampaignService {
   }
 
   async stopCampaign(teamId: string, campaignId: string): Promise<Campaign> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/stop`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/stop`)
     
     return {
       ...response.data,
@@ -431,7 +429,7 @@ class CampaignService {
 
   // Campaign Analytics
   async getCampaignAnalytics(teamId: string, campaignId: string, dateRange?: DateRange): Promise<CampaignAnalytics> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/analytics`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/analytics`, {
       params: dateRange
     })
     
@@ -445,12 +443,12 @@ class CampaignService {
   }
 
   async getCampaignMetrics(teamId: string, campaignId: string): Promise<CampaignMetrics> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/metrics`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/metrics`)
     return response.data
   }
 
   async exportCampaignData(teamId: string, campaignId: string, format: 'csv' | 'xlsx' | 'pdf'): Promise<Blob> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/export`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/export`, {
       params: { format },
       responseType: 'blob'
     })
@@ -459,29 +457,29 @@ class CampaignService {
 
   // Creative Management
   async getCreatives(teamId: string, campaignId: string): Promise<CampaignCreative[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/creatives`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/creatives`)
     return response.data
   }
 
   async createCreative(teamId: string, campaignId: string, data: Omit<CampaignCreative, 'id' | 'performance'>): Promise<CampaignCreative> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/creatives`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/creatives`, data)
     return response.data
   }
 
   async updateCreative(teamId: string, campaignId: string, creativeId: string, data: Partial<CampaignCreative>): Promise<CampaignCreative> {
-    const response = await apiClient.put(`/api/teams/${teamId}/campaigns/${campaignId}/creatives/${creativeId}`, data)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/campaigns/${campaignId}/creatives/${creativeId}`, data)
     return response.data
   }
 
   async deleteCreative(teamId: string, campaignId: string, creativeId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/campaigns/${campaignId}/creatives/${creativeId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/campaigns/${campaignId}/creatives/${creativeId}`)
   }
 
   async uploadCreativeAsset(teamId: string, campaignId: string, file: File): Promise<CreativeAsset> {
     const formData = new FormData()
     formData.append('asset', file)
     
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/assets`, formData, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/assets`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -495,7 +493,7 @@ class CampaignService {
     behaviors: { id: string; name: string; category: string }[]
     demographics: { field: string; options: string[] }[]
   }> {
-    const response = await apiClient.get(`/api/targeting/${platform}`)
+    const response = await apiClient.get(`/api/v1/targeting/${platform}`)
     return response.data
   }
 
@@ -504,7 +502,7 @@ class CampaignService {
     competition: 'low' | 'medium' | 'high'
     suggestedBid: number
   }> {
-    const response = await apiClient.post('/api/targeting/estimate', targeting)
+    const response = await apiClient.post('/api/v1/targeting/estimate', targeting)
     return response.data
   }
 
@@ -512,7 +510,7 @@ class CampaignService {
     id: string
     name: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/audiences`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/audiences`, {
       name,
       targeting
     })
@@ -526,7 +524,7 @@ class CampaignService {
     estimatedSize: number
     createdAt: Date
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/audiences`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/audiences`)
     return response.data.map((audience: any) => ({
       ...audience,
       createdAt: new Date(audience.createdAt)
@@ -542,12 +540,12 @@ class CampaignService {
     effort: 'low' | 'medium' | 'high'
     estimatedImprovement: string
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/optimization`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/optimization`)
     return response.data
   }
 
   async applyOptimization(teamId: string, campaignId: string, optimizationId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/optimization/${optimizationId}/apply`)
+    await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/optimization/${optimizationId}/apply`)
   }
 
   // A/B Testing
@@ -561,16 +559,33 @@ class CampaignService {
     id: string
     status: 'running' | 'completed' | 'stopped'
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/ab-tests`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/ab-tests`, data)
     return response.data
   }
 
   async getAbTestResults(teamId: string, campaignId: string, testId: string): Promise<{
-    winner: string
+    status: 'running' | 'completed' | 'inconclusive'
+    winner?: string
     confidence: number
     results: any[]
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/ab-tests/${testId}/results`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/ab-tests/${testId}/results`)
+    return response.data
+  }
+
+  // Campaign Strategy Methods
+  async getCampaignStrategies(): Promise<{ data: any }> {
+    const response = await apiClient.get('/api/v1/campaign-strategies')
+    return response.data
+  }
+
+  async createCampaignStrategy(strategyData: any): Promise<{ data: any }> {
+    const response = await apiClient.post('/api/v1/campaign-strategies', strategyData)
+    return response.data
+  }
+
+  async updateCampaignStrategy(strategyId: string, updates: any): Promise<{ data: any }> {
+    const response = await apiClient.put(`/api/v1/campaign-strategies/${strategyId}`, updates)
     return response.data
   }
 }

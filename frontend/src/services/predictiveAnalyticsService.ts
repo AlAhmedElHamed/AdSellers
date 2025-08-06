@@ -122,7 +122,7 @@ class PredictiveAnalyticsService {
         throw new Error('Revenue forecast model not available')
       }
 
-      const response = await this.api.post<ForecastData[]>('/api/predictions/revenue-forecast', {
+      const response = await this.api.post<ForecastData[]>('/api/v1/predictions/revenue-forecast', {
         modelId: model.id,
         ...params
       })
@@ -154,7 +154,7 @@ class PredictiveAnalyticsService {
         throw new Error('Lead conversion model not available')
       }
 
-      const response = await this.api.post('/api/predictions/lead-conversion', {
+      const response = await this.api.post('/api/v1/predictions/lead-conversion', {
         modelId: model.id,
         leadId
       })
@@ -176,7 +176,7 @@ class PredictiveAnalyticsService {
         throw new Error('Churn prediction model not available')
       }
 
-      const response = await this.api.post<ChurnPrediction>('/api/predictions/churn', {
+      const response = await this.api.post<ChurnPrediction>('/api/v1/predictions/churn', {
         modelId: model.id,
         entityId,
         entityType
@@ -199,7 +199,7 @@ class PredictiveAnalyticsService {
         throw new Error('Performance prediction model not available')
       }
 
-      const response = await this.api.post<PerformancePrediction>('/api/predictions/campaign-performance', {
+      const response = await this.api.post<PerformancePrediction>('/api/v1/predictions/campaign-performance', {
         modelId: model.id,
         campaignId,
         timeframe
@@ -227,7 +227,7 @@ class PredictiveAnalyticsService {
         throw new Error('Demand forecast model not available')
       }
 
-      const response = await this.api.post<ForecastData[]>('/api/predictions/demand-forecast', {
+      const response = await this.api.post<ForecastData[]>('/api/v1/predictions/demand-forecast', {
         modelId: model.id,
         ...params
       })
@@ -262,7 +262,7 @@ class PredictiveAnalyticsService {
     }>
   }> {
     try {
-      const response = await this.api.get(`/api/predictions/models/${modelId}/performance`)
+      const response = await this.api.get(`/api/v1/predictions/models/${modelId}/performance`)
       return response
     } catch (error) {
       console.error('Failed to get model performance:', error)
@@ -279,7 +279,7 @@ class PredictiveAnalyticsService {
     estimatedTime: number
   }> {
     try {
-      const response = await this.api.post(`/api/predictions/models/${modelId}/retrain`, {
+      const response = await this.api.post(`/api/v1/predictions/models/${modelId}/retrain`, {
         trainingData
       })
       return response
@@ -300,7 +300,7 @@ class PredictiveAnalyticsService {
     limit?: number
   }): Promise<Prediction[]> {
     try {
-      const response = await this.api.get<Prediction[]>('/api/predictions/history', {
+      const response = await this.api.get<Prediction[]>('/api/v1/predictions/history', {
         params: {
           ...params,
           startDate: params.startDate?.toISOString(),
@@ -327,7 +327,7 @@ class PredictiveAnalyticsService {
     }
   }): Promise<Prediction> {
     try {
-      const response = await this.api.post<Prediction>('/api/predictions/custom', params)
+      const response = await this.api.post<Prediction>('/api/v1/predictions/custom', params)
       
       // Cache the prediction
       this.predictionCache.set(response.id, response)
@@ -357,7 +357,7 @@ class PredictiveAnalyticsService {
     explanation: string
   }>> {
     try {
-      const response = await this.api.post('/api/predictions/anomalies', {
+      const response = await this.api.post('/api/v1/predictions/anomalies', {
         ...params,
         timeRange: {
           start: params.timeRange.start.toISOString(),
@@ -391,7 +391,7 @@ class PredictiveAnalyticsService {
     recommendations: string[]
   }>> {
     try {
-      const response = await this.api.post('/api/predictions/scenarios', params)
+      const response = await this.api.post('/api/v1/predictions/scenarios', params)
       return response
     } catch (error) {
       console.error('Failed to generate scenarios:', error)
@@ -427,7 +427,7 @@ class PredictiveAnalyticsService {
     }>
   }> {
     try {
-      const response = await this.api.post('/api/predictions/trends', {
+      const response = await this.api.post('/api/v1/predictions/trends', {
         ...params,
         timeRange: {
           start: params.timeRange.start.toISOString(),
@@ -460,7 +460,7 @@ class PredictiveAnalyticsService {
    */
   private async loadModels(): Promise<void> {
     try {
-      const response = await this.api.get<PredictionModel[]>('/api/predictions/models')
+      const response = await this.api.get<PredictionModel[]>('/api/v1/predictions/models')
       response.forEach(model => this.models.set(model.id, model))
     } catch (error) {
       console.error('Failed to load models:', error)

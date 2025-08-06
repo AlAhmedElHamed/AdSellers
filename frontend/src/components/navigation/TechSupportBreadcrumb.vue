@@ -2,7 +2,7 @@
   <nav aria-label="breadcrumb" class="breadcrumb-nav">
     <ol class="breadcrumb mb-0">
       <li class="breadcrumb-item">
-        <router-link to="/tech-support/dashboard" class="text-decoration-none">
+        <router-link to="/support/dashboard" class="text-decoration-none">
           <CIcon :icon="cilHome" class="me-1" />
           Dashboard
         </router-link>

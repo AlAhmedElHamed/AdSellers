@@ -3,7 +3,7 @@
     <div class="header-container">
       <!-- Logo and Brand -->
       <div class="header-brand">
-        <router-link to="/media-buyer/dashboard" class="brand-link">
+        <router-link to="/mediabuyer/dashboard" class="brand-link">
           <img src="@/assets/logo.svg" alt="AdSellers" class="brand-logo" />
           <span class="brand-text">AdSellers</span>
         </router-link>
@@ -28,7 +28,7 @@
       <div class="header-actions">
         <button
           class="action-btn"
-          @click="$router.push('/media-buyer/campaigns/create')"
+          @click="$router.push('/mediabuyer/campaigns/create')"
           title="Create Campaign"
         >
           <CIcon icon="cilPlus" />
@@ -36,7 +36,7 @@
         </button>
         <button
           class="action-btn"
-          @click="$router.push('/media-buyer/ads/create')"
+          @click="$router.push('/mediabuyer/ads/create')"
           title="Create Ad"
         >
           <CIcon icon="cilImage" />
@@ -44,7 +44,7 @@
         </button>
         <button
           class="action-btn"
-          @click="$router.push('/media-buyer/performance')"
+          @click="$router.push('/mediabuyer/performance')"
           title="View Performance"
         >
           <CIcon icon="cilChartPie" />
@@ -52,7 +52,7 @@
         </button>
         <button
           class="action-btn"
-          @click="$router.push('/media-buyer/optimization')"
+          @click="$router.push('/mediabuyer/optimization')"
           title="Optimization Tools"
         >
           <CIcon icon="cilSettings" />
@@ -89,7 +89,7 @@
             </div>
           </div>
           <div class="notifications-footer">
-            <router-link to="/media-buyer/notifications" @click="showNotifications = false">
+            <router-link to="/mediabuyer/notifications" @click="showNotifications = false">
               View all notifications
             </router-link>
           </div>
@@ -117,19 +117,19 @@
         
         <!-- User Dropdown -->
         <div class="user-dropdown" v-if="showUserMenu">
-          <router-link to="/media-buyer/profile" class="dropdown-item" @click="showUserMenu = false">
+          <router-link to="/mediabuyer/profile" class="dropdown-item" @click="showUserMenu = false">
             <CIcon icon="cilUser" />
             Profile
           </router-link>
-          <router-link to="/media-buyer/settings" class="dropdown-item" @click="showUserMenu = false">
+          <router-link to="/mediabuyer/settings" class="dropdown-item" @click="showUserMenu = false">
             <CIcon icon="cilSettings" />
             Settings
           </router-link>
-          <router-link to="/media-buyer/performance/personal" class="dropdown-item" @click="showUserMenu = false">
+          <router-link to="/mediabuyer/performance/personal" class="dropdown-item" @click="showUserMenu = false">
             <CIcon icon="cilChart" />
             My Performance
           </router-link>
-          <router-link to="/media-buyer/activity" class="dropdown-item" @click="showUserMenu = false">
+          <router-link to="/mediabuyer/activity" class="dropdown-item" @click="showUserMenu = false">
             <CIcon icon="cilHistory" />
             Activity Log
           </router-link>
@@ -196,7 +196,7 @@ const performanceAlert = computed(() => {
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
     router.push({
-      path: '/media-buyer/search',
+      path: '/mediabuyer/search',
       query: { q: searchQuery.value }
     })
   }
@@ -222,9 +222,9 @@ const handleNotificationClick = (notification: any) => {
   notification.read = true
   // Navigate based on notification type
   if (notification.type === 'warning') {
-    router.push('/media-buyer/performance')
+    router.push('/mediabuyer/performance')
   } else if (notification.type === 'alert') {
-    router.push('/media-buyer/budget')
+    router.push('/mediabuyer/budget')
   }
   showNotifications.value = false
 }

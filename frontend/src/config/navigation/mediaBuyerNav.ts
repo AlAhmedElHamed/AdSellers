@@ -5,7 +5,7 @@ export const mediaBuyerNavigation: NavigationItem[] = [
     id: 'dashboard',
     label: 'Dashboard',
     icon: 'cilSpeedometer',
-    route: '/media-buyer/dashboard',
+    route: '/mediabuyer/dashboard',
     description: 'Media buyer overview and performance metrics',
     permissions: ['media_buyer.dashboard.view']
   },
@@ -19,35 +19,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'campaigns-active',
         label: 'Active Campaigns',
-        route: '/media-buyer/campaigns/active',
+        route: '/mediabuyer/campaigns/active',
         description: 'Currently running campaigns',
         permissions: ['media_buyer.campaigns.view']
       },
       {
         id: 'campaigns-paused',
         label: 'Paused Campaigns',
-        route: '/media-buyer/campaigns/paused',
+        route: '/mediabuyer/campaigns/paused',
         description: 'Paused campaigns',
         permissions: ['media_buyer.campaigns.view']
       },
       {
         id: 'campaigns-draft',
         label: 'Draft Campaigns',
-        route: '/media-buyer/campaigns/draft',
+        route: '/mediabuyer/campaigns/draft',
         description: 'Campaign drafts and templates',
         permissions: ['media_buyer.campaigns.view']
       },
       {
         id: 'campaigns-completed',
         label: 'Completed',
-        route: '/media-buyer/campaigns/completed',
+        route: '/mediabuyer/campaigns/completed',
         description: 'Finished campaigns',
         permissions: ['media_buyer.campaigns.view']
       },
       {
         id: 'campaigns-create',
         label: 'Create Campaign',
-        route: '/media-buyer/campaigns/create',
+        route: '/mediabuyer/campaigns/create',
         description: 'Create new advertising campaign',
         permissions: ['media_buyer.campaigns.create']
       }
@@ -63,49 +63,49 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'ads-text',
         label: 'Text Ads',
-        route: '/media-buyer/ads/text-ads',
+        route: '/mediabuyer/ads/text-ads',
         description: 'Text-based advertisements',
         permissions: ['media_buyer.ads.view']
       },
       {
         id: 'ads-display',
         label: 'Display Ads',
-        route: '/media-buyer/ads/display-ads',
+        route: '/mediabuyer/ads/display-ads',
         description: 'Visual display advertisements',
         permissions: ['media_buyer.ads.view']
       },
       {
         id: 'ads-video',
         label: 'Video Ads',
-        route: '/media-buyer/ads/video-ads',
+        route: '/mediabuyer/ads/video-ads',
         description: 'Video advertisements',
         permissions: ['media_buyer.ads.view']
       },
       {
         id: 'ads-responsive',
         label: 'Responsive Ads',
-        route: '/media-buyer/ads/responsive-ads',
+        route: '/mediabuyer/ads/responsive-ads',
         description: 'Responsive search and display ads',
         permissions: ['media_buyer.ads.view']
       },
       {
         id: 'ads-groups',
         label: 'Ad Groups',
-        route: '/media-buyer/ads/ad-groups',
+        route: '/mediabuyer/ads/ad-groups',
         description: 'Manage ad groups',
         permissions: ['media_buyer.ads.groups']
       },
       {
         id: 'ads-extensions',
         label: 'Ad Extensions',
-        route: '/media-buyer/ads/extensions',
+        route: '/mediabuyer/ads/extensions',
         description: 'Manage ad extensions',
         permissions: ['media_buyer.ads.extensions']
       },
       {
         id: 'ads-create',
         label: 'Create Ad',
-        route: '/media-buyer/ads/create',
+        route: '/mediabuyer/ads/create',
         description: 'Create new advertisement',
         permissions: ['media_buyer.ads.create']
       }
@@ -121,35 +121,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'keywords-research',
         label: 'Keyword Research',
-        route: '/media-buyer/keywords/research',
+        route: '/mediabuyer/keywords/research',
         description: 'Research and discover new keywords',
         permissions: ['media_buyer.keywords.research']
       },
       {
         id: 'keywords-planner',
         label: 'Keyword Planner',
-        route: '/media-buyer/keywords/planner',
+        route: '/mediabuyer/keywords/planner',
         description: 'Plan keyword strategies',
         permissions: ['media_buyer.keywords.planner']
       },
       {
         id: 'keywords-negative',
         label: 'Negative Keywords',
-        route: '/media-buyer/keywords/negative',
+        route: '/mediabuyer/keywords/negative',
         description: 'Manage negative keyword lists',
         permissions: ['media_buyer.keywords.negative']
       },
       {
         id: 'keywords-match-types',
         label: 'Match Types',
-        route: '/media-buyer/keywords/match-types',
+        route: '/mediabuyer/keywords/match-types',
         description: 'Manage keyword match types',
         permissions: ['media_buyer.keywords.match_types']
       },
       {
         id: 'keywords-bid-management',
         label: 'Bid Management',
-        route: '/media-buyer/keywords/bid-management',
+        route: '/mediabuyer/keywords/bid-management',
         description: 'Manage keyword bids',
         permissions: ['media_buyer.keywords.bidding']
       }
@@ -165,35 +165,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'audiences-demographics',
         label: 'Demographics',
-        route: '/media-buyer/audiences/demographics',
+        route: '/mediabuyer/audiences/demographics',
         description: 'Demographic targeting options',
         permissions: ['media_buyer.audiences.demographics']
       },
       {
         id: 'audiences-interests',
         label: 'Interests & Behaviors',
-        route: '/media-buyer/audiences/interests',
+        route: '/mediabuyer/audiences/interests',
         description: 'Interest and behavior targeting',
         permissions: ['media_buyer.audiences.interests']
       },
       {
         id: 'audiences-custom',
         label: 'Custom Audiences',
-        route: '/media-buyer/audiences/custom',
+        route: '/mediabuyer/audiences/custom',
         description: 'Create and manage custom audiences',
         permissions: ['media_buyer.audiences.custom']
       },
       {
         id: 'audiences-lookalike',
         label: 'Lookalike Audiences',
-        route: '/media-buyer/audiences/lookalike',
+        route: '/mediabuyer/audiences/lookalike',
         description: 'Lookalike audience creation',
         permissions: ['media_buyer.audiences.lookalike']
       },
       {
         id: 'audiences-remarketing',
         label: 'Remarketing Lists',
-        route: '/media-buyer/audiences/remarketing',
+        route: '/mediabuyer/audiences/remarketing',
         description: 'Remarketing audience lists',
         permissions: ['media_buyer.audiences.remarketing']
       }
@@ -209,49 +209,49 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'performance-overview',
         label: 'Performance Overview',
-        route: '/media-buyer/performance/overview',
+        route: '/mediabuyer/performance/overview',
         description: 'Overall performance metrics',
         permissions: ['media_buyer.analytics.view']
       },
       {
         id: 'performance-campaigns',
         label: 'Campaign Analytics',
-        route: '/media-buyer/performance/campaigns',
+        route: '/mediabuyer/performance/campaigns',
         description: 'Individual campaign performance',
         permissions: ['media_buyer.analytics.campaigns']
       },
       {
         id: 'performance-keywords',
         label: 'Keyword Performance',
-        route: '/media-buyer/performance/keywords',
+        route: '/mediabuyer/performance/keywords',
         description: 'Keyword-level performance data',
         permissions: ['media_buyer.analytics.keywords']
       },
       {
         id: 'performance-ads',
         label: 'Ad Performance',
-        route: '/media-buyer/performance/ads',
+        route: '/mediabuyer/performance/ads',
         description: 'Ad-level performance metrics',
         permissions: ['media_buyer.analytics.ads']
       },
       {
         id: 'performance-conversions',
         label: 'Conversion Tracking',
-        route: '/media-buyer/performance/conversions',
+        route: '/mediabuyer/performance/conversions',
         description: 'Track conversions and goals',
         permissions: ['media_buyer.analytics.conversions']
       },
       {
         id: 'performance-attribution',
         label: 'Attribution Analysis',
-        route: '/media-buyer/performance/attribution',
+        route: '/mediabuyer/performance/attribution',
         description: 'Attribution modeling and analysis',
         permissions: ['media_buyer.analytics.attribution']
       },
       {
         id: 'performance-personal',
         label: 'My Performance',
-        route: '/media-buyer/performance/personal',
+        route: '/mediabuyer/performance/personal',
         description: 'Personal performance metrics',
         permissions: ['media_buyer.analytics.personal']
       }
@@ -267,35 +267,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'optimization-recommendations',
         label: 'Recommendations',
-        route: '/media-buyer/optimization/recommendations',
+        route: '/mediabuyer/optimization/recommendations',
         description: 'AI-powered optimization recommendations',
         permissions: ['media_buyer.optimization.recommendations']
       },
       {
         id: 'optimization-auto-bidding',
         label: 'Auto Bidding',
-        route: '/media-buyer/optimization/auto-bidding',
+        route: '/mediabuyer/optimization/auto-bidding',
         description: 'Automated bidding strategies',
         permissions: ['media_buyer.optimization.auto_bidding']
       },
       {
         id: 'optimization-smart-campaigns',
         label: 'Smart Campaigns',
-        route: '/media-buyer/optimization/smart-campaigns',
+        route: '/mediabuyer/optimization/smart-campaigns',
         description: 'AI-optimized campaign management',
         permissions: ['media_buyer.optimization.smart_campaigns']
       },
       {
         id: 'optimization-experiments',
         label: 'A/B Testing',
-        route: '/media-buyer/optimization/experiments',
+        route: '/mediabuyer/optimization/experiments',
         description: 'Campaign experiments and testing',
         permissions: ['media_buyer.optimization.experiments']
       },
       {
         id: 'optimization-rules',
         label: 'Automated Rules',
-        route: '/media-buyer/optimization/rules',
+        route: '/mediabuyer/optimization/rules',
         description: 'Create automated optimization rules',
         permissions: ['media_buyer.optimization.rules']
       }
@@ -311,42 +311,42 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'budget-overview',
         label: 'Budget Overview',
-        route: '/media-buyer/budget/overview',
+        route: '/mediabuyer/budget/overview',
         description: 'Overall budget status and allocation',
         permissions: ['media_buyer.budget.view']
       },
       {
         id: 'budget-allocation',
         label: 'Budget Allocation',
-        route: '/media-buyer/budget/allocation',
+        route: '/mediabuyer/budget/allocation',
         description: 'Allocate budgets across campaigns',
         permissions: ['media_buyer.budget.allocate']
       },
       {
         id: 'budget-tracking',
         label: 'Spend Tracking',
-        route: '/media-buyer/budget/tracking',
+        route: '/mediabuyer/budget/tracking',
         description: 'Track campaign spending in real-time',
         permissions: ['media_buyer.budget.tracking']
       },
       {
         id: 'budget-forecasting',
         label: 'Budget Forecasting',
-        route: '/media-buyer/budget/forecasting',
+        route: '/mediabuyer/budget/forecasting',
         description: 'Budget forecasting and planning',
         permissions: ['media_buyer.budget.forecasting']
       },
       {
         id: 'budget-alerts',
         label: 'Budget Alerts',
-        route: '/media-buyer/budget/alerts',
+        route: '/mediabuyer/budget/alerts',
         description: 'Budget threshold alerts and notifications',
         permissions: ['media_buyer.budget.alerts']
       },
       {
         id: 'budget-history',
         label: 'Spend History',
-        route: '/media-buyer/budget/history',
+        route: '/mediabuyer/budget/history',
         description: 'Historical spending data and trends',
         permissions: ['media_buyer.budget.history']
       }
@@ -362,35 +362,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'creatives-library',
         label: 'Asset Library',
-        route: '/media-buyer/creatives/library',
+        route: '/mediabuyer/creatives/library',
         description: 'Browse and manage creative assets',
         permissions: ['media_buyer.creatives.view']
       },
       {
         id: 'creatives-templates',
         label: 'Ad Templates',
-        route: '/media-buyer/creatives/templates',
+        route: '/mediabuyer/creatives/templates',
         description: 'Pre-built ad templates',
         permissions: ['media_buyer.creatives.templates']
       },
       {
         id: 'creatives-upload',
         label: 'Upload Assets',
-        route: '/media-buyer/creatives/upload',
+        route: '/mediabuyer/creatives/upload',
         description: 'Upload new creative assets',
         permissions: ['media_buyer.creatives.upload']
       },
       {
         id: 'creatives-ai-generation',
         label: 'AI Creative Generation',
-        route: '/media-buyer/creatives/ai-generation',
+        route: '/mediabuyer/creatives/ai-generation',
         description: 'AI-powered creative generation',
         permissions: ['media_buyer.creatives.ai_generation']
       },
       {
         id: 'creatives-brand-assets',
         label: 'Brand Assets',
-        route: '/media-buyer/creatives/brand-assets',
+        route: '/mediabuyer/creatives/brand-assets',
         description: 'Brand-specific assets and guidelines',
         permissions: ['media_buyer.creatives.brand_assets']
       }
@@ -406,35 +406,35 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'reports-performance',
         label: 'Performance Reports',
-        route: '/media-buyer/reports/performance',
+        route: '/mediabuyer/reports/performance',
         description: 'Detailed performance reports',
         permissions: ['media_buyer.reports.performance']
       },
       {
         id: 'reports-scheduled',
         label: 'Scheduled Reports',
-        route: '/media-buyer/reports/scheduled',
+        route: '/mediabuyer/reports/scheduled',
         description: 'Automated scheduled reports',
         permissions: ['media_buyer.reports.scheduled']
       },
       {
         id: 'reports-custom',
         label: 'Custom Reports',
-        route: '/media-buyer/reports/custom',
+        route: '/mediabuyer/reports/custom',
         description: 'Create custom report templates',
         permissions: ['media_buyer.reports.custom']
       },
       {
         id: 'reports-automated',
         label: 'Automated Insights',
-        route: '/media-buyer/reports/automated',
+        route: '/mediabuyer/reports/automated',
         description: 'AI-generated insights and recommendations',
         permissions: ['media_buyer.reports.automated']
       },
       {
         id: 'reports-export',
         label: 'Export Data',
-        route: '/media-buyer/reports/export',
+        route: '/mediabuyer/reports/export',
         description: 'Export campaign data and reports',
         permissions: ['media_buyer.reports.export']
       }
@@ -450,42 +450,42 @@ export const mediaBuyerNavigation: NavigationItem[] = [
       {
         id: 'tools-keyword-tools',
         label: 'Keyword Tools',
-        route: '/media-buyer/tools/keyword-tools',
+        route: '/mediabuyer/tools/keyword-tools',
         description: 'Keyword research and analysis tools',
         permissions: ['media_buyer.tools.keywords']
       },
       {
         id: 'tools-bid-tools',
         label: 'Bid Management Tools',
-        route: '/media-buyer/tools/bid-tools',
+        route: '/mediabuyer/tools/bid-tools',
         description: 'Advanced bid management utilities',
         permissions: ['media_buyer.tools.bidding']
       },
       {
         id: 'tools-creative-tools',
         label: 'Creative Tools',
-        route: '/media-buyer/tools/creative-tools',
+        route: '/mediabuyer/tools/creative-tools',
         description: 'Creative optimization and testing tools',
         permissions: ['media_buyer.tools.creatives']
       },
       {
         id: 'tools-analytics-tools',
         label: 'Analytics Tools',
-        route: '/media-buyer/tools/analytics-tools',
+        route: '/mediabuyer/tools/analytics-tools',
         description: 'Advanced analytics and reporting tools',
         permissions: ['media_buyer.tools.analytics']
       },
       {
         id: 'tools-automation-tools',
         label: 'Automation Tools',
-        route: '/media-buyer/tools/automation-tools',
+        route: '/mediabuyer/tools/automation-tools',
         description: 'Campaign automation utilities',
         permissions: ['media_buyer.tools.automation']
       },
       {
         id: 'tools-bulk-editor',
         label: 'Bulk Editor',
-        route: '/media-buyer/tools/bulk-editor',
+        route: '/mediabuyer/tools/bulk-editor',
         description: 'Bulk edit campaigns, ads, and keywords',
         permissions: ['media_buyer.tools.bulk_editor']
       }
@@ -498,7 +498,7 @@ export const mediaBuyerQuickActions: QuickAction[] = [
     id: 'create-campaign',
     label: 'Create Campaign',
     icon: 'cilPlus',
-    route: '/media-buyer/campaigns/create',
+    route: '/mediabuyer/campaigns/create',
     description: 'Create new advertising campaign',
     permissions: ['media_buyer.campaigns.create']
   },
@@ -506,7 +506,7 @@ export const mediaBuyerQuickActions: QuickAction[] = [
     id: 'create-ad',
     label: 'Create Ad',
     icon: 'cilImage',
-    route: '/media-buyer/ads/create',
+    route: '/mediabuyer/ads/create',
     description: 'Create new advertisement',
     permissions: ['media_buyer.ads.create']
   },
@@ -514,7 +514,7 @@ export const mediaBuyerQuickActions: QuickAction[] = [
     id: 'keyword-research',
     label: 'Keyword Research',
     icon: 'cilTag',
-    route: '/media-buyer/keywords/research',
+    route: '/mediabuyer/keywords/research',
     description: 'Research new keywords',
     permissions: ['media_buyer.keywords.research']
   },
@@ -522,7 +522,7 @@ export const mediaBuyerQuickActions: QuickAction[] = [
     id: 'performance-overview',
     label: 'Performance',
     icon: 'cilChartPie',
-    route: '/media-buyer/performance/overview',
+    route: '/mediabuyer/performance/overview',
     description: 'View performance overview',
     permissions: ['media_buyer.analytics.view']
   },
@@ -530,7 +530,7 @@ export const mediaBuyerQuickActions: QuickAction[] = [
     id: 'optimization-recommendations',
     label: 'Optimize',
     icon: 'cilSettings',
-    route: '/media-buyer/optimization/recommendations',
+    route: '/mediabuyer/optimization/recommendations',
     description: 'View optimization recommendations',
     permissions: ['media_buyer.optimization.recommendations']
   }
@@ -544,7 +544,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['media_buyer.dashboard.view'],
     config: {
-      endpoint: '/api/media-buyer/metrics/active-campaigns',
+      endpoint: '/api/v1/mediabuyer/metrics/active-campaigns',
       refreshInterval: 60000
     }
   },
@@ -555,7 +555,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['media_buyer.dashboard.view'],
     config: {
-      endpoint: '/api/media-buyer/metrics/total-spend',
+      endpoint: '/api/v1/mediabuyer/metrics/total-spend',
       refreshInterval: 300000
     }
   },
@@ -566,7 +566,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['media_buyer.dashboard.view'],
     config: {
-      endpoint: '/api/media-buyer/metrics/average-ctr',
+      endpoint: '/api/v1/mediabuyer/metrics/average-ctr',
       refreshInterval: 300000
     }
   },
@@ -577,7 +577,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'small',
     permissions: ['media_buyer.dashboard.view'],
     config: {
-      endpoint: '/api/media-buyer/metrics/conversions',
+      endpoint: '/api/v1/mediabuyer/metrics/conversions',
       refreshInterval: 300000
     }
   },
@@ -588,7 +588,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'large',
     permissions: ['media_buyer.analytics.view'],
     config: {
-      endpoint: '/api/media-buyer/charts/campaign-performance',
+      endpoint: '/api/v1/mediabuyer/charts/campaign-performance',
       chartType: 'line',
       refreshInterval: 300000
     }
@@ -600,7 +600,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.analytics.keywords'],
     config: {
-      endpoint: '/api/media-buyer/charts/keyword-performance',
+      endpoint: '/api/v1/mediabuyer/charts/keyword-performance',
       chartType: 'bar',
       refreshInterval: 300000
     }
@@ -612,7 +612,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.budget.view'],
     config: {
-      endpoint: '/api/media-buyer/charts/spend-distribution',
+      endpoint: '/api/v1/mediabuyer/charts/spend-distribution',
       chartType: 'doughnut',
       refreshInterval: 300000
     }
@@ -624,7 +624,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.campaigns.view'],
     config: {
-      endpoint: '/api/media-buyer/campaigns/recent',
+      endpoint: '/api/v1/mediabuyer/campaigns/recent',
       limit: 5,
       refreshInterval: 300000
     }
@@ -636,7 +636,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.optimization.recommendations'],
     config: {
-      endpoint: '/api/media-buyer/optimization/opportunities',
+      endpoint: '/api/v1/mediabuyer/optimization/opportunities',
       limit: 5,
       refreshInterval: 600000
     }
@@ -648,7 +648,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.budget.alerts'],
     config: {
-      endpoint: '/api/media-buyer/alerts/budget',
+      endpoint: '/api/v1/mediabuyer/alerts/budget',
       refreshInterval: 60000
     }
   },
@@ -659,7 +659,7 @@ export const mediaBuyerWidgets: DashboardWidget[] = [
     size: 'medium',
     permissions: ['media_buyer.analytics.view'],
     config: {
-      endpoint: '/api/media-buyer/alerts/performance',
+      endpoint: '/api/v1/mediabuyer/alerts/performance',
       refreshInterval: 300000
     }
   }

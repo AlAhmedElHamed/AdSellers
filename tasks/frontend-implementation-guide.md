@@ -494,7 +494,7 @@ const sort = (column: string) => {
 
 #### SystemHealthCard Implementation
 ```vue
-<!-- src/components/super-admin/SystemHealthCard.vue -->
+<!-- src/components/superadmin/SystemHealthCard.vue -->
 <template>
   <DashboardCard
     title="System Health"

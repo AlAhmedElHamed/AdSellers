@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { User } from '@/types/auth'
-import { dashboardApiService } from '@/services/dashboardApiService'
+import { roleBasedApi } from '@/services/api'
 import { userService } from '@/services/userService'
 import { systemService } from '@/services/systemService'
 
@@ -79,7 +79,7 @@ export const useSuperAdminStore = defineStore('superAdmin', () => {
   const fetchSystemHealth = async () => {
     try {
       isLoading.value = true
-      const response = await dashboardApiService.getSystemHealth()
+      const response = await roleBasedApi.superAdmin.getSystemHealth()
       systemHealth.value = response.data
       lastUpdated.value = new Date()
     } catch (error) {
@@ -92,7 +92,7 @@ export const useSuperAdminStore = defineStore('superAdmin', () => {
 
   const fetchSecurityAlerts = async () => {
     try {
-      const response = await dashboardApiService.getSecurityAlerts()
+      const response = await roleBasedApi.superAdmin.getSecurityAlerts()
       securityAlerts.value = response.data
     } catch (error) {
       console.error('Failed to fetch security alerts:', error)
@@ -102,7 +102,7 @@ export const useSuperAdminStore = defineStore('superAdmin', () => {
 
   const fetchFinancialOverview = async () => {
     try {
-      const response = await dashboardApiService.getFinancialOverview()
+      const response = await roleBasedApi.superAdmin.getFinancialOverview()
       financialOverview.value = response.data
     } catch (error) {
       console.error('Failed to fetch financial overview:', error)
@@ -132,7 +132,7 @@ export const useSuperAdminStore = defineStore('superAdmin', () => {
 
   const resolveSecurityAlert = async (alertId: string) => {
     try {
-      await dashboardApiService.resolveSecurityAlert(alertId)
+      await roleBasedApi.superAdmin.resolveSecurityAlert(alertId)
       const alert = securityAlerts.value.find(a => a.id === alertId)
       if (alert) {
         alert.resolved = true

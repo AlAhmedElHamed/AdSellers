@@ -357,7 +357,7 @@ test.describe('Role-Based End-to-End Workflows', () => {
       await logoutUser(page)
       await loginUser(page, 'admin')
       
-      await page.goto('/super-admin/system-management')
+      await page.goto('/superadmin/system-management')
       await expect(page.locator('[data-testid="access-denied"]')).toBeVisible()
     })
 

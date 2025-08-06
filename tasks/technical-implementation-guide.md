@@ -605,7 +605,7 @@ const routes = [
       },
       {
         path: 'users',
-        component: () => import('@/views/super-admin/UserManagement.vue')
+        component: () => import('@/views/superadmin/UserManagement.vue')
       }
     ]
   }
@@ -783,7 +783,7 @@ test.describe('Dashboard', () => {
   })
   
   test('displays campaign metrics', async ({ page }) => {
-    await page.goto('/media-buyer/dashboard')
+    await page.goto('/mediabuyer/dashboard')
     
     await expect(page.locator('[data-testid="campaign-metrics"]')).toBeVisible()
     await expect(page.locator('[data-testid="total-spend"]')).toContainText('$')
@@ -791,7 +791,7 @@ test.describe('Dashboard', () => {
   })
   
   test('allows campaign creation', async ({ page }) => {
-    await page.goto('/media-buyer/campaigns/create')
+    await page.goto('/mediabuyer/campaigns/create')
     
     await page.fill('[data-testid="campaign-name"]', 'Test Campaign')
     await page.selectOption('[data-testid="platform"]', 'meta')

@@ -43,6 +43,9 @@ import abTestingRoutes from './routes/abTesting';
 import securityRoutes from './routes/security';
 import { statusRoutes } from './routes/status';
 import aiRoutes from './routes/ai/index';
+import { dashboardRoutes } from './routes/dashboard';
+import supportRoutes from './routes/support';
+import adminRoutes from './routes/admin';
 import { initializeDatabase } from './config/database';
 import { initializeRedis } from './config/redis';
 import { initializeSocketIO } from './config/socket';
@@ -57,13 +60,29 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.maxRequests,
-  message: 'Too many requests from this IP, please try again later.',
-});
-app.use('/api', limiter);
+// Rate limiting (relaxed for development)
+if (config.node.env === 'production') {
+  const limiter = rateLimit({
+    windowMs: config.rateLimit.windowMs,
+    max: config.rateLimit.maxRequests,
+    message: 'Too many requests from this IP, please try again later.',
+  });
+  app.use('/api', limiter);
+  logger.info('Rate limiting enabled for production');
+} else {
+  // Development: Very relaxed rate limiting for debugging
+  const devLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000, // 1 minute
+    max: 10000, // 10,000 requests per minute
+    message: 'Rate limit exceeded (development mode)',
+    skip: (req) => {
+      // Skip rate limiting for localhost requests
+      return req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1';
+    }
+  });
+  app.use('/api', devLimiter);
+  logger.info('Development rate limiting enabled (very relaxed)');
+}
 
 // Logging
 app.use(morgan('combined', {
@@ -270,7 +289,6 @@ app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/2fa', twoFactorRoutes);
 app.use('/api/v1/cost', costRoutes);
-app.use('/api/v1', apiV1Routes);
 app.use('/api/v1/meta-ads', metaAdsRoutes);
 app.use('/api/v1/tiktok-ads', tikTokAdsRoutes);
 app.use('/api/v1/snapchat-ads', snapchatAdsRoutes);
@@ -278,6 +296,11 @@ app.use('/api/v1/ab-testing', abTestingRoutes);
 app.use('/api/v1/security', securityRoutes);
 app.use('/api/v1/status', statusRoutes);
 app.use('/api/v1/ai', aiRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/support', supportRoutes);
+app.use('/api/v1/admin', adminRoutes);
+// Mount catch-all routes last
+app.use('/api/v1', apiV1Routes);
 
 // Serve Vue.js frontend in production
 if (config.node.env === 'production') {

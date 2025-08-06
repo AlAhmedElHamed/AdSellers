@@ -7,7 +7,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 // Role-based endpoint access control
 const ROLE_ENDPOINT_ACCESS: Record<string, UserRole[]> = {
   '/admin': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
-  '/super-admin': [USER_ROLES.SUPER_ADMIN],
+  '/superadmin': [USER_ROLES.SUPER_ADMIN],
   '/system': [USER_ROLES.SUPER_ADMIN, USER_ROLES.TECH_SUPPORT],
   '/users': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN],
   '/teams': [USER_ROLES.SUPER_ADMIN, USER_ROLES.ADMIN, USER_ROLES.AGENCY],
@@ -92,7 +92,7 @@ apiClient.interceptors.response.use(
         const refreshToken = localStorage.getItem('refreshToken')
         if (refreshToken) {
           // Try to refresh the token
-          const response = await axios.post(`${API_BASE_URL}/api/auth/refresh`, {
+          const response = await axios.post(`${API_BASE_URL}/api/v1/auth/refresh`, {
             refreshToken
           })
           
@@ -161,11 +161,19 @@ export const api = {
 export const roleBasedApi = {
   // Super Admin specific endpoints
   superAdmin: {
-    getSystemHealth: () => api.get('/super-admin/system/health'),
-    getSecurityAlerts: () => api.get('/super-admin/security/alerts'),
-    getFinancialOverview: () => api.get('/super-admin/financial/overview'),
-    getUserManagement: () => api.get('/super-admin/users/management'),
-    updateSystemSettings: (settings: any) => api.put('/super-admin/system/settings', settings)
+    getSystemHealth: () => api.get('/dashboard/superadmin/system/health'),
+    getSecurityAlerts: () => api.get('/dashboard/superadmin/security/alerts'),
+    resolveSecurityAlert: (alertId: string) => api.put(`/dashboard/superadmin/security/alerts/${alertId}/resolve`),
+    getFinancialOverview: () => api.get('/dashboard/superadmin/financial/overview'),
+    getUserManagement: (params?: { page?: number, limit?: number, filter?: string }) => 
+      api.get('/dashboard/superadmin/users/management', { params }),
+    getUserActivities: (params?: { limit?: number }) => 
+      api.get('/dashboard/superadmin/users/activities', { params }),
+    createUser: (userData: any) => api.post('/dashboard/superadmin/users', userData),
+    updateUser: (userId: string, userData: any) => api.put(`/dashboard/superadmin/users/${userId}`, userData),
+    deleteUser: (userId: string) => api.delete(`/dashboard/superadmin/users/${userId}`),
+    exportUsers: (format: string = 'csv') => api.get('/dashboard/superadmin/users/export', { params: { format } }),
+    updateSystemSettings: (settings: any) => api.put('/dashboard/superadmin/system/settings', settings)
   },
 
   // Agency specific endpoints

@@ -17,18 +17,40 @@ export const authenticate = async (
   next: NextFunction
 ): Promise<void> => {
   try {
+    // Debug logging for authentication
+    logger.info('🔐 Authentication middleware called', {
+      url: req.url,
+      method: req.method,
+      hasAuthHeader: !!req.headers.authorization,
+      authHeaderPreview: req.headers.authorization ? req.headers.authorization.substring(0, 20) + '...' : 'none'
+    });
+
     // Extract token from Authorization header
     const authHeader = req.headers.authorization;
     const token = JWTService.extractTokenFromHeader(authHeader);
 
     if (!token) {
+      logger.warn('🚫 No authentication token provided', {
+        url: req.url,
+        authHeader: authHeader
+      });
       throw new AppError('Authentication token required', 401);
     }
 
+    logger.info('🔑 Token extracted successfully', {
+      tokenPreview: token.substring(0, 20) + '...'
+    });
+
     // Verify and decode token
+    logger.info('🔍 Verifying JWT token...');
     const payload = JWTService.verifyAccessToken(token);
+    logger.info('✅ JWT token verified successfully', {
+      userId: payload.userId,
+      exp: payload.exp
+    });
 
     // Load user from database
+    logger.info('👤 Loading user from database...', { userId: payload.userId });
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
       include: {
@@ -46,8 +68,15 @@ export const authenticate = async (
     });
 
     if (!user) {
+      logger.error('❌ User not found in database', { userId: payload.userId });
       throw new AppError('User not found', 401);
     }
+
+    logger.info('👤 User loaded successfully', {
+      userId: user.id,
+      email: user.email,
+      roles: user.userRoles?.map(ur => ur.role?.name)
+    });
 
     // Note: isActive field not implemented in current schema
     // Consider adding isActive field to User model for user status management

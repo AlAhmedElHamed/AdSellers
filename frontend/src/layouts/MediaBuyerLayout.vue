@@ -30,7 +30,7 @@
             <!-- Breadcrumb -->
             <nav class="hidden md:flex items-center space-x-2 text-sm">
               <router-link 
-                to="/dashboard/media-buyer" 
+                to="/mediabuyer" 
                 class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
               >
                 Dashboard
@@ -117,7 +117,7 @@
                 
                 <div class="p-4 text-center border-t border-gray-200 dark:border-gray-700">
                   <router-link 
-                    to="/dashboard/media-buyer/notifications" 
+                    to="/mediabuyer/notifications" 
                     class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                   >
                     View all notifications
@@ -162,7 +162,7 @@
                   </router-link>
                   
                   <router-link 
-                    to="/dashboard/media-buyer/preferences" 
+                    to="/mediabuyer/preferences" 
                     class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   >
                     <i class="fas fa-cog mr-3"></i>
@@ -211,7 +211,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import MediaBuyerSidebar from '@/components/media-buyer/MediaBuyerSidebar.vue'
+import MediaBuyerSidebar from '@/components/mediabuyer/MediaBuyerSidebar.vue'
 
 // Router
 const route = useRoute()
@@ -311,11 +311,11 @@ const toggleTheme = () => {
 }
 
 const createCampaign = () => {
-  router.push('/dashboard/media-buyer/campaign-creation')
+  router.push('/mediabuyer/campaign-creation')
 }
 
 const openOptimizationCenter = () => {
-  router.push('/dashboard/media-buyer/optimization')
+  router.push('/mediabuyer/optimization')
 }
 
 const markAllAsRead = () => {

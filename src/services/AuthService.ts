@@ -94,10 +94,10 @@ export class AuthService {
         email: user.email
       });
 
-      // Transform user object to include simple role field for frontend compatibility
+      // Transform user object to include primaryRole field for frontend compatibility
       const userWithRole = {
         ...user,
-        role: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
+        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
       };
 
       return {
@@ -205,10 +205,10 @@ export class AuthService {
         email: user.email
       });
 
-      // Transform user object to include simple role field for frontend compatibility
+      // Transform user object to include primaryRole field for frontend compatibility
       const userWithRole = {
         ...user,
-        role: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
+        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
       };
 
       return {
@@ -412,10 +412,16 @@ export class AuthService {
         provider: profile.provider
       });
 
+      // Transform user object to include primaryRole field for frontend compatibility
+      const userWithRole = {
+        ...user,
+        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
+      };
+
       return {
         success: true,
         message: 'Social authentication successful',
-        user: user as any,
+        user: userWithRole as any,
         accessToken: accessToken,
         refreshToken,
         expiresIn: 900,

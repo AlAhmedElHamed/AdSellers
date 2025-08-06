@@ -2,7 +2,7 @@
   <nav class="media-buyer-breadcrumb" aria-label="Breadcrumb">
     <ol class="breadcrumb-list">
       <li class="breadcrumb-item">
-        <router-link to="/media-buyer/dashboard" class="breadcrumb-link">
+        <router-link to="/mediabuyer/dashboard" class="breadcrumb-link">
           <CIcon icon="cilHome" class="breadcrumb-icon" />
           <span class="breadcrumb-text">Dashboard</span>
         </router-link>

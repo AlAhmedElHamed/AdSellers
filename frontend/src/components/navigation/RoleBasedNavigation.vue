@@ -149,9 +149,12 @@ import {
   getAvailableDashboards, 
   getRoleDisplayName, 
   getRoleColor,
-  hasPermission 
+  hasPermission,
+  USER_ROLES,
+  getDefaultRoute
 } from '@/types/roles'
 import type { UserRole } from '@/types/auth'
+import { Permission } from '@/composables/useAccessControl'
 
 interface NavigationItem {
   name: string
@@ -166,6 +169,24 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const userMenuOpen = ref(false)
+
+// Helper function to get role prefix for routing
+const getRolePrefix = (role: UserRole): string => {
+  switch (role) {
+    case USER_ROLES.SUPER_ADMIN:
+      return 'superadmin'
+    case USER_ROLES.ADMIN:
+      return 'admin'
+    case USER_ROLES.TECH_SUPPORT:
+      return 'support'
+    case USER_ROLES.AGENCY:
+      return 'agency'
+    case USER_ROLES.MEDIA_BUYER:
+      return 'mediabuyer'
+    default:
+      return 'dashboard'
+  }
+}
 
 // User information
 const user = computed(() => authStore.user)
@@ -182,37 +203,54 @@ const userInitials = computed(() => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase()
 })
 
-// Available dashboards based on role
+// Available dashboards based on role - only show user's own dashboard
 const availableDashboards = computed(() => {
   if (!userRole.value) return []
-  return getAvailableDashboards(userRole.value)
+  
+  // Each user should only see their own role's dashboard
+  const userDashboard = {
+    route: getDefaultRoute(userRole.value),
+    name: getRoleDisplayName(userRole.value),
+    icon: 'fas fa-user',
+    role: userRole.value
+  }
+  
+  return [userDashboard]
 })
 
-// Core features available to all authenticated users
+// Core features available based on role
 const coreFeatures = computed((): NavigationItem[] => {
-  const features: NavigationItem[] = [
-    {
-      name: 'Campaigns',
-      route: '/campaigns',
-      icon: 'fas fa-megaphone'
-    },
-    {
-      name: 'Analytics',
-      route: '/analytics',
-      icon: 'fas fa-chart-line'
-    },
-    {
-      name: 'Leads',
-      route: '/leads',
-      icon: 'fas fa-users'
+  if (!userRole.value) return []
+  
+  const rolePrefix = getRolePrefix(userRole.value)
+  const features: NavigationItem[] = []
+  
+  // Add features based on role permissions
+    if (hasPermission(userRole.value, Permission.VIEW_CAMPAIGNS)) {
+      features.push({
+        name: 'Campaigns',
+        route: `/${rolePrefix}/campaigns`,
+        icon: 'fas fa-megaphone'
+      })
     }
-  ]
+    
+    if (hasPermission(userRole.value, Permission.VIEW_ANALYTICS)) {
+      features.push({
+        name: 'Analytics',
+        route: `/${rolePrefix}/analytics`,
+        icon: 'fas fa-chart-line'
+      })
+    }
+    
+    if (hasPermission(userRole.value, Permission.VIEW_CAMPAIGNS)) {
+      features.push({
+        name: 'Leads',
+        route: `/${rolePrefix}/leads`,
+        icon: 'fas fa-users'
+      })
+    }
 
-  // Filter based on permissions
-  return features.filter(feature => 
-    !feature.permission || 
-    (userRole.value && hasPermission(userRole.value, feature.permission))
-  )
+  return features
 })
 
 // Management features for Agency and higher roles
@@ -221,20 +259,22 @@ const managementFeatures = computed((): NavigationItem[] => {
   
   const features: NavigationItem[] = []
   
-  // Team management for Agency role
-  if (authStore.isAgency || authStore.isAdSellersEmployeeUser) {
+  const rolePrefix = getRolePrefix(userRole.value)
+  
+  // Team management for Agency and AdSellers employees
+  if (hasPermission(userRole.value, Permission.VIEW_TEAM)) {
     features.push({
       name: 'Team',
-      route: '/team',
+      route: `/${rolePrefix}/team`,
       icon: 'fas fa-users-cog'
     })
   }
 
   // Financial management for Agency
-  if (authStore.isAgency) {
+  if (hasPermission(userRole.value, Permission.VIEW_BILLING)) {
     features.push({
       name: 'Billing',
-      route: '/billing',
+      route: `/${rolePrefix}/billing`,
       icon: 'fas fa-credit-card'
     })
   }
@@ -242,66 +282,71 @@ const managementFeatures = computed((): NavigationItem[] => {
   return features
 })
 
-// Admin features for admin roles
+// Admin features for Admin and Super Admin roles
 const adminFeatures = computed((): NavigationItem[] => {
-  if (!authStore.isAdSellersEmployeeUser) return []
+  if (!userRole.value) return []
   
   const features: NavigationItem[] = []
   
-  // User management for admins
-  if (authStore.isAdminUser) {
-    features.push({
-      name: 'Users',
-      route: '/admin/users',
-      icon: 'fas fa-users'
-    })
-    features.push({
-      name: 'Teams',
-      route: '/admin/teams',
-      icon: 'fas fa-sitemap'
-    })
-  }
+  const rolePrefix = getRolePrefix(userRole.value)
+  
+  // User management for Admin and Super Admin
+   if (hasPermission(userRole.value, Permission.MANAGE_USERS)) {
+     features.push({
+       name: 'Users',
+       route: `/${rolePrefix}/users`,
+       icon: 'fas fa-users'
+     })
+   }
 
-  // System settings for super admin
-  if (authStore.isSuperAdmin) {
-    features.push({
-      name: 'System Settings',
-      route: '/admin/settings',
-      icon: 'fas fa-cogs'
-    })
-    features.push({
-      name: 'Security',
-      route: '/admin/security',
-      icon: 'fas fa-shield-alt'
-    })
-  }
+   // System settings for Super Admin
+   if (hasPermission(userRole.value, Permission.MANAGE_SYSTEM_SETTINGS)) {
+     features.push({
+       name: 'Settings',
+       route: `/${rolePrefix}/settings`,
+       icon: 'fas fa-cog'
+     })
+   }
 
   return features
 })
 
-// Support features for tech support
+// Support features for Tech Support and higher roles
 const supportFeatures = computed((): NavigationItem[] => {
-  if (!authStore.isTechSupport && !authStore.isAdminUser) return []
+  if (!userRole.value) return []
   
-  return [
-    {
-      name: 'Support Queue',
-      route: '/support/queue',
-      icon: 'fas fa-headset',
-      badge: '12',
-      badgeColor: 'badge-warning'
-    },
-    {
-      name: 'Knowledge Base',
-      route: '/support/knowledge-base',
-      icon: 'fas fa-book'
-    },
-    {
-      name: 'System Health',
-      route: '/support/system-health',
-      icon: 'fas fa-heartbeat'
+  const features: NavigationItem[] = []
+  
+  const rolePrefix = getRolePrefix(userRole.value)
+  
+  // Support queue for Tech Support and higher
+    if (hasPermission(userRole.value, Permission.VIEW_SUPPORT_QUEUE)) {
+      features.push({
+        name: 'Support Queue',
+        route: `/${rolePrefix}/tickets`,
+        icon: 'fas fa-headset',
+        badge: '12',
+        badgeColor: 'badge-warning'
+      })
     }
-  ]
+    
+    // Knowledge base for all roles - available to all authenticated users
+    features.push({
+      name: 'Knowledge Base',
+      route: `/${rolePrefix}/knowledge-base`,
+      icon: 'fas fa-book'
+    })
+  
+    // System health for Tech Support and higher
+    if (hasPermission(userRole.value, Permission.ACCESS_SYSTEM_DIAGNOSTICS)) {
+      features.push({
+        name: 'System Health',
+        route: `/${rolePrefix}/system-health`,
+        icon: 'fas fa-heartbeat'
+      })
+    }
+
+  return features
 })
 
 // Helper functions
@@ -375,7 +420,7 @@ const handleLogout = async (): Promise<void> => {
 }
 
 .nav-footer {
-  @apply border-t border-gray-200 dark:border-gray-700 p-4;
+  @apply border-t border-gray-200 dark:border-gray-700 p-4 mt-auto;
 }
 
 .user-profile {

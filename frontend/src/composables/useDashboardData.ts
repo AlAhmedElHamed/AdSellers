@@ -18,6 +18,7 @@ export interface DashboardDataOptions {
   enableRealtime?: boolean
   autoRefresh?: boolean
   teamId?: string
+  role?: string
 }
 
 export const useDashboardData = (options: DashboardDataOptions = {}) => {
@@ -25,7 +26,8 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
     refreshInterval = 30000, // 30 seconds
     enableRealtime = true,
     autoRefresh = true,
-    teamId
+    teamId,
+    role
   } = options
 
   const authStore = useAuthStore()
@@ -52,7 +54,7 @@ export const useDashboardData = (options: DashboardDataOptions = {}) => {
   const realtimeMetrics = ref<any>(null)
 
   // Computed
-  const userRole = computed(() => authStore.user?.role as UserRole)
+  const userRole = computed(() => role || authStore.user?.role as UserRole)
   const currentTeamId = computed(() => teamId || authStore.user?.teamId)
 
   // Refresh timer

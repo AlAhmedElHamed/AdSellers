@@ -1,314 +1,105 @@
 <template>
-  <div class="knowledge-base">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h1 class="h3 mb-0">Knowledge Base</h1>
-        <p class="text-muted mb-0">Find answers to common questions and helpful guides</p>
-      </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-outline-primary" @click="showCreateModal = true">
-          <i class="fas fa-plus me-2"></i>New Article
-        </button>
-        <button class="btn btn-outline-secondary" @click="showCategoryModal = true">
-          <i class="fas fa-folder me-2"></i>Manage Categories
-        </button>
-      </div>
-    </div>
-
-    <!-- Search Bar -->
-    <div class="search-section mb-4">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <div class="search-input-group">
-            <div class="input-group input-group-lg">
-              <input
-                v-model="searchQuery"
-                type="text"
-                class="form-control"
-                placeholder="Search articles, guides, and FAQs..."
-                @keyup.enter="performSearch"
-                @input="getSuggestions"
-              >
-              <button class="btn btn-primary" @click="performSearch" :disabled="searching">
-                <span v-if="searching" class="spinner-border spinner-border-sm me-2"></span>
-                <i v-else class="fas fa-search me-2"></i>
-                Search
-              </button>
-            </div>
-            <!-- Search Suggestions -->
-            <div v-if="suggestions.length > 0 && searchQuery" class="search-suggestions">
-              <div
-                v-for="suggestion in suggestions"
-                :key="suggestion"
-                class="suggestion-item"
-                @click="searchQuery = suggestion; performSearch()"
-              >
-                <i class="fas fa-search me-2"></i>{{ suggestion }}
-              </div>
-            </div>
-          </div>
-          <!-- Popular Searches -->
-          <div v-if="popularSearches.length > 0 && !searchQuery" class="popular-searches mt-3">
-            <small class="text-muted">Popular searches:</small>
-            <div class="popular-tags mt-2">
-              <span
-                v-for="search in popularSearches.slice(0, 5)"
-                :key="search.query"
-                class="badge bg-light text-dark me-2 mb-1 cursor-pointer"
-                @click="searchQuery = search.query; performSearch()"
-              >
-                {{ search.query }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Search Results -->
-    <div v-if="searchResults.length > 0" class="search-results mb-4">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom">
-          <h5 class="mb-0">Search Results ({{ searchResults.length }})</h5>
-        </div>
-        <div class="card-body p-0">
-          <div
-            v-for="result in searchResults"
-            :key="result.id"
-            class="search-result-item p-3 border-bottom cursor-pointer"
-            @click="viewArticle(result.id)"
-          >
-            <h6 class="mb-1" v-html="highlightSearchTerms(result.title, searchQuery)"></h6>
-            <p class="text-muted mb-2" v-html="highlightSearchTerms(result.excerpt, searchQuery)"></p>
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="badge bg-light text-dark">{{ result.category }}</span>
-              <small class="text-muted">Score: {{ Math.round(result.score * 100) }}%</small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Categories Grid -->
-    <div v-else class="categories-section">
-      <div class="row">
-        <div
-          v-for="category in categories"
-          :key="category.id"
-          class="col-md-6 col-lg-4 mb-4"
-        >
-          <div class="card h-100 category-card" @click="selectCategory(category)">
-            <div class="card-body text-center">
-              <div class="category-icon mb-3" :style="{ color: category.color || '#007bff' }">
-                <i :class="category.icon || 'fas fa-folder'" class="fa-3x"></i>
-              </div>
-              <h5 class="card-title">{{ category.name }}</h5>
-              <p class="card-text text-muted">{{ category.description }}</p>
-              <div class="category-stats">
-                <span class="badge bg-primary">{{ category.articlesCount }} articles</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Articles List (when category selected) -->
-    <div v-if="selectedCategory" class="articles-section">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="knowledge-base-wrapper">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header mb-4">
+      <div class="d-flex justify-content-between align-items-center">
         <div>
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-              <li class="breadcrumb-item">
-                <a href="#" @click.prevent="selectedCategory = null">Knowledge Base</a>
-              </li>
-              <li class="breadcrumb-item active">{{ selectedCategory.name }}</li>
-            </ol>
-          </nav>
+          <h1 class="h2 mb-2 text-heading fw-bold">Knowledge Base</h1>
+          <p class="text-body mb-0">Manage support articles and documentation</p>
         </div>
-        <div class="view-controls">
-          <div class="btn-group btn-group-sm">
-            <button
-              class="btn"
-              :class="articlesViewMode === 'list' ? 'btn-primary' : 'btn-outline-secondary'"
-              @click="articlesViewMode = 'list'"
-            >
-              <i class="fas fa-list"></i>
-            </button>
-            <button
-              class="btn"
-              :class="articlesViewMode === 'grid' ? 'btn-primary' : 'btn-outline-secondary'"
-              @click="articlesViewMode = 'grid'"
-            >
-              <i class="fas fa-th"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-          <div v-if="loadingArticles" class="text-center py-4">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Loading articles...</span>
-            </div>
-          </div>
-
-          <!-- Articles List View -->
-          <div v-else-if="articlesViewMode === 'list'" class="articles-list">
-            <div
-              v-for="article in articles"
-              :key="article.id"
-              class="article-item p-3 border-bottom cursor-pointer"
-              @click="viewArticle(article.id)"
-            >
-              <div class="d-flex justify-content-between align-items-start">
-                <div class="flex-grow-1">
-                  <h6 class="mb-1">{{ article.title }}</h6>
-                  <p class="text-muted mb-2">{{ article.excerpt }}</p>
-                  <div class="article-meta">
-                    <span class="badge" :class="`bg-${getStatusColor(article.status)}`">
-                      {{ article.status }}
-                    </span>
-                    <span class="text-muted ms-2">
-                      <i class="fas fa-eye me-1"></i>{{ article.views }}
-                    </span>
-                    <span class="text-muted ms-2">
-                      <i class="fas fa-clock me-1"></i>{{ formatReadingTime(article.content) }}
-                    </span>
-                  </div>
-                </div>
-                <div class="article-actions">
-                  <div class="dropdown">
-                    <button
-                      class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                      data-bs-toggle="dropdown"
-                      @click.stop
-                    >
-                      <i class="fas fa-ellipsis-v"></i>
-                    </button>
-                    <ul class="dropdown-menu">
-                      <li>
-                        <a class="dropdown-item" @click="editArticle(article)">
-                          <i class="fas fa-edit me-2"></i>Edit
-                        </a>
-                      </li>
-                      <li>
-                        <a class="dropdown-item" @click="duplicateArticle(article.id)">
-                          <i class="fas fa-copy me-2"></i>Duplicate
-                        </a>
-                      </li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li>
-                        <a class="dropdown-item text-danger" @click="deleteArticle(article.id)">
-                          <i class="fas fa-trash me-2"></i>Delete
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Articles Grid View -->
-          <div v-else class="row p-3">
-            <div v-for="article in articles" :key="article.id" class="col-md-6 col-lg-4 mb-3">
-              <div class="card h-100 article-card" @click="viewArticle(article.id)">
-                <div class="card-body">
-                  <h6 class="card-title">{{ article.title }}</h6>
-                  <p class="card-text text-muted small">{{ truncateText(article.excerpt, 100) }}</p>
-                  <div class="d-flex justify-content-between align-items-center">
-                    <span class="badge" :class="`bg-${getStatusColor(article.status)}`">
-                      {{ article.status }}
-                    </span>
-                    <small class="text-muted">
-                      <i class="fas fa-eye me-1"></i>{{ article.views }}
-                    </small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Empty State -->
-          <div v-if="!loadingArticles && articles.length === 0" class="text-center py-5">
-            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
-            <h5>No articles found</h5>
-            <p class="text-muted">This category doesn't have any articles yet.</p>
-            <button class="btn btn-primary" @click="showCreateModal = true">
-              <i class="fas fa-plus me-2"></i>Create First Article
-            </button>
-          </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" @click="exportData">
+            <i class="ti ti-download me-1"></i>
+            Export
+          </button>
+          <button class="btn btn-primary btn-sm" @click="refreshData">
+            <i class="ti ti-refresh me-1"></i>
+            Refresh
+          </button>
+          <button class="btn btn-success btn-sm" @click="showCreateModal = true">
+            <i class="ti ti-plus me-1"></i>
+            New Article
+          </button>
         </div>
       </div>
     </div>
-
-    <!-- Stats Section -->
-    <div v-if="!selectedCategory && searchResults.length === 0" class="stats-section mt-5">
-      <div class="row">
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body text-center">
-              <div class="text-primary mb-2">
-                <i class="fas fa-file-alt fa-2x"></i>
+    
+    <!-- Knowledge Base Stats Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-primary-subtle">
+                <i class="ti ti-book text-primary"></i>
               </div>
-              <h3 class="mb-1">{{ stats.totalArticles }}</h3>
-              <small class="text-muted">Total Articles</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body text-center">
-              <div class="text-success mb-2">
-                <i class="fas fa-check-circle fa-2x"></i>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">{{ kbMetrics.totalArticles }}</div>
+                <div class="stats-label">Total Articles</div>
+                <div class="stats-change text-success">
+                  <i class="ti ti-arrow-up"></i>
+                  +{{ kbMetrics.articlesGrowth }}% this month
+                </div>
               </div>
-              <h3 class="mb-1">{{ stats.publishedArticles }}</h3>
-              <small class="text-muted">Published</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body text-center">
-              <div class="text-info mb-2">
-                <i class="fas fa-eye fa-2x"></i>
-              </div>
-              <h3 class="mb-1">{{ formatNumber(stats.totalViews) }}</h3>
-              <small class="text-muted">Total Views</small>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-0 shadow-sm">
-            <div class="card-body text-center">
-              <div class="text-warning mb-2">
-                <i class="fas fa-star fa-2x"></i>
-              </div>
-              <h3 class="mb-1">{{ stats.avgRating }}%</h3>
-              <small class="text-muted">Avg Rating</small>
             </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Popular Articles -->
-    <div v-if="!selectedCategory && searchResults.length === 0 && stats.popularArticles?.length > 0" class="popular-section mt-4">
-      <h5 class="mb-3">Popular Articles</h5>
-      <div class="row">
-        <div v-for="article in stats.popularArticles.slice(0, 3)" :key="article.id" class="col-md-4 mb-3">
-          <div class="card h-100 popular-article-card" @click="viewArticle(article.id)">
-            <div class="card-body">
-              <h6 class="card-title">{{ article.title }}</h6>
-              <p class="card-text text-muted small">{{ truncateText(article.excerpt, 80) }}</p>
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="badge bg-light text-dark">{{ article.category.name }}</span>
-                <small class="text-muted">
-                  <i class="fas fa-eye me-1"></i>{{ article.views }}
-                </small>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-info-subtle">
+                <i class="ti ti-eye text-info"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">{{ kbMetrics.totalViews.toLocaleString() }}</div>
+                <div class="stats-label">Total Views</div>
+                <div class="stats-change text-success">
+                  <i class="ti ti-arrow-up"></i>
+                  +{{ kbMetrics.viewsGrowth }}% this week
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-success-subtle">
+                <i class="ti ti-thumb-up text-success"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">{{ kbMetrics.helpfulVotes }}</div>
+                <div class="stats-label">Helpful Votes</div>
+                <div class="stats-change text-success">
+                  <i class="ti ti-arrow-up"></i>
+                  +{{ kbMetrics.votesGrowth }}% this week
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-md-6">
+        <div class="card stats-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="stats-icon bg-warning-subtle">
+                <i class="ti ti-clock text-warning"></i>
+              </div>
+              <div class="ms-3 flex-grow-1">
+                <div class="stats-number">{{ kbMetrics.pendingReview }}</div>
+                <div class="stats-label">Pending Review</div>
+                <div class="stats-change text-warning">
+                  <i class="ti ti-clock"></i>
+                  {{ kbMetrics.avgReviewTime }} avg review time
+                </div>
               </div>
             </div>
           </div>
@@ -316,443 +107,420 @@
       </div>
     </div>
 
-    <!-- Create/Edit Article Modal -->
-    <div class="modal fade" :class="{ show: showCreateModal }" :style="{ display: showCreateModal ? 'block' : 'none' }">
-      <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ editingArticle ? 'Edit Article' : 'Create New Article' }}</h5>
-            <button type="button" class="btn-close" @click="closeCreateModal"></button>
+    <!-- Search and Filters -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="ti ti-search"></i>
+                  </span>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    placeholder="Search articles..."
+                    v-model="searchQuery"
+                    @input="searchArticles"
+                  >
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select class="form-select" v-model="selectedCategory" @change="filterByCategory">
+                  <option value="">All Categories</option>
+                  <option v-for="category in categories" :key="category.id" :value="category.id">
+                    {{ category.name }}
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select class="form-select" v-model="sortBy" @change="sortArticles">
+                  <option value="recent">Most Recent</option>
+                  <option value="popular">Most Popular</option>
+                  <option value="helpful">Most Helpful</option>
+                  <option value="title">Title A-Z</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div class="modal-body">
-            <form @submit.prevent="saveArticle">
-              <div class="row">
-                <div class="col-md-8">
-                  <div class="mb-3">
-                    <label class="form-label">Title *</label>
-                    <input
-                      v-model="articleForm.title"
-                      type="text"
-                      class="form-control"
-                      required
-                      placeholder="Enter article title"
-                    >
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    <label class="form-label">Category *</label>
-                    <select v-model="articleForm.categoryId" class="form-select" required>
-                      <option value="">Select Category</option>
-                      <option v-for="category in categories" :key="category.id" :value="category.id">
-                        {{ category.name }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <h6 class="card-title mb-1">Quick Actions</h6>
+                <small class="text-muted">Manage knowledge base</small>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Excerpt</label>
-                <textarea
-                  v-model="articleForm.excerpt"
-                  class="form-control"
-                  rows="2"
-                  placeholder="Brief summary of the article"
-                ></textarea>
+              <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                  <i class="ti ti-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" @click="bulkImport"><i class="ti ti-upload me-2"></i>Bulk Import</a></li>
+                  <li><a class="dropdown-item" href="#" @click="exportData"><i class="ti ti-download me-2"></i>Export All</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" @click="manageCategories"><i class="ti ti-category me-2"></i>Manage Categories</a></li>
+                </ul>
               </div>
-              <div class="mb-3">
-                <label class="form-label">Content *</label>
-                <textarea
-                  v-model="articleForm.content"
-                  class="form-control"
-                  rows="10"
-                  required
-                  placeholder="Write your article content here..."
-                ></textarea>
-              </div>
-              <div class="row">
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    <label class="form-label">Status</label>
-                    <select v-model="articleForm.status" class="form-select">
-                      <option value="draft">Draft</option>
-                      <option value="published">Published</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    <label class="form-label">Visibility</label>
-                    <select v-model="articleForm.visibility" class="form-select">
-                      <option value="public">Public</option>
-                      <option value="private">Private</option>
-                      <option value="internal">Internal</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="mb-3">
-                    <label class="form-label">Tags</label>
-                    <input
-                      v-model="tagInput"
-                      type="text"
-                      class="form-control"
-                      placeholder="Add tags (comma separated)"
-                      @keyup.enter="addTag"
-                    >
-                  </div>
-                </div>
-              </div>
-              <div v-if="articleForm.tags.length > 0" class="mb-3">
-                <span
-                  v-for="tag in articleForm.tags"
-                  :key="tag"
-                  class="badge bg-secondary me-1"
-                >
-                  {{ tag }}
-                  <button type="button" class="btn-close btn-close-white ms-1" @click="removeTag(tag)"></button>
-                </span>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="closeCreateModal">Cancel</button>
-            <button type="button" class="btn btn-primary" @click="saveArticle" :disabled="saving">
-              <span v-if="saving" class="spinner-border spinner-border-sm me-2"></span>
-              {{ editingArticle ? 'Update' : 'Create' }} Article
-            </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-    <div v-if="showCreateModal" class="modal-backdrop fade show"></div>
-  </div>
-</template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useKnowledgeBase } from '@/services/knowledgeBaseService'
-import type { Article, ArticleCategory, SearchResult, KnowledgeBaseStats } from '@/services/knowledgeBaseService'
-import { useNotificationStore } from '@/stores/notifications'
+import { ref, onMounted } from 'vue'
 
-// Composables
-const router = useRouter()
-const {
-  knowledgeBaseService,
-  getStatusColor,
-  formatReadingTime,
-  highlightSearchTerms
-} = useKnowledgeBase()
-const notificationStore = useNotificationStore()
-
-// Reactive data
+// Component state
+const articles = ref([])
+const categories = ref([])
 const loading = ref(false)
-const searching = ref(false)
-const loadingArticles = ref(false)
-const saving = ref(false)
-const showCreateModal = ref(false)
-const showCategoryModal = ref(false)
-const articlesViewMode = ref<'list' | 'grid'>('list')
-
 const searchQuery = ref('')
-const suggestions = ref<string[]>([])
-const searchResults = ref<SearchResult[]>([])
-const popularSearches = ref<{ query: string; count: number }[]>([])
-
-const categories = ref<ArticleCategory[]>([])
-const selectedCategory = ref<ArticleCategory | null>(null)
-const articles = ref<Article[]>([])
-const editingArticle = ref<Article | null>(null)
-
-const stats = ref<KnowledgeBaseStats>({
-  totalArticles: 0,
-  publishedArticles: 0,
-  draftArticles: 0,
-  totalViews: 0,
-  totalCategories: 0,
-  avgRating: 0,
-  popularArticles: [],
-  recentArticles: [],
-  topCategories: []
-})
-
-const articleForm = ref({
-  title: '',
-  content: '',
-  excerpt: '',
-  categoryId: '',
-  tags: [] as string[],
-  status: 'draft',
-  visibility: 'public'
-})
-
-const tagInput = ref('')
-
-// Methods
-const loadCategories = async () => {
-  try {
-    categories.value = await knowledgeBaseService.getCategories()
-  } catch (error) {
-    console.error('Failed to load categories:', error)
-  }
-}
-
-const loadStats = async () => {
-  try {
-    stats.value = await knowledgeBaseService.getStats()
-  } catch (error) {
-    console.error('Failed to load stats:', error)
-  }
-}
-
-const loadPopularSearches = async () => {
-  try {
-    popularSearches.value = await knowledgeBaseService.getPopularSearches()
-  } catch (error) {
-    console.error('Failed to load popular searches:', error)
-  }
-}
-
-const getSuggestions = async () => {
-  if (searchQuery.value.length < 2) {
-    suggestions.value = []
-    return
-  }
-  
-  try {
-    suggestions.value = await knowledgeBaseService.getSearchSuggestions(searchQuery.value)
-  } catch (error) {
-    console.error('Failed to get suggestions:', error)
-  }
-}
-
-const performSearch = async () => {
-  if (!searchQuery.value.trim()) return
-  
-  searching.value = true
-  try {
-    searchResults.value = await knowledgeBaseService.search(searchQuery.value, {
-      limit: 20,
-      includeContent: true
-    })
-    suggestions.value = []
-  } catch (error) {
-    notificationStore.error('Failed to perform search')
-    console.error('Failed to search:', error)
-  } finally {
-    searching.value = false
-  }
-}
-
-const selectCategory = async (category: ArticleCategory) => {
-  selectedCategory.value = category
-  searchResults.value = []
-  searchQuery.value = ''
-  
-  loadingArticles.value = true
-  try {
-    const response = await knowledgeBaseService.getArticles(1, 50, {
-      categoryId: category.id
-    })
-    articles.value = response.data
-  } catch (error) {
-    notificationStore.error('Failed to load articles')
-    console.error('Failed to load articles:', error)
-  } finally {
-    loadingArticles.value = false
-  }
-}
-
-const viewArticle = (articleId: string) => {
-  router.push(`/support/knowledge-base/articles/${articleId}`)
-}
-
-const editArticle = (article: Article) => {
-  editingArticle.value = article
-  articleForm.value = {
-    title: article.title,
-    content: article.content,
-    excerpt: article.excerpt,
-    categoryId: article.categoryId,
-    tags: [...article.tags],
-    status: article.status,
-    visibility: article.visibility
-  }
-  showCreateModal.value = true
-}
-
-const saveArticle = async () => {
-  saving.value = true
-  try {
-    if (editingArticle.value) {
-      await knowledgeBaseService.updateArticle(editingArticle.value.id, articleForm.value)
-      notificationStore.success('Article updated successfully')
-    } else {
-      await knowledgeBaseService.createArticle(articleForm.value)
-      notificationStore.success('Article created successfully')
-    }
-    closeCreateModal()
-    if (selectedCategory.value) {
-      selectCategory(selectedCategory.value)
-    }
-    loadStats()
-  } catch (error) {
-    notificationStore.error('Failed to save article')
-    console.error('Failed to save article:', error)
-  } finally {
-    saving.value = false
-  }
-}
-
-const deleteArticle = async (articleId: string) => {
-  if (!confirm('Are you sure you want to delete this article?')) return
-  
-  try {
-    await knowledgeBaseService.deleteArticle(articleId)
-    articles.value = articles.value.filter(a => a.id !== articleId)
-    notificationStore.success('Article deleted successfully')
-    loadStats()
-  } catch (error) {
-    notificationStore.error('Failed to delete article')
-    console.error('Failed to delete article:', error)
-  }
-}
-
-const duplicateArticle = async (articleId: string) => {
-  try {
-    await knowledgeBaseService.duplicateArticle(articleId)
-    notificationStore.success('Article duplicated successfully')
-    if (selectedCategory.value) {
-      selectCategory(selectedCategory.value)
-    }
-  } catch (error) {
-    notificationStore.error('Failed to duplicate article')
-    console.error('Failed to duplicate article:', error)
-  }
-}
-
-const closeCreateModal = () => {
-  showCreateModal.value = false
-  editingArticle.value = null
-  articleForm.value = {
-    title: '',
-    content: '',
-    excerpt: '',
-    categoryId: '',
-    tags: [],
-    status: 'draft',
-    visibility: 'public'
-  }
-  tagInput.value = ''
-}
-
-const addTag = () => {
-  if (tagInput.value.trim()) {
-    const tags = tagInput.value.split(',').map(tag => tag.trim()).filter(tag => tag)
-    articleForm.value.tags.push(...tags.filter(tag => !articleForm.value.tags.includes(tag)))
-    tagInput.value = ''
-  }
-}
-
-const removeTag = (tag: string) => {
-  const index = articleForm.value.tags.indexOf(tag)
-  if (index > -1) {
-    articleForm.value.tags.splice(index, 1)
-  }
-}
-
-// Utility methods
-const formatNumber = (num: number) => {
-  return new Intl.NumberFormat().format(num)
-}
-
-const truncateText = (text: string, length: number) => {
-  return text.length > length ? text.substring(0, length) + '...' : text
-}
+const selectedCategory = ref('all')
 
 // Lifecycle
 onMounted(() => {
-  loadCategories()
-  loadStats()
-  loadPopularSearches()
+  // Initialize component
+  console.log('Knowledge Base component mounted')
 })
+
+// Methods
+const createArticle = () => {
+  console.log('Create article clicked')
+}
+
+const editArticle = (id: string) => {
+  console.log('Edit article:', id)
+}
+
+const viewArticle = (id: string) => {
+  console.log('View article:', id)
+}
+
+const deleteArticle = (id: string) => {
+  console.log('Delete article:', id)
+}
+
+const searchArticles = () => {
+  console.log('Search articles:', searchQuery.value)
+}
+
+const filterByCategory = () => {
+  console.log('Filter by category:', selectedCategory.value)
+}
 </script>
 
 <style scoped>
+.knowledge-base-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.page-description {
+  color: #666;
+  font-size: 16px;
+}
+
+.kb-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f0f9ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0ea5e9;
+  font-size: 20px;
+}
+
+.stat-info h3 {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.stat-number {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.kb-actions {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 32px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.search-section {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.search-input {
+  padding: 8px 12px 8px 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  width: 300px;
+  font-size: 14px;
+}
+
+.category-filter {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  color: #374151;
+  font-size: 14px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+}
+
+.kb-categories {
+  margin-bottom: 40px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
 .category-card {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .category-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.article-card,
-.popular-article-card {
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+.category-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f0f9ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0ea5e9;
+  font-size: 20px;
+  margin-bottom: 16px;
 }
 
-.article-card:hover,
-.popular-article-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+.category-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
 }
 
-.search-input-group {
-  position: relative;
+.category-card p {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 12px;
 }
 
-.search-suggestions {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+.article-count {
+  color: #0ea5e9;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.recent-articles {
   background: white;
-  border: 1px solid #dee2e6;
-  border-top: none;
-  border-radius: 0 0 0.375rem 0.375rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.suggestion-item {
-  padding: 8px 16px;
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.view-all-link {
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.view-all-link:hover {
+  text-decoration: underline;
+}
+
+.articles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.article-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.article-content {
+  flex: 1;
+}
+
+.article-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.article-excerpt {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+}
+
+.category-tag {
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.category-tag.billing {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.category-tag.features {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.article-stats {
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.article-date {
+  color: #9ca3af;
+}
+
+.article-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
   cursor: pointer;
-  border-bottom: 1px solid #f8f9fa;
+  padding: 6px;
+  color: #6b7280;
+  border-radius: 4px;
+  font-size: 14px;
 }
 
-.suggestion-item:hover {
-  background-color: #f8f9fa;
-}
-
-.suggestion-item:last-child {
-  border-bottom: none;
-}
-
-.popular-tags .badge {
-  cursor: pointer;
-}
-
-.popular-tags .badge:hover {
-  opacity: 0.8;
-}
-
-.search-result-item:hover,
-.article-item:hover {
-  background-color: #f8f9fa;
-}
-
-.cursor-pointer {
-  cursor: pointer;
-}
-
-.modal.show {
-  display: block !important;
+.btn-icon:hover {
+  background: #f3f4f6;
+  color: #374151;
 }
 </style>
-
-

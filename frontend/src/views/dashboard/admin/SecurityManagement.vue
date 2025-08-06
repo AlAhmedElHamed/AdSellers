@@ -1717,6 +1717,8 @@ const togglePolicyStatus = (policy) => {
 .cvss-score {
   font-size: 11px;
   color: #6b7280;
+}
+
 .vuln-description {
   color: #6b7280;
   margin: 0 0 16px 0;

@@ -70,34 +70,13 @@ authApi.interceptors.response.use(
 export const authService = {
   // Authentication
   async login(credentials: LoginRequest): Promise<AuthResponse> {
+    console.log('🔐 Attempting real authentication with backend API...')
     try {
       const response = await authApi.post('/login', credentials)
+      console.log('✅ Real authentication successful:', response.data)
       return response.data
     } catch (error: any) {
-      // Temporary mock for testing admin dashboard when auth endpoints are not fully implemented
-      if (credentials.email === 'admin@adsellers.com' && credentials.password === 'admin123') {
-        console.warn('Using mock admin login for testing')
-        return {
-          success: true,
-          message: 'Login successful',
-          user: {
-            id: 'mock-admin-123',
-            email: 'admin@adsellers.com',
-            firstName: 'Admin',
-            lastName: 'User',
-            role: 'admin' as any,
-            permissions: ['view_dashboard', 'view_analytics', 'manage_users'],
-            emailVerified: true,
-            twoFactorEnabled: false,
-            isActive: true,
-            createdAt: new Date(),
-            updatedAt: new Date()
-          } as User,
-          accessToken: 'mock-access-token-123',
-          refreshToken: 'mock-refresh-token-123',
-          expiresIn: 3600
-        }
-      }
+      console.error('❌ Authentication failed:', error.response?.data || error.message)
       throw error
     }
   },

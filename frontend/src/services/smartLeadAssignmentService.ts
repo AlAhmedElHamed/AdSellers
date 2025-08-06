@@ -317,8 +317,8 @@ class SmartLeadAssignmentService {
     try {
       const isUpdate = 'id' in rule
       const endpoint = isUpdate 
-        ? `/api/lead-assignment/rules/${rule.id}`
-        : '/api/lead-assignment/rules'
+        ? `/api/v1/lead-assignment/rules/${rule.id}`
+        : '/api/v1/lead-assignment/rules'
       
       const savedRule = await this.api[isUpdate ? 'put' : 'post']<AssignmentRule>(endpoint, {
         ...rule,
@@ -346,7 +346,7 @@ class SmartLeadAssignmentService {
    */
   async getAssignmentRules(): Promise<AssignmentRule[]> {
     try {
-      const response = await this.api.get<AssignmentRule[]>('/api/lead-assignment/rules')
+      const response = await this.api.get<AssignmentRule[]>('/api/v1/lead-assignment/rules')
       this.assignmentRules = response
       return response
     } catch (error) {
@@ -360,7 +360,7 @@ class SmartLeadAssignmentService {
    */
   async deleteAssignmentRule(ruleId: string): Promise<void> {
     try {
-      await this.api.delete(`/api/lead-assignment/rules/${ruleId}`)
+      await this.api.delete(`/api/v1/lead-assignment/rules/${ruleId}`)
       this.assignmentRules = this.assignmentRules.filter(r => r.id !== ruleId)
     } catch (error) {
       console.error('Failed to delete assignment rule:', error)
@@ -380,7 +380,7 @@ class SmartLeadAssignmentService {
    */
   async updateSalesRepProfile(userId: string, updates: Partial<SalesRepProfile>): Promise<SalesRepProfile> {
     try {
-      const response = await this.api.put<SalesRepProfile>(`/api/users/${userId}/sales-profile`, updates)
+      const response = await this.api.put<SalesRepProfile>(`/api/v1/users/${userId}/sales-profile`, updates)
       this.salesReps.set(userId, response)
       return response
     } catch (error) {
@@ -399,7 +399,7 @@ class SmartLeadAssignmentService {
         end: dateRange.end.toISOString()
       } : {}
       
-      const response = await this.api.get<AssignmentAnalytics>('/api/lead-assignment/analytics', { params })
+      const response = await this.api.get<AssignmentAnalytics>('/api/v1/lead-assignment/analytics', { params })
       return response
     } catch (error) {
       console.error('Failed to get assignment analytics:', error)
@@ -631,7 +631,7 @@ class SmartLeadAssignmentService {
    */
   private async loadSalesReps(): Promise<void> {
     try {
-      const response = await this.api.get<SalesRepProfile[]>('/api/users/sales-reps')
+      const response = await this.api.get<SalesRepProfile[]>('/api/v1/users/sales-reps')
       response.forEach(rep => this.salesReps.set(rep.userId, rep))
     } catch (error) {
       console.error('Failed to load sales reps:', error)
@@ -642,7 +642,7 @@ class SmartLeadAssignmentService {
 
   private async loadAssignmentRules(): Promise<void> {
     try {
-      this.assignmentRules = await this.api.get<AssignmentRule[]>('/api/lead-assignment/rules')
+      this.assignmentRules = await this.api.get<AssignmentRule[]>('/api/v1/lead-assignment/rules')
     } catch (error) {
       console.error('Failed to load assignment rules:', error)
       this.assignmentRules = []
@@ -692,7 +692,7 @@ class SmartLeadAssignmentService {
 
   private async saveAssignment(assignment: LeadAssignment): Promise<void> {
     try {
-      await this.api.post('/api/lead-assignments', assignment)
+      await this.api.post('/api/v1/lead-assignments', assignment)
       this.assignmentHistory.set(assignment.leadId, assignment)
     } catch (error) {
       console.error('Failed to save assignment:', error)
@@ -709,7 +709,7 @@ class SmartLeadAssignmentService {
 
   private async notifyAssignment(assignment: LeadAssignment): Promise<void> {
     try {
-      await this.api.post('/api/notifications/assignment', {
+      await this.api.post('/api/v1/notifications/assignment', {
         userId: assignment.userId,
         leadId: assignment.leadId,
         priority: assignment.metadata.priority
@@ -721,7 +721,7 @@ class SmartLeadAssignmentService {
 
   private async getLeadById(leadId: string): Promise<Lead> {
     try {
-      return await this.api.get<Lead>(`/api/leads/${leadId}`)
+      return await this.api.get<Lead>(`/api/v1/leads/${leadId}`)
     } catch (error) {
       console.error('Failed to get lead:', error)
       throw error

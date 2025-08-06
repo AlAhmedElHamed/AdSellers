@@ -43,7 +43,7 @@ router.get('/', authenticate, asyncHandler(async (req: AuthenticatedRequest, res
   const filters: any = {};
   
   // Always filter by the current user
-  filters.userId = req.user.id;
+  filters.userId = req.user!.id;
   
   // Optional filters
   if (req.query.teamId) filters.teamId = req.query.teamId as string;
@@ -70,7 +70,7 @@ router.get('/', authenticate, asyncHandler(async (req: AuthenticatedRequest, res
 router.post('/', authenticate, validateRequest(createCampaignSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const campaignData = {
     ...req.body,
-    userId: req.user.id
+    userId: req.user!.id
   };
   
   const campaign = await campaignService.createCampaign(campaignData);
@@ -84,7 +84,7 @@ router.post('/', authenticate, validateRequest(createCampaignSchema), asyncHandl
 // Get campaign by ID
 router.get('/:id', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const campaign = await campaignService.getCampaignById(id, req.user.id);
+  const campaign = await campaignService.getCampaignById(id, req.user!.id);
   
   res.status(200).json({
     success: true,
@@ -95,7 +95,7 @@ router.get('/:id', authenticate, asyncHandler(async (req: AuthenticatedRequest, 
 // Update campaign
 router.put('/:id', authenticate, validateRequest(updateCampaignSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const campaign = await campaignService.updateCampaign(id, req.user.id, req.body);
+  const campaign = await campaignService.updateCampaign(id, req.user!.id, req.body);
   
   res.status(200).json({
     success: true,
@@ -106,7 +106,7 @@ router.put('/:id', authenticate, validateRequest(updateCampaignSchema), asyncHan
 // Delete campaign
 router.delete('/:id', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const result = await campaignService.deleteCampaign(id, req.user.id);
+  const result = await campaignService.deleteCampaign(id, req.user!.id);
   
   res.status(200).json(result);
 }));
@@ -127,11 +127,79 @@ router.get('/:id/performance', authenticate, asyncHandler(async (req: Authentica
     endDate = new Date(req.query.endDate as string);
   }
   
-  const performanceData = await campaignService.getCampaignPerformance(id, req.user.id, startDate, endDate);
+  const performanceData = await campaignService.getCampaignPerformance(id, req.user!.id, startDate, endDate);
   
   res.status(200).json({
     success: true,
     data: performanceData
+  });
+}));
+
+// Get campaign metrics summary for dashboard
+router.get('/metrics/summary', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const timeframe = req.query.timeframe as string || 'week';
+  const teamId = req.query.teamId as string;
+  
+  const metrics = await campaignService.getCampaignMetricsSummary(req.user!.id, timeframe, teamId);
+  
+  res.status(200).json({
+    success: true,
+    data: metrics
+  });
+}));
+
+// Get campaign performance trends
+router.get('/analytics/trends', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const timeframe = req.query.timeframe as string || 'week';
+  const metric = req.query.metric as string || 'impressions';
+  const teamId = req.query.teamId as string;
+  
+  const trends = await campaignService.getCampaignTrends(req.user!.id, timeframe, metric, teamId);
+  
+  res.status(200).json({
+    success: true,
+    data: trends
+  });
+}));
+
+// Get budget utilization data
+router.get('/budget/utilization', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const timeframe = req.query.timeframe as string || 'month';
+  const teamId = req.query.teamId as string;
+  
+  const budgetData = await campaignService.getBudgetUtilization(req.user!.id, timeframe, teamId);
+  
+  res.status(200).json({
+    success: true,
+    data: budgetData
+  });
+}));
+
+// Get top performing campaigns
+router.get('/analytics/top-performing', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const limit = parseInt(req.query.limit as string) || 5;
+  const metric = req.query.metric as string || 'roas';
+  const timeframe = req.query.timeframe as string || 'week';
+  const teamId = req.query.teamId as string;
+  
+  const topCampaigns = await campaignService.getTopPerformingCampaigns(req.user!.id, limit, metric, timeframe, teamId);
+  
+  res.status(200).json({
+    success: true,
+    data: topCampaigns
+  });
+}));
+
+// Get campaign insights and recommendations
+router.get('/insights', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const campaignId = req.query.campaignId as string;
+  const teamId = req.query.teamId as string;
+  
+  const insights = await campaignService.getCampaignInsights(req.user!.id, campaignId, teamId);
+  
+  res.status(200).json({
+    success: true,
+    data: insights
   });
 }));
 

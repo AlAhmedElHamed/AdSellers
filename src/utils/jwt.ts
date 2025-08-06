@@ -4,7 +4,8 @@ import { JwtPayload, AuthError, AuthErrorCodes } from '../types/auth';
 import { logger } from './logger';
 
 export class JWTService {
-  private static readonly ACCESS_TOKEN_EXPIRY = '15m';
+  // Extended token expiry for development to prevent quick expiration during dashboard testing
+  private static readonly ACCESS_TOKEN_EXPIRY = process.env.NODE_ENV === 'development' ? '2h' : '15m';
   private static readonly REFRESH_TOKEN_EXPIRY = '7d';
   private static readonly RESET_TOKEN_EXPIRY = '1h';
   private static readonly VERIFY_TOKEN_EXPIRY = '24h';

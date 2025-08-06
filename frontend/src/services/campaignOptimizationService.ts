@@ -178,7 +178,7 @@ class CampaignOptimizationService {
    */
   async applyRecommendation(recommendationId: string): Promise<void> {
     try {
-      const response = await this.api.post(`/api/campaigns/recommendations/${recommendationId}/apply`)
+      const response = await this.api.post(`/api/v1/campaigns/recommendations/${recommendationId}/apply`)
       // Recommendation applied successfully
     } catch (error) {
       console.error('Failed to apply recommendation:', error)
@@ -191,7 +191,7 @@ class CampaignOptimizationService {
    */
   async getCampaignPerformance(campaignId: string): Promise<PerformanceMetrics> {
     try {
-      const response = await this.api.get<PerformanceMetrics>(`/api/campaigns/${campaignId}/performance`)
+      const response = await this.api.get<PerformanceMetrics>(`/api/v1/campaigns/${campaignId}/performance`)
       return response
     } catch (error) {
       console.error('Failed to get campaign performance:', error)
@@ -214,7 +214,7 @@ class CampaignOptimizationService {
     successMetric: string
   }): Promise<string> {
     try {
-      const response = await this.api.post<{ testId: string }>(`/api/campaigns/${campaignId}/ab-test`, testConfig)
+      const response = await this.api.post<{ testId: string }>(`/api/v1/campaigns/${campaignId}/ab-test`, testConfig)
       return response.testId
     } catch (error) {
       console.error('Failed to start A/B test:', error)
@@ -237,7 +237,7 @@ class CampaignOptimizationService {
     recommendations: string[]
   }> {
     try {
-      const response = await this.api.get(`/api/ab-tests/${testId}/results`)
+      const response = await this.api.get(`/api/v1/ab-tests/${testId}/results`)
       return response
     } catch (error) {
       console.error('Failed to get A/B test results:', error)
@@ -250,7 +250,7 @@ class CampaignOptimizationService {
    */
   async setupAutomation(settings: AutomationSettings): Promise<void> {
     try {
-      await this.api.put('/api/campaigns/automation', settings)
+      await this.api.put('/api/v1/campaigns/automation', settings)
       
       if (settings.enabled) {
         this.startAutomation(settings)
@@ -268,7 +268,7 @@ class CampaignOptimizationService {
    */
   async getAutomationSettings(): Promise<AutomationSettings> {
     try {
-      const response = await this.api.get<AutomationSettings>('/api/campaigns/automation')
+      const response = await this.api.get<AutomationSettings>('/api/v1/campaigns/automation')
       return response
     } catch (error) {
       console.error('Failed to get automation settings:', error)
@@ -567,7 +567,7 @@ class CampaignOptimizationService {
       value: rule.value
     }
 
-    await this.api.post('/api/campaigns/automation/execute', actionData)
+    await this.api.post('/api/v1/campaigns/automation/execute', actionData)
     // Executed rule action
   }
 
@@ -576,7 +576,7 @@ class CampaignOptimizationService {
    */
   private async getActiveCampaigns(): Promise<Campaign[]> {
     try {
-      const response = await this.api.get<Campaign[]>('/api/campaigns?status=active')
+      const response = await this.api.get<Campaign[]>('/api/v1/campaigns?status=active')
       return response
     } catch (error) {
       console.error('Failed to get active campaigns:', error)

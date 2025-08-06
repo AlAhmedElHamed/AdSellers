@@ -38,12 +38,12 @@ export interface DataExportRequest {
 class UserService {
   // User Profile Management
   async getProfile(): Promise<User> {
-    const response = await apiClient.get('/api/user/profile')
+    const response = await apiClient.get('/api/v1/user/profile')
     return response.data
   }
 
   async updateProfile(data: UserUpdateRequest): Promise<User> {
-    const response = await apiClient.put('/api/user/profile', data)
+    const response = await apiClient.put('/api/v1/user/profile', data)
     return response.data
   }
 
@@ -51,7 +51,7 @@ class UserService {
     const formData = new FormData()
     formData.append('avatar', file)
     
-    const response = await apiClient.post('/api/user/avatar', formData, {
+    const response = await apiClient.post('/api/v1/user/avatar', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
@@ -60,33 +60,33 @@ class UserService {
   }
 
   async removeAvatar(): Promise<void> {
-    await apiClient.delete('/api/user/avatar')
+    await apiClient.delete('/api/v1/user/avatar')
   }
 
   // Account Verification
   async checkUsernameAvailability(username: string): Promise<boolean> {
-    const response = await apiClient.get(`/api/user/check-username/${username}`)
+    const response = await apiClient.get(`/api/v1/user/check-username/${username}`)
     return response.data.available
   }
 
   async checkEmailAvailability(email: string): Promise<boolean> {
-    const response = await apiClient.get(`/api/user/check-email`, {
+    const response = await apiClient.get(`/api/v1/user/check-email`, {
       params: { email }
     })
     return response.data.available
   }
 
   async updateEmail(email: string): Promise<void> {
-    await apiClient.put('/api/user/email', { email })
+    await apiClient.put('/api/v1/user/email', { email })
   }
 
   async resendEmailVerification(): Promise<void> {
-    await apiClient.post('/api/user/email/resend-verification')
+    await apiClient.post('/api/v1/user/email/resend-verification')
   }
 
   // Password Management
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    await apiClient.put('/api/user/password', {
+    await apiClient.put('/api/v1/user/password', {
       current_password: currentPassword,
       new_password: newPassword
     })
@@ -96,7 +96,7 @@ class UserService {
     score: number
     feedback: string[]
   }> {
-    const response = await apiClient.post('/api/user/password/validate', {
+    const response = await apiClient.post('/api/v1/user/password/validate', {
       password
     })
     return response.data
@@ -108,41 +108,41 @@ class UserService {
     secret: string
     backupCodes: string[]
   }> {
-    const response = await apiClient.post('/api/user/2fa/enable')
+    const response = await apiClient.post('/api/v1/user/2fa/enable')
     return response.data
   }
 
   async confirmTwoFactor(token: string): Promise<{ backupCodes: string[] }> {
-    const response = await apiClient.post('/api/user/2fa/confirm', { token })
+    const response = await apiClient.post('/api/v1/user/2fa/confirm', { token })
     return response.data
   }
 
   async disableTwoFactor(password: string): Promise<void> {
-    await apiClient.post('/api/user/2fa/disable', { password })
+    await apiClient.post('/api/v1/user/2fa/disable', { password })
   }
 
   async generateBackupCodes(): Promise<string[]> {
-    const response = await apiClient.post('/api/user/2fa/backup-codes/generate')
+    const response = await apiClient.post('/api/v1/user/2fa/backup-codes/generate')
     return response.data.codes
   }
 
   async getBackupCodes(): Promise<string[]> {
-    const response = await apiClient.get('/api/user/2fa/backup-codes')
+    const response = await apiClient.get('/api/v1/user/2fa/backup-codes')
     return response.data.codes
   }
 
   // SMS Authentication
   async enableSmsAuth(): Promise<void> {
-    await apiClient.post('/api/user/2fa/sms/enable')
+    await apiClient.post('/api/v1/user/2fa/sms/enable')
   }
 
   async disableSmsAuth(): Promise<void> {
-    await apiClient.post('/api/user/2fa/sms/disable')
+    await apiClient.post('/api/v1/user/2fa/sms/disable')
   }
 
   // Session Management
   async getSessions(): Promise<UserSession[]> {
-    const response = await apiClient.get('/api/user/sessions')
+    const response = await apiClient.get('/api/v1/user/sessions')
     return response.data.map((session: any) => ({
       ...session,
       lastActivity: new Date(session.lastActivity),
@@ -151,15 +151,15 @@ class UserService {
   }
 
   async revokeSession(sessionId: string): Promise<void> {
-    await apiClient.delete(`/api/user/sessions/${sessionId}`)
+    await apiClient.delete(`/api/v1/user/sessions/${sessionId}`)
   }
 
   async revokeAllSessions(): Promise<void> {
-    await apiClient.delete('/api/user/sessions')
+    await apiClient.delete('/api/v1/user/sessions')
   }
 
   async getCurrentSession(): Promise<UserSession> {
-    const response = await apiClient.get('/api/user/sessions/current')
+    const response = await apiClient.get('/api/v1/user/sessions/current')
     return {
       ...response.data,
       lastActivity: new Date(response.data.lastActivity),
@@ -172,7 +172,7 @@ class UserService {
     activities: UserActivity[]
     total: number
   }> {
-    const response = await apiClient.get('/api/user/activity', {
+    const response = await apiClient.get('/api/v1/user/activity', {
       params: { limit, offset }
     })
     
@@ -186,7 +186,7 @@ class UserService {
   }
 
   async getSecurityLog(limit: number = 50): Promise<UserActivity[]> {
-    const response = await apiClient.get('/api/user/security-log', {
+    const response = await apiClient.get('/api/v1/user/security-log', {
       params: { limit }
     })
     
@@ -198,22 +198,22 @@ class UserService {
 
   // Notification Settings
   async getNotificationSettings(): Promise<NotificationSettings> {
-    const response = await apiClient.get('/api/user/notifications')
+    const response = await apiClient.get('/api/v1/user/notifications')
     return response.data
   }
 
   async updateNotificationSettings(settings: NotificationSettings): Promise<void> {
-    await apiClient.put('/api/user/notifications', settings)
+    await apiClient.put('/api/v1/user/notifications', settings)
   }
 
   // User Preferences
   async getPreferences(): Promise<UserPreferences> {
-    const response = await apiClient.get('/api/user/preferences')
+    const response = await apiClient.get('/api/v1/user/preferences')
     return response.data
   }
 
   async updatePreferences(preferences: UserPreferences): Promise<void> {
-    await apiClient.put('/api/user/preferences', preferences)
+    await apiClient.put('/api/v1/user/preferences', preferences)
   }
 
   // Data Export & Account Management
@@ -221,7 +221,7 @@ class UserService {
     downloadUrl: string
     expiresAt: Date
   }> {
-    const response = await apiClient.post('/api/user/export', request)
+    const response = await apiClient.post('/api/v1/user/export', request)
     return {
       downloadUrl: response.data.downloadUrl,
       expiresAt: new Date(response.data.expiresAt)
@@ -234,19 +234,19 @@ class UserService {
     downloadUrl?: string
     error?: string
   }> {
-    const response = await apiClient.get(`/api/user/export/${exportId}/status`)
+    const response = await apiClient.get(`/api/v1/user/export/${exportId}/status`)
     return response.data
   }
 
   async deactivateAccount(reason?: string, feedback?: string): Promise<void> {
-    await apiClient.post('/api/user/deactivate', {
+    await apiClient.post('/api/v1/user/deactivate', {
       reason,
       feedback
     })
   }
 
   async deleteAccount(confirmation: string, reason?: string, feedback?: string): Promise<void> {
-    await apiClient.delete('/api/user/account', {
+    await apiClient.delete('/api/v1/user/account', {
       data: {
         confirmation,
         reason,
@@ -257,11 +257,11 @@ class UserService {
 
   // Account Recovery
   async requestAccountRecovery(email: string): Promise<void> {
-    await apiClient.post('/api/user/recovery/request', { email })
+    await apiClient.post('/api/v1/user/recovery/request', { email })
   }
 
   async confirmAccountRecovery(token: string, newPassword: string): Promise<void> {
-    await apiClient.post('/api/user/recovery/confirm', {
+    await apiClient.post('/api/v1/user/recovery/confirm', {
       token,
       password: newPassword
     })
@@ -269,14 +269,14 @@ class UserService {
 
   // Privacy & GDPR
   async downloadPersonalData(): Promise<Blob> {
-    const response = await apiClient.get('/api/user/data-download', {
+    const response = await apiClient.get('/api/v1/user/data-download', {
       responseType: 'blob'
     })
     return response.data
   }
 
   async requestDataDeletion(): Promise<void> {
-    await apiClient.post('/api/user/data-deletion-request')
+    await apiClient.post('/api/v1/user/data-deletion-request')
   }
 
   async getDataProcessingConsent(): Promise<{
@@ -285,7 +285,7 @@ class UserService {
     functional: boolean
     lastUpdated: Date
   }> {
-    const response = await apiClient.get('/api/user/privacy/consent')
+    const response = await apiClient.get('/api/v1/user/privacy/consent')
     return {
       ...response.data,
       lastUpdated: new Date(response.data.lastUpdated)
@@ -297,7 +297,7 @@ class UserService {
     marketing: boolean
     functional: boolean
   }): Promise<void> {
-    await apiClient.put('/api/user/privacy/consent', consent)
+    await apiClient.put('/api/v1/user/privacy/consent', consent)
   }
 
   // User Statistics
@@ -308,7 +308,7 @@ class UserService {
     totalLogins: number
     securityScore: number
   }> {
-    const response = await apiClient.get('/api/user/stats')
+    const response = await apiClient.get('/api/v1/user/stats')
     return {
       ...response.data,
       lastLogin: new Date(response.data.lastLogin)

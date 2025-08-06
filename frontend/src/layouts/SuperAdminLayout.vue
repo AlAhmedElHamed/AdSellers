@@ -294,14 +294,14 @@ const performGlobalSearch = () => {
       title: `User: ${searchQuery.value}`,
       type: 'User',
       icon: 'user',
-      route: '/super-admin/users'
+      route: '/superadmin/users'
     },
     {
       id: 2,
       title: `System: ${searchQuery.value}`,
       type: 'System',
       icon: 'server',
-      route: '/super-admin/system'
+      route: '/superadmin/system'
     }
   ]
 }

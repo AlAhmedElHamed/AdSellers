@@ -693,6 +693,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
+import { api } from '@/services/api'
 
 interface PasswordPolicy {
   minLength: number
@@ -748,6 +749,7 @@ const currentStep = ref(1)
 const isApplying = ref(false)
 const testingIntegration = ref<string | null>(null)
 const errors = ref<Record<string, string>>({})
+const loadingConfig = ref(false)
 
 const configData = reactive<ConfigData>({
   general: {
@@ -931,6 +933,11 @@ const closeWizard = () => {
   emit('close')
 }
 
+// Lifecycle hooks
+onMounted(async () => {
+  await fetchCurrentConfig()
+})
+
 const nextStep = () => {
   if (validateCurrentStep()) {
     currentStep.value++
@@ -964,24 +971,58 @@ const removeIpAddress = (index: number) => {
   configData.security.ipWhitelist.splice(index, 1)
 }
 
+// API functions
+const fetchCurrentConfig = async () => {
+  loadingConfig.value = true
+  try {
+    const response = await api.get('/admin/system/config')
+    if (response.data.success) {
+      const config = response.data.data
+      
+      // Update configData with current system configuration
+      Object.assign(configData.general, config.general || {})
+      Object.assign(configData.security, config.security || {})
+      
+      // Update integrations if available
+      if (config.integrations) {
+        Object.assign(configData.integrations, config.integrations)
+      }
+    }
+  } catch (error) {
+    console.error('Failed to fetch system configuration:', error)
+    // Use default values if API fails
+  } finally {
+    loadingConfig.value = false
+  }
+}
+
 // Integration testing
 const testIntegration = async (integrationId: string) => {
   testingIntegration.value = integrationId
   
   try {
-    // Simulate API test
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    const integrationConfig = configData.integrations[integrationId]?.config || {}
     
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'Integration Test Successful',
-      message: 'Connection established successfully'
+    const response = await api.post('/admin/system/integrations/test', {
+      integrationId,
+      config: integrationConfig
     })
-  } catch (error) {
+    
+    if (response.data.success) {
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'Integration Test Successful',
+        message: response.data.message || 'Connection established successfully'
+      })
+    } else {
+      throw new Error(response.data.message || 'Test failed')
+    }
+  } catch (error: any) {
+    console.error('Integration test failed:', error)
     notificationStore.addNotification({
       type: 'error',
       title: 'Integration Test Failed',
-      message: 'Failed to establish connection'
+      message: error.response?.data?.message || error.message || 'Failed to establish connection'
     })
   } finally {
     testingIntegration.value = null
@@ -993,26 +1034,41 @@ const applyConfiguration = async () => {
   isApplying.value = true
   
   try {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 3000))
+    const configPayload = {
+      general: configData.general,
+      security: configData.security,
+      integrations: configData.integrations,
+      applyOptions: {
+        restartServices: applyOptions.restartServices,
+        clearCache: applyOptions.clearCache,
+        notifyUsers: applyOptions.notifyUsers
+      }
+    }
+
+    const response = await api.put('/admin/system/config', configPayload)
     
-    emit('config-applied', {
-      config: configData,
-      options: applyOptions
-    })
-    
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'Configuration Applied',
-      message: 'System configuration has been updated successfully'
-    })
-    
-    closeWizard()
-  } catch (error) {
+    if (response.data.success) {
+      emit('config-applied', {
+        config: configData,
+        options: applyOptions
+      })
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'Configuration Applied',
+        message: response.data.message || 'System configuration has been updated successfully'
+      })
+      
+      closeWizard()
+    } else {
+      throw new Error(response.data.message || 'Failed to apply configuration')
+    }
+  } catch (error: any) {
+    console.error('Configuration application failed:', error)
     notificationStore.addNotification({
       type: 'error',
       title: 'Configuration Failed',
-      message: 'Failed to apply system configuration'
+      message: error.response?.data?.message || error.message || 'Failed to apply system configuration'
     })
   } finally {
     isApplying.value = false

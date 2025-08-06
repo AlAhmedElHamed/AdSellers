@@ -567,6 +567,20 @@ export class FinancialService {
     if (percentage >= 60) return 'info'
     return 'success'
   }
+  // Agency-specific financial data
+  async getAgencyFinancials(): Promise<{ data: any }> {
+    try {
+      const response = await this.api.get('/financial/agency-financials')
+      return response.data
+    } catch (error) {
+      this.notificationStore.addNotification({
+        type: 'error',
+        title: 'Failed to load agency financials',
+        message: 'Unable to retrieve agency financial data'
+      })
+      throw error
+    }
+  }
 }
 
 // Create singleton instance

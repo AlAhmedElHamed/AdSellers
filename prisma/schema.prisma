@@ -94,6 +94,11 @@ model User {
   metaInsights          MetaInsight[]
   emailVerifications    EmailVerification[]
   adAccountTokens       AdAccountToken[]
+  assignedTickets       Ticket[]  @relation("TicketAssignedTo")
+  
+  // User Status and Activity Tracking for Dashboard
+  status                String    @default("active") // active, inactive, suspended
+  lastLoginAt           DateTime?
   
   // Timestamps
   createdAt             DateTime  @default(now())
@@ -213,6 +218,17 @@ model Campaign {
   endDate     DateTime?
   status      String    @default("draft")
   settings    String?
+  
+  // Performance Metrics for Dashboard
+  totalSpend    Decimal?  @default(0)
+  totalRevenue  Decimal?  @default(0)
+  impressions   Int?      @default(0)
+  clicks        Int?      @default(0)
+  conversions   Int?      @default(0)
+  ctr           Float?    @default(0) // Click-through rate
+  cpc           Decimal?  @default(0) // Cost per click
+  cpm           Decimal?  @default(0) // Cost per mille
+  roas          Float?    @default(0) // Return on ad spend
   
   // Relationships
   userId      String
@@ -568,19 +584,24 @@ model SubscriptionPlan {
 
 // Support System Models
 model Ticket {
-  id          String @id @default(cuid())
-  userId      String
-  subject     String
-  description String
-  status      String @default("open")
-  priority    String @default("medium")
-  category    String?
+  id                  String @id @default(cuid())
+  userId              String
+  assignedToId        String?
+  title               String
+  subject             String
+  description         String
+  status              String @default("open")
+  priority            String @default("medium")
+  category            String?
+  firstResponseAt     DateTime?
+  satisfactionRating  Int?
   
-  user        User   @relation(fields: [userId], references: [id])
-  replies     TicketReply[]
+  user                User   @relation(fields: [userId], references: [id])
+  assignedTo          User?  @relation("TicketAssignedTo", fields: [assignedToId], references: [id])
+  replies             TicketReply[]
   
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
   
   @@map("tickets")
 }

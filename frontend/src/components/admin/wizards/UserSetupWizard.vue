@@ -641,6 +641,8 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
+import { rbacService } from '@/services/rbacService'
+import api from '@/services/api'
 
 interface UserData {
   firstName: string
@@ -754,7 +756,7 @@ const creationOptions = reactive({
   notifyManager: true
 })
 
-// Mock data
+// Wizard steps configuration
 const steps: WizardStep[] = [
   {
     id: 'basic',
@@ -783,124 +785,18 @@ const steps: WizardStep[] = [
   }
 ]
 
-const roles = ref<Role[]>([
-  {
-    id: 'admin',
-    name: 'Administrator',
-    description: 'Full system access with all administrative privileges',
-    icon: 'fas fa-crown',
-    permissions: ['user_management', 'system_settings', 'audit_logs', 'financial_management']
-  },
-  {
-    id: 'agency',
-    name: 'Agency Manager',
-    description: 'Manage agency operations, teams, and campaigns',
-    icon: 'fas fa-building',
-    permissions: ['team_management', 'campaign_management', 'client_management']
-  },
-  {
-    id: 'media_buyer',
-    name: 'Media Buyer',
-    description: 'Create and optimize advertising campaigns',
-    icon: 'fas fa-bullhorn',
-    permissions: ['campaign_creation', 'campaign_optimization', 'performance_analytics']
-  },
-  {
-    id: 'tech_support',
-    name: 'Tech Support',
-    description: 'Provide technical support and troubleshooting',
-    icon: 'fas fa-headset',
-    permissions: ['user_support', 'system_monitoring', 'ticket_management']
-  }
-])
+// API data refs
+const roles = ref<Role[]>([])
+const additionalPermissions = ref<Permission[]>([])
+const teams = ref<Team[]>([])
+const managers = ref<Manager[]>([])
+const notificationTypes = ref<NotificationType[]>([])
 
-const additionalPermissions = ref<Permission[]>([
-  {
-    id: 'advanced_analytics',
-    name: 'Advanced Analytics',
-    description: 'Access to detailed analytics and reporting',
-    icon: 'fas fa-chart-line'
-  },
-  {
-    id: 'api_access',
-    name: 'API Access',
-    description: 'Access to platform APIs and integrations',
-    icon: 'fas fa-code'
-  },
-  {
-    id: 'export_data',
-    name: 'Data Export',
-    description: 'Export data and generate reports',
-    icon: 'fas fa-download'
-  },
-  {
-    id: 'billing_access',
-    name: 'Billing Access',
-    description: 'View and manage billing information',
-    icon: 'fas fa-credit-card'
-  }
-])
+// Loading states
+const loadingRoles = ref(false)
+const loadingTeams = ref(false)
+const loadingManagers = ref(false)
 
-const teams = ref<Team[]>([
-  {
-    id: 'marketing',
-    name: 'Marketing Team',
-    description: 'Digital marketing and campaign strategy',
-    memberCount: 12,
-    leadName: 'Sarah Johnson'
-  },
-  {
-    id: 'sales',
-    name: 'Sales Team',
-    description: 'Client acquisition and relationship management',
-    memberCount: 8,
-    leadName: 'Mike Chen'
-  },
-  {
-    id: 'support',
-    name: 'Support Team',
-    description: 'Customer support and technical assistance',
-    memberCount: 6,
-    leadName: 'Emily Davis'
-  },
-  {
-    id: 'operations',
-    name: 'Operations Team',
-    description: 'Platform operations and maintenance',
-    memberCount: 4,
-    leadName: 'David Wilson'
-  }
-])
-
-const managers = ref<Manager[]>([
-  { id: 'mgr_001', name: 'Sarah Johnson' },
-  { id: 'mgr_002', name: 'Mike Chen' },
-  { id: 'mgr_003', name: 'Emily Davis' },
-  { id: 'mgr_004', name: 'David Wilson' }
-])
-
-const notificationTypes = ref<NotificationType[]>([
-  {
-    id: 'system_updates',
-    name: 'System Updates',
-    description: 'Platform updates and maintenance notifications'
-  },
-  {
-    id: 'security_alerts',
-    name: 'Security Alerts',
-    description: 'Security-related notifications and alerts'
-  },
-  {
-    id: 'campaign_notifications',
-    name: 'Campaign Notifications',
-    description: 'Campaign performance and status updates'
-  },
-  {
-    id: 'team_updates',
-    name: 'Team Updates',
-    description: 'Team activity and collaboration notifications'
-  }
-])
 
 // Computed properties
 const canProceed = computed(() => {
@@ -980,34 +876,195 @@ const selectRole = (roleId: string) => {
   errors.value.roleId = ''
 }
 
+// API functions
+const fetchRoles = async () => {
+  loadingRoles.value = true
+  try {
+    const fetchedRoles = await rbacService.getRoles()
+    roles.value = fetchedRoles.map(role => ({
+      id: role.id,
+      name: role.name,
+      description: role.description || `${role.name} role with system permissions`,
+      icon: getRoleIcon(role.name),
+      permissions: role.permissions?.map(p => p.name) || []
+    }))
+  } catch (error) {
+    console.error('Failed to fetch roles:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Load Roles',
+      message: 'Could not load available roles. Please try again.'
+    })
+  } finally {
+    loadingRoles.value = false
+  }
+}
+
+const fetchTeams = async () => {
+  loadingTeams.value = true
+  try {
+    const response = await api.get('/admin/teams')
+    if (response.data.success) {
+      teams.value = response.data.data.map((team: any) => ({
+        id: team.id,
+        name: team.name,
+        description: team.description || `${team.name} team`,
+        memberCount: team.memberCount || 0,
+        leadName: team.leadName || 'No lead assigned'
+      }))
+    }
+  } catch (error) {
+    console.error('Failed to fetch teams:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Load Teams',
+      message: 'Could not load available teams. Please try again.'
+    })
+  } finally {
+    loadingTeams.value = false
+  }
+}
+
+const fetchManagers = async () => {
+  loadingManagers.value = true
+  try {
+    const response = await api.get('/admin/users/managers')
+    if (response.data.success) {
+      managers.value = response.data.data.map((manager: any) => ({
+        id: manager.id,
+        name: `${manager.firstName} ${manager.lastName}`
+      }))
+    }
+  } catch (error) {
+    console.error('Failed to fetch managers:', error)
+    // Use fallback empty array if managers endpoint fails
+    managers.value = []
+  } finally {
+    loadingManagers.value = false
+  }
+}
+
+const fetchAdditionalPermissions = async () => {
+  try {
+    const permissions = await rbacService.getPermissions()
+    additionalPermissions.value = permissions.map(permission => ({
+      id: permission.id,
+      name: permission.name,
+      description: permission.description || `${permission.name} permission`,
+      icon: getPermissionIcon(permission.resource || permission.name)
+    }))
+  } catch (error) {
+    console.error('Failed to fetch permissions:', error)
+    // Set default additional permissions if API fails
+    additionalPermissions.value = [
+      {
+        id: 'advanced_analytics',
+        name: 'Advanced Analytics',
+        description: 'Access to detailed analytics and reporting',
+        icon: 'fas fa-chart-line'
+      },
+      {
+        id: 'api_access',
+        name: 'API Access',
+        description: 'Access to platform APIs and integrations',
+        icon: 'fas fa-code'
+      },
+      {
+        id: 'export_data',
+        name: 'Data Export',
+        description: 'Export data and generate reports',
+        icon: 'fas fa-download'
+      },
+      {
+        id: 'billing_access',
+        name: 'Billing Access',
+        description: 'View and manage billing information',
+        icon: 'fas fa-credit-card'
+      }
+    ]
+  }
+}
+
+const initializeNotificationTypes = () => {
+  notificationTypes.value = [
+    {
+      id: 'system_updates',
+      name: 'System Updates',
+      description: 'Platform updates and maintenance notifications'
+    },
+    {
+      id: 'security_alerts',
+      name: 'Security Alerts',
+      description: 'Security-related notifications and alerts'
+    },
+    {
+      id: 'campaign_notifications',
+      name: 'Campaign Notifications',
+      description: 'Campaign performance and status updates'
+    },
+    {
+      id: 'team_updates',
+      name: 'Team Updates',
+      description: 'Team activity and collaboration notifications'
+    },
+    {
+      id: 'billing_notifications',
+      name: 'Billing Notifications',
+      description: 'Payment and billing related notifications'
+    }
+  ]
+}
+
 const createUser = async () => {
   isCreating.value = true
   
   try {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    const newUser = {
-      id: `user_${Date.now()}`,
-      ...userData,
-      createdAt: new Date(),
-      createdBy: 'current_admin'
+    const userPayload = {
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      email: userData.email,
+      phone: userData.phone,
+      department: userData.department,
+      jobTitle: userData.jobTitle,
+      managerId: userData.managerId || null,
+      roleId: userData.roleId,
+      additionalPermissions: userData.additionalPermissions,
+      primaryTeamId: userData.primaryTeamId,
+      additionalTeams: userData.additionalTeams,
+      status: userData.status,
+      accessLevel: userData.accessLevel,
+      sessionTimeout: userData.sessionTimeout,
+      expiryDate: userData.expiryDate || null,
+      notifications: userData.notifications,
+      settings: userData.settings,
+      security: userData.security,
+      sendWelcomeEmail: creationOptions.sendWelcomeEmail,
+      generateTempPassword: creationOptions.generateTempPassword,
+      notifyManager: creationOptions.notifyManager
     }
+
+    const response = await api.post('/admin/users', userPayload)
     
-    emit('user-created', newUser)
-    
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'User Created Successfully',
-      message: `User account for ${userData.firstName} ${userData.lastName} has been created`
-    })
-    
-    closeWizard()
-  } catch (error) {
+    if (response.data.success) {
+      const newUser = response.data.data
+      emit('user-created', newUser)
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'User Created Successfully',
+        message: `User account for ${userData.firstName} ${userData.lastName} has been created`
+      })
+      
+      closeWizard()
+    } else {
+      throw new Error(response.data.message || 'Failed to create user')
+    }
+  } catch (error: any) {
+    console.error('User creation failed:', error)
     notificationStore.addNotification({
       type: 'error',
       title: 'User Creation Failed',
-      message: 'An error occurred while creating the user account'
+      message: error.response?.data?.message || error.message || 'An error occurred while creating the user account'
     })
   } finally {
     isCreating.value = false
@@ -1050,6 +1107,22 @@ const formatAccessLevel = (level: string): string => {
   return level.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 }
 
+const getRoleIcon = (roleName: string): string => {
+  const iconMap: Record<string, string> = {
+    'Administrator': 'fas fa-crown',
+    'Admin': 'fas fa-crown',
+    'Super Admin': 'fas fa-crown',
+    'Agency Manager': 'fas fa-building',
+    'Agency': 'fas fa-building',
+    'Media Buyer': 'fas fa-bullhorn',
+    'MediaBuyer': 'fas fa-bullhorn',
+    'Tech Support': 'fas fa-headset',
+    'TechSupport': 'fas fa-headset',
+    'Support': 'fas fa-headset'
+  }
+  return iconMap[roleName] || 'fas fa-user'
+}
+
 const getPermissionIcon = (permId: string): string => {
   const iconMap: Record<string, string> = {
     user_management: 'fas fa-users',
@@ -1064,14 +1137,27 @@ const getPermissionIcon = (permId: string): string => {
     performance_analytics: 'fas fa-analytics',
     user_support: 'fas fa-life-ring',
     system_monitoring: 'fas fa-desktop',
-    ticket_management: 'fas fa-ticket-alt'
+    ticket_management: 'fas fa-ticket-alt',
+    advanced_analytics: 'fas fa-chart-line',
+    api_access: 'fas fa-code',
+    export_data: 'fas fa-download',
+    billing_access: 'fas fa-credit-card'
   }
   return iconMap[permId] || 'fas fa-circle'
 }
 
 // Lifecycle
-onMounted(() => {
-  // Component initialization
+onMounted(async () => {
+  // Initialize data from APIs
+  initializeNotificationTypes()
+  
+  // Fetch data in parallel for better performance
+  await Promise.all([
+    fetchRoles(),
+    fetchTeams(),
+    fetchManagers(),
+    fetchAdditionalPermissions()
+  ])
 })
 </script>
 

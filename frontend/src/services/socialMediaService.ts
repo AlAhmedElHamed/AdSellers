@@ -104,7 +104,7 @@ export interface ConnectAccountRequest {
 class SocialMediaService {
   // Account Management
   async getConnectedAccounts(teamId: string): Promise<SocialMediaAccount[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/social-accounts`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/social-accounts`)
     return response.data.map((account: any) => ({
       ...account,
       connectedAt: new Date(account.connectedAt),
@@ -114,7 +114,7 @@ class SocialMediaService {
   }
 
   async connectAccount(teamId: string, data: ConnectAccountRequest): Promise<SocialMediaAccount> {
-    const response = await apiClient.post(`/api/teams/${teamId}/social-accounts/connect`, data)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/social-accounts/connect`, data)
     return {
       ...response.data,
       connectedAt: new Date(response.data.connectedAt),
@@ -124,11 +124,11 @@ class SocialMediaService {
   }
 
   async disconnectAccount(teamId: string, accountId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/social-accounts/${accountId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/social-accounts/${accountId}`)
   }
 
   async refreshAccountToken(teamId: string, accountId: string): Promise<SocialMediaAccount> {
-    const response = await apiClient.post(`/api/teams/${teamId}/social-accounts/${accountId}/refresh`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/social-accounts/${accountId}/refresh`)
     return {
       ...response.data,
       connectedAt: new Date(response.data.connectedAt),
@@ -139,37 +139,37 @@ class SocialMediaService {
 
   // Ad Accounts
   async getAdAccounts(teamId: string, platform?: SocialPlatform): Promise<AdAccount[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/ad-accounts`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/ad-accounts`, {
       params: platform ? { platform } : {}
     })
     return response.data
   }
 
   async getFacebookAdAccounts(teamId: string): Promise<FacebookAdsAccount[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/facebook/ad-accounts`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/facebook/ad-accounts`)
     return response.data
   }
 
   async getGoogleAdAccounts(teamId: string): Promise<GoogleAdsAccount[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/google/ad-accounts`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/google/ad-accounts`)
     return response.data
   }
 
   async getLinkedInAdAccounts(teamId: string): Promise<LinkedInAdsAccount[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/linkedin/ad-accounts`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/linkedin/ad-accounts`)
     return response.data
   }
 
   // Campaign Sync
   async syncCampaign(teamId: string, campaignId: string, platforms: SocialPlatform[]): Promise<CampaignSyncResult[]> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/${campaignId}/sync`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/${campaignId}/sync`, {
       platforms
     })
     return response.data
   }
 
   async getSyncStatus(teamId: string, campaignId: string): Promise<CampaignSyncResult[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/sync-status`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/sync-status`)
     return response.data
   }
 
@@ -178,7 +178,7 @@ class SocialMediaService {
     syncedCampaigns: number
     errors: string[]
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/sync-all`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/sync-all`)
     return response.data
   }
 
@@ -187,7 +187,7 @@ class SocialMediaService {
     startDate: Date
     endDate: Date
   }): Promise<PlatformMetrics[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/social-metrics`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/social-metrics`, {
       params: dateRange
     })
     
@@ -198,7 +198,7 @@ class SocialMediaService {
   }
 
   async getCampaignPlatformMetrics(teamId: string, campaignId: string): Promise<PlatformMetrics[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/campaigns/${campaignId}/platform-metrics`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/campaigns/${campaignId}/platform-metrics`)
     
     return response.data.map((metrics: any) => ({
       ...metrics,
@@ -208,14 +208,14 @@ class SocialMediaService {
 
   // Audience Insights
   async getAudienceInsights(teamId: string, platform: SocialPlatform, campaignId?: string): Promise<AudienceInsight> {
-    const response = await apiClient.get(`/api/teams/${teamId}/audience-insights/${platform}`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/audience-insights/${platform}`, {
       params: campaignId ? { campaignId } : {}
     })
     return response.data
   }
 
   async getAllAudienceInsights(teamId: string, campaignId?: string): Promise<AudienceInsight[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/audience-insights`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/audience-insights`, {
       params: campaignId ? { campaignId } : {}
     })
     return response.data
@@ -226,7 +226,7 @@ class SocialMediaService {
     platformCampaignId: string
     status: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/facebook/campaigns`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/facebook/campaigns`, {
       campaignId,
       adAccountId
     })
@@ -234,18 +234,18 @@ class SocialMediaService {
   }
 
   async updateFacebookCampaign(teamId: string, campaignId: string, platformCampaignId: string, updates: any): Promise<void> {
-    await apiClient.put(`/api/teams/${teamId}/facebook/campaigns/${platformCampaignId}`, {
+    await apiClient.put(`/api/v1/teams/${teamId}/facebook/campaigns/${platformCampaignId}`, {
       campaignId,
       updates
     })
   }
 
   async pauseFacebookCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/facebook/campaigns/${platformCampaignId}/pause`)
+    await apiClient.post(`/api/v1/teams/${teamId}/facebook/campaigns/${platformCampaignId}/pause`)
   }
 
   async resumeFacebookCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/facebook/campaigns/${platformCampaignId}/resume`)
+    await apiClient.post(`/api/v1/teams/${teamId}/facebook/campaigns/${platformCampaignId}/resume`)
   }
 
   // Google Ads Integration
@@ -253,7 +253,7 @@ class SocialMediaService {
     platformCampaignId: string
     status: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/google/campaigns`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/google/campaigns`, {
       campaignId,
       customerId
     })
@@ -261,18 +261,18 @@ class SocialMediaService {
   }
 
   async updateGoogleCampaign(teamId: string, campaignId: string, platformCampaignId: string, updates: any): Promise<void> {
-    await apiClient.put(`/api/teams/${teamId}/google/campaigns/${platformCampaignId}`, {
+    await apiClient.put(`/api/v1/teams/${teamId}/google/campaigns/${platformCampaignId}`, {
       campaignId,
       updates
     })
   }
 
   async pauseGoogleCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/google/campaigns/${platformCampaignId}/pause`)
+    await apiClient.post(`/api/v1/teams/${teamId}/google/campaigns/${platformCampaignId}/pause`)
   }
 
   async resumeGoogleCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/google/campaigns/${platformCampaignId}/resume`)
+    await apiClient.post(`/api/v1/teams/${teamId}/google/campaigns/${platformCampaignId}/resume`)
   }
 
   // LinkedIn Ads Integration
@@ -280,7 +280,7 @@ class SocialMediaService {
     platformCampaignId: string
     status: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/linkedin/campaigns`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/linkedin/campaigns`, {
       campaignId,
       adAccountId
     })
@@ -288,37 +288,37 @@ class SocialMediaService {
   }
 
   async updateLinkedInCampaign(teamId: string, campaignId: string, platformCampaignId: string, updates: any): Promise<void> {
-    await apiClient.put(`/api/teams/${teamId}/linkedin/campaigns/${platformCampaignId}`, {
+    await apiClient.put(`/api/v1/teams/${teamId}/linkedin/campaigns/${platformCampaignId}`, {
       campaignId,
       updates
     })
   }
 
   async pauseLinkedInCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/linkedin/campaigns/${platformCampaignId}/pause`)
+    await apiClient.post(`/api/v1/teams/${teamId}/linkedin/campaigns/${platformCampaignId}/pause`)
   }
 
   async resumeLinkedInCampaign(teamId: string, platformCampaignId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/linkedin/campaigns/${platformCampaignId}/resume`)
+    await apiClient.post(`/api/v1/teams/${teamId}/linkedin/campaigns/${platformCampaignId}/resume`)
   }
 
   // OAuth URLs
   async getFacebookAuthUrl(teamId: string, redirectUri: string): Promise<{ authUrl: string }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/facebook/auth-url`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/facebook/auth-url`, {
       params: { redirectUri }
     })
     return response.data
   }
 
   async getGoogleAuthUrl(teamId: string, redirectUri: string): Promise<{ authUrl: string }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/google/auth-url`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/google/auth-url`, {
       params: { redirectUri }
     })
     return response.data
   }
 
   async getLinkedInAuthUrl(teamId: string, redirectUri: string): Promise<{ authUrl: string }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/linkedin/auth-url`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/linkedin/auth-url`, {
       params: { redirectUri }
     })
     return response.data
@@ -329,7 +329,7 @@ class SocialMediaService {
     jobId: string
     status: 'started'
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/campaigns/bulk-sync`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/campaigns/bulk-sync`, {
       campaignIds,
       platforms
     })
@@ -342,7 +342,7 @@ class SocialMediaService {
     results: CampaignSyncResult[]
     errors: string[]
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/bulk-sync/${jobId}/status`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/bulk-sync/${jobId}/status`)
     return response.data
   }
 
@@ -353,7 +353,7 @@ class SocialMediaService {
     message: string
     lastChecked: Date
   }[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/platform-health`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/platform-health`)
     return response.data.map((health: any) => ({
       ...health,
       lastChecked: new Date(health.lastChecked)
@@ -365,7 +365,7 @@ class SocialMediaService {
     message: string
     details?: any
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/platform-test/${platform}`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/platform-test/${platform}`)
     return response.data
   }
 
@@ -377,7 +377,7 @@ class SocialMediaService {
     downloadUrl: string
     expiresAt: Date
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/platform-reports/${platform}/export`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/platform-reports/${platform}/export`, {
       dateRange,
       format
     })
@@ -409,7 +409,7 @@ class SocialMediaService {
       metrics: any
     }[]
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/crossplatform-report`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/crossplatform-report`, {
       params: dateRange
     })
     

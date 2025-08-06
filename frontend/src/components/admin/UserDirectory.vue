@@ -186,7 +186,7 @@
               </td>
               <td class="user-info">
                 <div class="user-avatar">
-                  <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="avatar-img">
+                  <img v-if="false" src="" :alt="user.name" class="avatar-img">
                   <div v-else class="avatar-placeholder">
                     {{ getInitials(user.name) }}
                   </div>
@@ -254,7 +254,7 @@
                         <i class="fas fa-ban"></i>
                         Suspend
                       </button>
-                      <button @click="deleteUser(user)" class="dropdown-item danger">
+                      <button @click="deleteUser(user.id)" class="dropdown-item danger">
                         <i class="fas fa-trash"></i>
                         Delete
                       </button>
@@ -397,17 +397,18 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
+import api from '@/services/api'
 
 interface User {
   id: string
   name: string
   email: string
-  role: 'super-admin' | 'admin' | 'agency' | 'media-buyer' | 'tech-support'
-  team?: string
-  status: 'active' | 'inactive' | 'pending' | 'suspended'
-  avatar?: string
+  role: string
+  team: string
+  status: 'active' | 'pending' | 'suspended'
   lastLogin?: Date
   createdAt: Date
+  avatar?: string
 }
 
 interface NewUser {
@@ -419,7 +420,11 @@ interface NewUser {
   sendWelcomeEmail: boolean
 }
 
+// Composables and stores
 const notificationStore = useNotificationStore()
+
+// Loading state
+const loading = ref(false)
 
 // Reactive data
 const searchQuery = ref('')
@@ -446,58 +451,43 @@ const newUser = reactive<NewUser>({
   sendWelcomeEmail: true
 })
 
-// Mock data
-const users = ref<User[]>([
-  {
-    id: '1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    role: 'admin',
-    team: 'marketing',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 1000 * 60 * 30),
-    createdAt: new Date('2024-01-15')
-  },
-  {
-    id: '2',
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@agency.com',
-    role: 'agency',
-    team: 'sales',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 2),
-    createdAt: new Date('2024-02-01')
-  },
-  {
-    id: '3',
-    name: 'Mike Chen',
-    email: 'mike.chen@support.com',
-    role: 'tech-support',
-    team: 'support',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 24),
-    createdAt: new Date('2024-01-20')
-  },
-  {
-    id: '4',
-    name: 'Emily Rodriguez',
-    email: 'emily.rodriguez@media.com',
-    role: 'media-buyer',
-    team: 'marketing',
-    status: 'pending',
-    createdAt: new Date('2024-03-01')
-  },
-  {
-    id: '5',
-    name: 'David Wilson',
-    email: 'david.wilson@example.com',
-    role: 'admin',
-    team: 'development',
-    status: 'suspended',
-    lastLogin: new Date(Date.now() - 1000 * 60 * 60 * 24 * 7),
-    createdAt: new Date('2023-12-15')
+// Real data from API
+const users = ref<User[]>([])
+
+// API Methods
+const fetchUsers = async () => {
+  loading.value = true
+  try {
+    const response = await api.get('/admin/users/directory')
+    
+    if (response.data.success && response.data.data) {
+      users.value = response.data.data.map((user: any) => ({
+        id: user.id,
+        name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email.split('@')[0],
+        email: user.email,
+        role: user.primaryRole || user.userRoles?.[0]?.role?.name || 'media_buyer',
+        team: user.team?.name || user.teams?.[0]?.name || 'unassigned',
+        status: user.status || 'active',
+        lastLogin: user.lastLoginAt ? new Date(user.lastLoginAt) : undefined,
+        createdAt: new Date(user.createdAt),
+        avatar: user.avatar
+      }))
+    } else {
+      users.value = []
+    }
+  } catch (error) {
+    console.error('Failed to fetch users:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Load Users',
+      message: 'Unable to load user directory. Please try again.'
+    })
+    // Set empty array on error to avoid showing stale data
+    users.value = []
+  } finally {
+    loading.value = false
   }
-])
+}
 
 // Computed properties
 const filteredUsers = computed(() => {
@@ -572,9 +562,11 @@ const filteredUsers = computed(() => {
     if (typeof aValue === 'string') aValue = aValue.toLowerCase()
     if (typeof bValue === 'string') bValue = bValue.toLowerCase()
     
-    if (aValue < bValue) return sortDirection.value === 'asc' ? -1 : 1
-    if (aValue > bValue) return sortDirection.value === 'asc' ? 1 : -1
-    return 0
+    if (sortDirection.value === 'asc') {
+      return (aValue || 0) < (bValue || 0) ? -1 : (aValue || 0) > (bValue || 0) ? 1 : 0
+    } else {
+      return (aValue || 0) > (bValue || 0) ? -1 : (aValue || 0) < (bValue || 0) ? 1 : 0
+    }
   })
 
   return filtered
@@ -720,36 +712,318 @@ const closeCreateUserModal = () => {
   })
 }
 
-const createUser = () => {
-  if (!isFormValid.value) return
+const createUser = async () => {
+  if (!newUser.name || !newUser.email || !newUser.role) {
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Validation Error',
+      message: 'Please fill in all required fields'
+    })
+    return
+  }
+
+  try {
+    const userData = {
+      name: newUser.name,
+      email: newUser.email,
+      role: newUser.role,
+      team: newUser.team,
+      password: newUser.password,
+      sendWelcomeEmail: newUser.sendWelcomeEmail
+    }
+
+    const response = await api.post('/admin/users', userData)
+    
+    if (response.data.success) {
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'User Created',
+        message: `User ${newUser.name} has been created successfully`
+      })
+      
+      // Refresh user list
+      await fetchUsers()
+      
+      // Close modal and reset form
+      showCreateUserModal.value = false
+      Object.assign(newUser, {
+        name: '',
+        email: '',
+        role: '',
+        team: '',
+        password: '',
+        sendWelcomeEmail: true
+      })
+    } else {
+      throw new Error(response.data.message || 'Failed to create user')
+    }
+  } catch (error: any) {
+    console.error('Failed to create user:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Create User',
+      message: error.response?.data?.message || error.message || 'Unable to create user'
+    })
+  }
+}
+
+const deleteUser = async (userId: string) => {
+  if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+    return
+  }
+
+  try {
+    const response = await api.delete(`/admin/users/${userId}`)
+    
+    if (response.data.success) {
+      // Remove user from local data
+      users.value = users.value.filter(u => u.id !== userId)
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'User Deleted',
+        message: 'User has been deleted successfully'
+      })
+    } else {
+      throw new Error(response.data.message || 'Failed to delete user')
+    }
+  } catch (error: any) {
+    console.error('Failed to delete user:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Delete User',
+      message: error.response?.data?.message || error.message || 'Unable to delete user'
+    })
+  }
+}
+
+const updateUserStatus = async (userId: string, status: User['status']) => {
+  try {
+    const response = await api.put(`/admin/users/${userId}`, { status })
+    
+    if (response.data.success) {
+      // Update local user data
+      const user = users.value.find(u => u.id === userId)
+      if (user) {
+        user.status = status
+      }
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'User Updated',
+        message: `User status updated to ${status}`
+      })
+    } else {
+      throw new Error(response.data.message || 'Failed to update user status')
+    }
+  } catch (error: any) {
+    console.error('Failed to update user status:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to Update User',
+      message: error.response?.data?.message || error.message || 'Unable to update user status'
+    })
+  }
+}
+
+const bulkUpdateStatus = async (status: User['status']) => {
+  if (selectedUsers.value.length === 0) {
+    notificationStore.addNotification({
+      type: 'warning',
+      title: 'No Users Selected',
+      message: 'Please select users to update'
+    })
+    return
+  }
+
+  try {
+    // Update each selected user
+    const updatePromises = selectedUsers.value.map(userId => 
+      api.put(`/admin/users/${userId}`, { status })
+    )
+    
+    const responses = await Promise.allSettled(updatePromises)
+    
+    let successCount = 0
+    let errorCount = 0
+    
+    responses.forEach((result, index) => {
+      const userId = selectedUsers.value[index]
+      const user = users.value.find(u => u.id === userId)
+      
+      if (result.status === 'fulfilled' && result.value.data.success) {
+        if (user) {
+          user.status = status
+        }
+        successCount++
+      } else {
+        errorCount++
+      }
+    })
+    
+    if (successCount > 0) {
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'Bulk Update Completed',
+        message: `${successCount} user(s) updated successfully${errorCount > 0 ? `, ${errorCount} failed` : ''}`
+      })
+    }
+    
+    if (errorCount > 0 && successCount === 0) {
+      notificationStore.addNotification({
+        type: 'error',
+        title: 'Bulk Update Failed',
+        message: `Failed to update ${errorCount} user(s)`
+      })
+    }
+    
+    selectedUsers.value = []
+  } catch (error: any) {
+    console.error('Failed to bulk update users:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Bulk Update Failed',
+      message: 'Unable to update selected users'
+    })
+  }
+}
+
+const exportUsers = async () => {
+  try {
+    const csvContent = generateUserCSV(filteredUsers.value)
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    
+    if (link.download !== undefined) {
+      const url = URL.createObjectURL(blob)
+      link.setAttribute('href', url)
+      link.setAttribute('download', `users-export-${new Date().toISOString().split('T')[0]}.csv`)
+      link.style.visibility = 'hidden'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    }
+    
+    notificationStore.addNotification({
+      type: 'success',
+      title: 'Export Complete',
+      message: 'User directory has been exported successfully'
+    })
+  } catch (error) {
+    console.error('Failed to export users:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Export Failed',
+      message: 'Unable to export user directory'
+    })
+  }
+}
+
+const generateUserCSV = (users: User[]): string => {
+  const headers = ['ID', 'Name', 'Email', 'Role', 'Team', 'Status', 'Last Login', 'Created At']
+  const csvRows = [headers.join(',')]
   
-  const user: User = {
-    id: Date.now().toString(),
-    name: newUser.name,
-    email: newUser.email,
-    role: newUser.role as User['role'],
-    team: newUser.team || undefined,
-    status: 'pending',
-    createdAt: new Date()
+  users.forEach(user => {
+    const row = [
+      user.id,
+      `"${user.name}"`,
+      user.email,
+      user.role,
+      user.team,
+      user.status,
+      user.lastLogin ? user.lastLogin.toISOString() : 'Never',
+      user.createdAt.toISOString()
+    ]
+    csvRows.push(row.join(','))
+  })
+  
+  return csvRows.join('\n')
+}
+
+// Missing user action functions
+const bulkActivate = () => bulkUpdateStatus('active')
+const bulkDeactivate = () => bulkUpdateStatus('suspended')
+const bulkDelete = async () => {
+  if (selectedUsers.value.length === 0) {
+    notificationStore.addNotification({
+      type: 'warning',
+      title: 'No Users Selected',
+      message: 'Please select users to delete'
+    })
+    return
+  }
+
+  if (!confirm(`Are you sure you want to delete ${selectedUsers.value.length} user(s)? This action cannot be undone.`)) {
+    return
+  }
+
+  try {
+    const deletePromises = selectedUsers.value.map(userId => api.delete(`/admin/users/${userId}`))
+    const responses = await Promise.allSettled(deletePromises)
+    
+    let successCount = 0
+    responses.forEach((result, index) => {
+      if (result.status === 'fulfilled' && result.value.data.success) {
+        const userId = selectedUsers.value[index]
+        users.value = users.value.filter(u => u.id !== userId)
+        successCount++
+      }
+    })
+    
+    notificationStore.addNotification({
+      type: 'success',
+      title: 'Bulk Delete Completed',
+      message: `${successCount} user(s) deleted successfully`
+    })
+    
+    selectedUsers.value = []
+  } catch (error) {
+    console.error('Failed to bulk delete users:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Bulk Delete Failed',
+      message: 'Unable to delete selected users'
+    })
+  }
+}
+
+const bulkExport = () => {
+  if (selectedUsers.value.length === 0) {
+    exportUsers()
+    return
   }
   
-  users.value.push(user)
-  closeCreateUserModal()
+  const selectedUserData = users.value.filter(user => selectedUsers.value.includes(user.id))
+  const csvContent = generateUserCSV(selectedUserData)
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `selected-users-export-${new Date().toISOString().split('T')[0]}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
   
   notificationStore.addNotification({
     type: 'success',
-    title: 'User Created',
-    message: `User ${user.name} has been created successfully`
+    title: 'Export Complete',
+    message: `${selectedUserData.length} selected users exported successfully`
   })
 }
 
-// User actions
+// User action functions
 const viewUser = (user: User) => {
   console.log('Viewing user:', user.id)
+  // TODO: Implement user detail view
 }
 
 const editUser = (user: User) => {
   console.log('Editing user:', user.id)
+  // TODO: Implement user edit modal
 }
 
 const resetPassword = (user: User) => {
@@ -764,94 +1038,24 @@ const resetPassword = (user: User) => {
 const impersonateUser = (user: User) => {
   console.log('Impersonating user:', user.id)
   openDropdown.value = null
+  // TODO: Implement user impersonation
 }
 
 const viewActivity = (user: User) => {
   console.log('Viewing activity for user:', user.id)
   openDropdown.value = null
+  // TODO: Implement activity view
 }
 
 const changeRole = (user: User) => {
   console.log('Changing role for user:', user.id)
   openDropdown.value = null
+  // TODO: Implement role change modal
 }
 
 const suspendUser = (user: User) => {
-  user.status = 'suspended'
+  updateUserStatus(user.id, 'suspended')
   openDropdown.value = null
-  notificationStore.addNotification({
-    type: 'warning',
-    title: 'User Suspended',
-    message: `${user.name} has been suspended`
-  })
-}
-
-const deleteUser = (user: User) => {
-  const index = users.value.findIndex(u => u.id === user.id)
-  if (index > -1) {
-    users.value.splice(index, 1)
-    openDropdown.value = null
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'User Deleted',
-      message: `${user.name} has been deleted`
-    })
-  }
-}
-
-// Bulk actions
-const bulkActivate = () => {
-  selectedUsers.value.forEach(userId => {
-    const user = users.value.find(u => u.id === userId)
-    if (user) user.status = 'active'
-  })
-  selectedUsers.value = []
-  notificationStore.addNotification({
-    type: 'success',
-    title: 'Users Activated',
-    message: 'Selected users have been activated'
-  })
-}
-
-const bulkDeactivate = () => {
-  selectedUsers.value.forEach(userId => {
-    const user = users.value.find(u => u.id === userId)
-    if (user) user.status = 'inactive'
-  })
-  selectedUsers.value = []
-  notificationStore.addNotification({
-    type: 'success',
-    title: 'Users Deactivated',
-    message: 'Selected users have been deactivated'
-  })
-}
-
-const bulkDelete = () => {
-  users.value = users.value.filter(user => !selectedUsers.value.includes(user.id))
-  selectedUsers.value = []
-  notificationStore.addNotification({
-    type: 'success',
-    title: 'Users Deleted',
-    message: 'Selected users have been deleted'
-  })
-}
-
-const bulkExport = () => {
-  console.log('Exporting selected users:', selectedUsers.value)
-  notificationStore.addNotification({
-    type: 'success',
-    title: 'Export Started',
-    message: 'Selected users export has been initiated'
-  })
-}
-
-const exportUsers = () => {
-  console.log('Exporting all users')
-  notificationStore.addNotification({
-    type: 'success',
-    title: 'Export Started',
-    message: 'User directory export has been initiated'
-  })
 }
 
 // Utility functions

@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useSidebar } from '@/composables/useSidebar'
-import SuperAdminHeader from '@/components/navigation/SuperAdminHeader.vue'
+import SuperAdminHeader from '@/components/navigation/NavigationSuperAdminHeader.vue'
 import SuperAdminSidebar from '@/components/navigation/SuperAdminSidebar.vue'
 import SuperAdminBreadcrumb from '@/components/navigation/SuperAdminBreadcrumb.vue'
 import SuperAdminFooter from '@/components/navigation/SuperAdminFooter.vue'

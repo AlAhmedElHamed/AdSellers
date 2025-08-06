@@ -236,7 +236,7 @@ class ChatService {
     priority?: string
     metadata?: Record<string, any>
   }): Promise<ChatSession> {
-    return this.api.post<ChatSession>('/api/chat/sessions', data)
+    return this.api.post<ChatSession>('/api/v1/chat/sessions', data)
   }
 
   async getSessions(
@@ -262,36 +262,36 @@ class ChatService {
       }
     }
 
-    return this.api.get<PaginatedResponse<ChatSession>>(`/api/chat/sessions?${params}`)
+    return this.api.get<PaginatedResponse<ChatSession>>(`/api/v1/chat/sessions?${params}`)
   }
 
   async getSession(sessionId: string): Promise<ChatSession> {
-    return this.api.get<ChatSession>(`/api/chat/sessions/${sessionId}`)
+    return this.api.get<ChatSession>(`/api/v1/chat/sessions/${sessionId}`)
   }
 
   async updateSession(sessionId: string, data: Partial<ChatSession>): Promise<ChatSession> {
-    return this.api.patch<ChatSession>(`/api/chat/sessions/${sessionId}`, data)
+    return this.api.patch<ChatSession>(`/api/v1/chat/sessions/${sessionId}`, data)
   }
 
   async endSession(sessionId: string, reason?: string): Promise<void> {
-    await this.api.patch(`/api/chat/sessions/${sessionId}/end`, { reason })
+    await this.api.patch(`/api/v1/chat/sessions/${sessionId}/end`, { reason })
   }
 
   async transferSession(sessionId: string, agentId: string, reason?: string): Promise<ChatSession> {
-    return this.api.patch<ChatSession>(`/api/chat/sessions/${sessionId}/transfer`, {
+    return this.api.patch<ChatSession>(`/api/v1/chat/sessions/${sessionId}/transfer`, {
       agentId,
       reason
     })
   }
 
   async assignSession(sessionId: string, agentId: string): Promise<ChatSession> {
-    return this.api.patch<ChatSession>(`/api/chat/sessions/${sessionId}/assign`, { agentId })
+    return this.api.patch<ChatSession>(`/api/v1/chat/sessions/${sessionId}/assign`, { agentId })
   }
 
   // Message Management
   async getMessages(sessionId: string, page: number = 1, limit: number = 50): Promise<PaginatedResponse<ChatMessage>> {
     return this.api.get<PaginatedResponse<ChatMessage>>(
-      `/api/chat/sessions/${sessionId}/messages?page=${page}&limit=${limit}`
+      `/api/v1/chat/sessions/${sessionId}/messages?page=${page}&limit=${limit}`
     )
   }
 
@@ -320,21 +320,21 @@ class ChatService {
       })
     }
 
-    return this.api.post<ChatMessage>(`/api/chat/sessions/${sessionId}/messages`, formData, {
+    return this.api.post<ChatMessage>(`/api/v1/chat/sessions/${sessionId}/messages`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async markMessagesAsRead(sessionId: string, messageIds: string[]): Promise<void> {
-    await this.api.patch(`/api/chat/sessions/${sessionId}/messages/read`, { messageIds })
+    await this.api.patch(`/api/v1/chat/sessions/${sessionId}/messages/read`, { messageIds })
   }
 
   async deleteMessage(sessionId: string, messageId: string): Promise<void> {
-    await this.api.delete(`/api/chat/sessions/${sessionId}/messages/${messageId}`)
+    await this.api.delete(`/api/v1/chat/sessions/${sessionId}/messages/${messageId}`)
   }
 
   async editMessage(sessionId: string, messageId: string, content: string): Promise<ChatMessage> {
-    return this.api.patch<ChatMessage>(`/api/chat/sessions/${sessionId}/messages/${messageId}`, {
+    return this.api.patch<ChatMessage>(`/api/v1/chat/sessions/${sessionId}/messages/${messageId}`, {
       content
     })
   }
@@ -360,76 +360,76 @@ class ChatService {
 
   // Agent Management
   async getAgents(): Promise<Agent[]> {
-    return this.api.get<Agent[]>('/api/chat/agents')
+    return this.api.get<Agent[]>('/api/v1/chat/agents')
   }
 
   async getAvailableAgents(department?: string): Promise<Agent[]> {
     const params = department ? `?department=${department}` : ''
-    return this.api.get<Agent[]>(`/api/chat/agents/available${params}`)
+    return this.api.get<Agent[]>(`/api/v1/chat/agents/available${params}`)
   }
 
   async updateAgentStatus(status: 'online' | 'away' | 'busy' | 'offline'): Promise<void> {
-    await this.api.patch('/api/chat/agents/status', { status })
+    await this.api.patch('/api/v1/chat/agents/status', { status })
   }
 
   async getAgentStats(agentId: string, period: string = '30d'): Promise<any> {
-    return this.api.get(`/api/chat/agents/${agentId}/stats?period=${period}`)
+    return this.api.get(`/api/v1/chat/agents/${agentId}/stats?period=${period}`)
   }
 
   // Department Management
   async getDepartments(): Promise<ChatDepartment[]> {
-    return this.api.get<ChatDepartment[]>('/api/chat/departments')
+    return this.api.get<ChatDepartment[]>('/api/v1/chat/departments')
   }
 
   async createDepartment(data: Omit<ChatDepartment, 'id'>): Promise<ChatDepartment> {
-    return this.api.post<ChatDepartment>('/api/chat/departments', data)
+    return this.api.post<ChatDepartment>('/api/v1/chat/departments', data)
   }
 
   async updateDepartment(id: string, data: Partial<ChatDepartment>): Promise<ChatDepartment> {
-    return this.api.patch<ChatDepartment>(`/api/chat/departments/${id}`, data)
+    return this.api.patch<ChatDepartment>(`/api/v1/chat/departments/${id}`, data)
   }
 
   async deleteDepartment(id: string): Promise<void> {
-    await this.api.delete(`/api/chat/departments/${id}`)
+    await this.api.delete(`/api/v1/chat/departments/${id}`)
   }
 
   // Quick Replies
   async getQuickReplies(category?: string): Promise<QuickReply[]> {
     const params = category ? `?category=${category}` : ''
-    return this.api.get<QuickReply[]>(`/api/chat/quick-replies${params}`)
+    return this.api.get<QuickReply[]>(`/api/v1/chat/quick-replies${params}`)
   }
 
   async createQuickReply(data: Omit<QuickReply, 'id' | 'usageCount' | 'createdBy' | 'createdAt'>): Promise<QuickReply> {
-    return this.api.post<QuickReply>('/api/chat/quick-replies', data)
+    return this.api.post<QuickReply>('/api/v1/chat/quick-replies', data)
   }
 
   async updateQuickReply(id: string, data: Partial<QuickReply>): Promise<QuickReply> {
-    return this.api.patch<QuickReply>(`/api/chat/quick-replies/${id}`, data)
+    return this.api.patch<QuickReply>(`/api/v1/chat/quick-replies/${id}`, data)
   }
 
   async deleteQuickReply(id: string): Promise<void> {
-    await this.api.delete(`/api/chat/quick-replies/${id}`)
+    await this.api.delete(`/api/v1/chat/quick-replies/${id}`)
   }
 
   // Widget Management
   async getWidgets(): Promise<ChatWidget[]> {
-    return this.api.get<ChatWidget[]>('/api/chat/widgets')
+    return this.api.get<ChatWidget[]>('/api/v1/chat/widgets')
   }
 
   async createWidget(data: Omit<ChatWidget, 'id' | 'createdAt'>): Promise<ChatWidget> {
-    return this.api.post<ChatWidget>('/api/chat/widgets', data)
+    return this.api.post<ChatWidget>('/api/v1/chat/widgets', data)
   }
 
   async updateWidget(id: string, data: Partial<ChatWidget>): Promise<ChatWidget> {
-    return this.api.patch<ChatWidget>(`/api/chat/widgets/${id}`, data)
+    return this.api.patch<ChatWidget>(`/api/v1/chat/widgets/${id}`, data)
   }
 
   async deleteWidget(id: string): Promise<void> {
-    await this.api.delete(`/api/chat/widgets/${id}`)
+    await this.api.delete(`/api/v1/chat/widgets/${id}`)
   }
 
   async getWidgetScript(widgetId: string): Promise<string> {
-    const response = await this.api.get<{ script: string }>(`/api/chat/widgets/${widgetId}/script`)
+    const response = await this.api.get<{ script: string }>(`/api/v1/chat/widgets/${widgetId}/script`)
     return response.script
   }
 
@@ -438,13 +438,13 @@ class ChatService {
     const formData = new FormData()
     formData.append('file', file)
 
-    return this.api.post<ChatAttachment>(`/api/chat/sessions/${sessionId}/upload`, formData, {
+    return this.api.post<ChatAttachment>(`/api/v1/chat/sessions/${sessionId}/upload`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     })
   }
 
   async downloadFile(sessionId: string, attachmentId: string): Promise<void> {
-    await this.api.download(`/api/chat/sessions/${sessionId}/attachments/${attachmentId}/download`)
+    await this.api.download(`/api/v1/chat/sessions/${sessionId}/attachments/${attachmentId}/download`)
   }
 
   // Statistics
@@ -460,16 +460,16 @@ class ChatService {
       if (filter.agentId) params.append('agentId', filter.agentId)
     }
 
-    return this.api.get<ChatStats>(`/api/chat/stats?${params}`)
+    return this.api.get<ChatStats>(`/api/v1/chat/stats?${params}`)
   }
 
   async getChatTrends(period: string = '30d'): Promise<any> {
-    return this.api.get(`/api/chat/trends?period=${period}`)
+    return this.api.get(`/api/v1/chat/trends?period=${period}`)
   }
 
   // Satisfaction Survey
   async submitSatisfactionSurvey(sessionId: string, rating: number, feedback?: string): Promise<void> {
-    await this.api.post(`/api/chat/sessions/${sessionId}/satisfaction`, {
+    await this.api.post(`/api/v1/chat/sessions/${sessionId}/satisfaction`, {
       rating,
       feedback
     })
@@ -480,12 +480,12 @@ class ChatService {
     const params = new URLSearchParams({ q: query })
     if (sessionId) params.append('sessionId', sessionId)
     
-    return this.api.get<ChatMessage[]>(`/api/chat/messages/search?${params}`)
+    return this.api.get<ChatMessage[]>(`/api/v1/chat/messages/search?${params}`)
   }
 
   // Export
   async exportChatHistory(sessionId: string, format: 'txt' | 'pdf' | 'html' = 'txt'): Promise<void> {
-    await this.api.download(`/api/chat/sessions/${sessionId}/export?format=${format}`)
+    await this.api.download(`/api/v1/chat/sessions/${sessionId}/export?format=${format}`)
   }
 
   async exportChatData(filter?: ChatFilter, format: 'csv' | 'xlsx' = 'csv'): Promise<void> {
@@ -500,7 +500,7 @@ class ChatService {
       if (filter.status?.length) params.append('status', filter.status.join(','))
     }
 
-    await this.api.download(`/api/chat/export?${params}`)
+    await this.api.download(`/api/v1/chat/export?${params}`)
   }
 
   // Utility Methods

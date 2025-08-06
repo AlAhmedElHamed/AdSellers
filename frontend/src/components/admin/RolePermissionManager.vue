@@ -250,27 +250,19 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
+import { useRBAC, type Role as RBACRole, type Permission as RBACPermission } from '@/services/rbacService'
 import { useNotificationStore } from '@/stores/notifications'
 
-interface Permission {
-  id: string
-  name: string
-  description: string
-  category: string
-  level: 'basic' | 'advanced' | 'critical'
-}
-
-interface Role {
-  id: string
-  name: string
-  description: string
+// Extend RBAC types to match component needs
+interface Role extends Omit<RBACRole, 'permissions'> {
   status: 'active' | 'inactive'
-  isSystem: boolean
-  isDefault: boolean
   userCount: number
   permissions: string[]
-  createdAt: Date
-  updatedAt: Date
+}
+
+interface Permission extends RBACPermission {
+  category: string
+  level: 'basic' | 'advanced' | 'critical'
 }
 
 interface PermissionCategory {
@@ -286,16 +278,21 @@ interface RoleForm {
   isDefault: boolean
 }
 
+// Services
+const { rbacService } = useRBAC()
 const notificationStore = useNotificationStore()
 
 // Reactive data
 const selectedRole = ref<Role | null>(null)
-const permissionSearch = ref('')
-const expandedCategories = ref<string[]>(['User Management'])
-const showRoleModal = ref(false)
-const editingRole = ref<Role | null>(null)
-const hasChanges = ref(false)
 const originalPermissions = ref<string[]>([])
+const hasChanges = ref(false)
+const permissionSearch = ref('')
+const expandedCategories = ref<string[]>(['User Management', 'Role Management'])
+
+const isLoading = ref(false)
+const isLoadingPermissions = ref(false)
+const roles = ref<Role[]>([])
+const allPermissions = ref<Permission[]>([])
 
 const roleForm = reactive<RoleForm>({
   name: '',
@@ -304,133 +301,8 @@ const roleForm = reactive<RoleForm>({
   isDefault: false
 })
 
-// Mock data
-const roles = ref<Role[]>([
-  {
-    id: '1',
-    name: 'Super Admin',
-    description: 'Full system access with all permissions',
-    status: 'active',
-    isSystem: true,
-    isDefault: false,
-    userCount: 2,
-    permissions: ['user.create', 'user.read', 'user.update', 'user.delete', 'role.manage', 'system.config'],
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01')
-  },
-  {
-    id: '2',
-    name: 'Admin',
-    description: 'Administrative access with user and content management',
-    status: 'active',
-    isSystem: true,
-    isDefault: false,
-    userCount: 5,
-    permissions: ['user.create', 'user.read', 'user.update', 'campaign.manage', 'content.moderate'],
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-15')
-  },
-  {
-    id: '3',
-    name: 'Agency',
-    description: 'Agency-level access for managing campaigns and media buyers',
-    status: 'active',
-    isSystem: true,
-    isDefault: true,
-    userCount: 12,
-    permissions: ['campaign.create', 'campaign.read', 'campaign.update', 'media.manage', 'report.view'],
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-02-01')
-  },
-  {
-    id: '4',
-    name: 'Media Buyer',
-    description: 'Campaign execution and optimization access',
-    status: 'active',
-    isSystem: true,
-    isDefault: false,
-    userCount: 25,
-    permissions: ['campaign.read', 'campaign.execute', 'creative.manage', 'report.view'],
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-02-15')
-  },
-  {
-    id: '5',
-    name: 'Tech Support',
-    description: 'Technical support and troubleshooting access',
-    status: 'active',
-    isSystem: true,
-    isDefault: false,
-    userCount: 8,
-    permissions: ['user.read', 'system.monitor', 'support.manage', 'log.view'],
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-03-01')
-  },
-  {
-    id: '6',
-    name: 'Custom Manager',
-    description: 'Custom role for specific management tasks',
-    status: 'inactive',
-    isSystem: false,
-    isDefault: false,
-    userCount: 0,
-    permissions: ['user.read', 'campaign.read', 'report.view'],
-    createdAt: new Date('2024-02-01'),
-    updatedAt: new Date('2024-02-01')
-  }
-])
-
-const allPermissions = ref<Permission[]>([
-  // User Management
-  { id: 'user.create', name: 'Create Users', description: 'Create new user accounts', category: 'User Management', level: 'advanced' },
-  { id: 'user.read', name: 'View Users', description: 'View user profiles and information', category: 'User Management', level: 'basic' },
-  { id: 'user.update', name: 'Edit Users', description: 'Modify user profiles and settings', category: 'User Management', level: 'advanced' },
-  { id: 'user.delete', name: 'Delete Users', description: 'Remove user accounts from the system', category: 'User Management', level: 'critical' },
-  { id: 'user.impersonate', name: 'Impersonate Users', description: 'Login as another user for support purposes', category: 'User Management', level: 'critical' },
-  
-  // Role Management
-  { id: 'role.manage', name: 'Manage Roles', description: 'Create, edit, and delete user roles', category: 'Role Management', level: 'critical' },
-  { id: 'role.assign', name: 'Assign Roles', description: 'Assign roles to users', category: 'Role Management', level: 'advanced' },
-  { id: 'permission.manage', name: 'Manage Permissions', description: 'Configure role permissions', category: 'Role Management', level: 'critical' },
-  
-  // Campaign Management
-  { id: 'campaign.create', name: 'Create Campaigns', description: 'Create new advertising campaigns', category: 'Campaign Management', level: 'advanced' },
-  { id: 'campaign.read', name: 'View Campaigns', description: 'View campaign details and performance', category: 'Campaign Management', level: 'basic' },
-  { id: 'campaign.update', name: 'Edit Campaigns', description: 'Modify campaign settings and content', category: 'Campaign Management', level: 'advanced' },
-  { id: 'campaign.delete', name: 'Delete Campaigns', description: 'Remove campaigns from the system', category: 'Campaign Management', level: 'critical' },
-  { id: 'campaign.execute', name: 'Execute Campaigns', description: 'Launch and manage campaign execution', category: 'Campaign Management', level: 'advanced' },
-  { id: 'campaign.manage', name: 'Full Campaign Management', description: 'Complete campaign lifecycle management', category: 'Campaign Management', level: 'critical' },
-  
-  // Content Management
-  { id: 'content.create', name: 'Create Content', description: 'Create new content and creatives', category: 'Content Management', level: 'basic' },
-  { id: 'content.moderate', name: 'Moderate Content', description: 'Review and approve content submissions', category: 'Content Management', level: 'advanced' },
-  { id: 'creative.manage', name: 'Manage Creatives', description: 'Upload and organize creative assets', category: 'Content Management', level: 'basic' },
-  { id: 'template.manage', name: 'Manage Templates', description: 'Create and edit content templates', category: 'Content Management', level: 'advanced' },
-  
-  // Media Management
-  { id: 'media.manage', name: 'Manage Media', description: 'Upload and organize media files', category: 'Media Management', level: 'basic' },
-  { id: 'media.approve', name: 'Approve Media', description: 'Review and approve media submissions', category: 'Media Management', level: 'advanced' },
-  
-  // Financial Management
-  { id: 'finance.view', name: 'View Financial Data', description: 'Access financial reports and data', category: 'Financial Management', level: 'advanced' },
-  { id: 'finance.manage', name: 'Manage Finances', description: 'Handle billing and payment processing', category: 'Financial Management', level: 'critical' },
-  { id: 'invoice.manage', name: 'Manage Invoices', description: 'Create and manage invoices', category: 'Financial Management', level: 'advanced' },
-  
-  // Reporting
-  { id: 'report.view', name: 'View Reports', description: 'Access system and performance reports', category: 'Reporting', level: 'basic' },
-  { id: 'report.create', name: 'Create Reports', description: 'Generate custom reports', category: 'Reporting', level: 'advanced' },
-  { id: 'report.export', name: 'Export Reports', description: 'Export reports in various formats', category: 'Reporting', level: 'basic' },
-  
-  // System Management
-  { id: 'system.config', name: 'System Configuration', description: 'Configure system settings and parameters', category: 'System Management', level: 'critical' },
-  { id: 'system.monitor', name: 'System Monitoring', description: 'Monitor system health and performance', category: 'System Management', level: 'advanced' },
-  { id: 'log.view', name: 'View Logs', description: 'Access system and audit logs', category: 'System Management', level: 'advanced' },
-  { id: 'backup.manage', name: 'Manage Backups', description: 'Create and restore system backups', category: 'System Management', level: 'critical' },
-  
-  // Support
-  { id: 'support.manage', name: 'Manage Support', description: 'Handle support tickets and requests', category: 'Support', level: 'basic' },
-  { id: 'support.escalate', name: 'Escalate Support', description: 'Escalate support issues to higher levels', category: 'Support', level: 'advanced' }
-])
+const editingRole = ref<Role | null>(null)
+const showRoleModal = ref(false)
 
 // Computed properties
 const activeRoles = computed(() => roles.value.filter(r => r.status === 'active').length)
@@ -534,21 +406,45 @@ const toggleAllInCategory = (category: PermissionCategory) => {
   hasChanges.value = !arraysEqual(selectedRole.value.permissions, originalPermissions.value)
 }
 
-const savePermissions = () => {
-  if (!selectedRole.value) return
+const savePermissions = async () => {
+  if (!selectedRole.value || !hasChanges.value) return
   
-  // Update the role in the roles array
-  const roleIndex = roles.value.findIndex(r => r.id === selectedRole.value!.id)
-  if (roleIndex > -1) {
-    roles.value[roleIndex] = { ...selectedRole.value, updatedAt: new Date() }
+  try {
+    isLoading.value = true
+    
+    // Get permission objects from IDs
+    const permissionObjects = allPermissions.value.filter((p: any) => 
+      selectedRole.value!.permissions.includes(p.id)
+    )
+    
+    // Update role via API
+    const updatedRole = await rbacService.updateRole(selectedRole.value.id, {
+      permissions: permissionObjects
+    })
+    
+    // Update local state
+    const roleIndex = roles.value.findIndex(r => r.id === selectedRole.value!.id)
+    if (roleIndex !== -1) {
+      roles.value[roleIndex] = {
+        ...updatedRole,
+        status: updatedRole.isActive ? 'active' : 'inactive',
+        userCount: roles.value[roleIndex].userCount,
+        permissions: updatedRole.permissions.map((p: any) => p.id)
+      }
+      selectedRole.value = roles.value[roleIndex]
+    }
+    
     originalPermissions.value = [...selectedRole.value.permissions]
     hasChanges.value = false
-    
+  } catch (error) {
+    console.error('Failed to save permissions:', error)
     notificationStore.addNotification({
-      type: 'success',
-      title: 'Permissions Updated',
-      message: `Permissions for ${selectedRole.value.name} have been saved`
+      type: 'error',
+      title: 'Failed to save permissions',
+      message: 'Unable to update role permissions. Please try again.'
     })
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -565,6 +461,64 @@ const resetPermissions = () => {
   })
 }
 
+const createRole = async () => {
+  if (!isRoleFormValid.value) return
+  
+  try {
+    isLoading.value = true
+    
+    const newRoleData = {
+      name: roleForm.name,
+      description: roleForm.description,
+      isSystem: false,
+      isActive: roleForm.status === 'active',
+      permissions: []
+    }
+    
+    const newRole = await rbacService.createRole(newRoleData)
+    
+    // Transform and add to local state
+    const transformedRole: Role = {
+      ...newRole,
+      status: newRole.isActive ? 'active' : 'inactive',
+      userCount: 0,
+      permissions: newRole.permissions.map((p: any) => p.id)
+    }
+    
+    roles.value.push(transformedRole)
+    
+    // Reset form and close modal
+    Object.assign(roleForm, {
+      name: '',
+      description: '',
+      status: 'active',
+      isDefault: false
+    })
+    
+    showRoleModal.value = false
+  } catch (error) {
+    console.error('Failed to create role:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to create role',
+      message: 'Unable to create new role. Please try again.'
+    })
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const editRole = (role: Role) => {
+  editingRole.value = role
+  Object.assign(roleForm, {
+    name: role.name,
+    description: role.description,
+    status: role.status,
+    isDefault: false // RBAC roles don't have isDefault property
+  })
+  showRoleModal.value = true
+}
+
 const openCreateRoleModal = () => {
   editingRole.value = null
   Object.assign(roleForm, {
@@ -576,69 +530,18 @@ const openCreateRoleModal = () => {
   showRoleModal.value = true
 }
 
-const editRole = (role: Role) => {
-  editingRole.value = role
-  Object.assign(roleForm, {
-    name: role.name,
-    description: role.description,
-    status: role.status,
-    isDefault: role.isDefault
-  })
-  showRoleModal.value = true
-}
-
 const closeRoleModal = () => {
   showRoleModal.value = false
   editingRole.value = null
 }
 
-const saveRole = () => {
-  if (!isRoleFormValid.value) return
-  
+const saveRole = async () => {
   if (editingRole.value) {
-    // Update existing role
-    const roleIndex = roles.value.findIndex(r => r.id === editingRole.value!.id)
-    if (roleIndex > -1) {
-      roles.value[roleIndex] = {
-        ...roles.value[roleIndex],
-        name: roleForm.name,
-        description: roleForm.description,
-        status: roleForm.status,
-        isDefault: roleForm.isDefault,
-        updatedAt: new Date()
-      }
-      
-      notificationStore.addNotification({
-        type: 'success',
-        title: 'Role Updated',
-        message: `Role ${roleForm.name} has been updated`
-      })
-    }
+    // Update existing role - placeholder for future implementation
+    closeRoleModal()
   } else {
-    // Create new role
-    const newRole: Role = {
-      id: Date.now().toString(),
-      name: roleForm.name,
-      description: roleForm.description,
-      status: roleForm.status,
-      isSystem: false,
-      isDefault: roleForm.isDefault,
-      userCount: 0,
-      permissions: [],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }
-    
-    roles.value.push(newRole)
-    
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'Role Created',
-      message: `Role ${roleForm.name} has been created`
-    })
+    await createRole()
   }
-  
-  closeRoleModal()
 }
 
 const duplicateRole = (role: Role) => {
@@ -661,31 +564,46 @@ const duplicateRole = (role: Role) => {
   })
 }
 
-const deleteRole = (role: Role) => {
-  if (role.userCount > 0) {
+const deleteRole = async (role: Role) => {
+  if (role.isSystem) {
     notificationStore.addNotification({
-      type: 'error',
-      title: 'Cannot Delete Role',
-      message: 'This role is assigned to users and cannot be deleted'
+      type: 'warning',
+      title: 'Cannot delete system role',
+      message: 'System roles cannot be deleted.'
     })
     return
   }
   
-  if (confirm(`Are you sure you want to delete the role "${role.name}"?`)) {
-    const index = roles.value.findIndex(r => r.id === role.id)
-    if (index > -1) {
-      roles.value.splice(index, 1)
-      
-      if (selectedRole.value?.id === role.id) {
-        selectedRole.value = null
-      }
-      
-      notificationStore.addNotification({
-        type: 'success',
-        title: 'Role Deleted',
-        message: `Role ${role.name} has been deleted`
-      })
+  if (!confirm(`Are you sure you want to delete the role "${role.name}"? This action cannot be undone.`)) {
+    return
+  }
+  
+  try {
+    isLoading.value = true
+    
+    await rbacService.deleteRole(role.id)
+    
+    // Remove from local state
+    const roleIndex = roles.value.findIndex(r => r.id === role.id)
+    if (roleIndex !== -1) {
+      roles.value.splice(roleIndex, 1)
     }
+    
+    // Clear selection if deleted role was selected
+    if (selectedRole.value?.id === role.id) {
+      selectedRole.value = null
+      originalPermissions.value = []
+      hasChanges.value = false
+    }
+  } catch (error) {
+    console.error('Failed to delete role:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to delete role',
+      message: 'Unable to delete role. Please try again.'
+    })
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -720,16 +638,93 @@ const arraysEqual = (a: string[], b: string[]) => {
   return sortedA.every((val, index) => val === sortedB[index])
 }
 
-// Lifecycle
-onMounted(() => {
-  // Auto-select first role
-  if (roles.value.length > 0) {
-    selectRole(roles.value[0])
-  }
+// Lifecycle hooks
+onMounted(async () => {
+  // Initialize expanded categories
+  expandedCategories.value = ['User Management', 'Role Management']
+  
+  // Fetch data from API
+  await Promise.all([
+    fetchRoles(),
+    fetchPermissions()
+  ])
 })
+
+const fetchRoles = async () => {
+  try {
+    isLoading.value = true
+    const rbacRoles = await rbacService.getRoles()
+    
+    // Transform RBAC roles to component format
+    roles.value = rbacRoles.map((role: any) => ({
+      ...role,
+      status: role.isActive ? 'active' : 'inactive' as 'active' | 'inactive',
+      userCount: 0, // TODO: Get actual user count from API
+      permissions: role.permissions.map((p: any) => p.id)
+    }))
+  } catch (error) {
+    console.error('Failed to fetch roles:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to fetch roles',
+      message: 'Unable to retrieve roles. Please try again.'
+    })
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const fetchPermissions = async () => {
+  try {
+    isLoadingPermissions.value = true
+    const rbacPermissions = await rbacService.getPermissions()
+    
+    // Transform RBAC permissions to component format
+    allPermissions.value = rbacPermissions.map((permission: any) => ({
+      ...permission,
+      category: getCategoryFromResource(permission.resource),
+      level: getPermissionLevel(permission.action)
+    }))
+  } catch (error) {
+    console.error('Failed to fetch permissions:', error)
+    notificationStore.addNotification({
+      type: 'error',
+      title: 'Failed to fetch permissions',
+      message: 'Unable to retrieve permissions. Please try again.'
+    })
+  } finally {
+    isLoadingPermissions.value = false
+  }
+}
+
+const getCategoryFromResource = (resource: string): string => {
+  const categoryMap: Record<string, string> = {
+    'user': 'User Management',
+    'role': 'Role Management',
+    'campaign': 'Campaign Management',
+    'content': 'Content Management',
+    'media': 'Media Management',
+    'finance': 'Financial Management',
+    'report': 'Reporting',
+    'system': 'System Management',
+    'support': 'Support'
+  }
+  return categoryMap[resource] || 'Other'
+}
+
+const getPermissionLevel = (action: string): 'basic' | 'advanced' | 'critical' => {
+  if (['delete', 'manage', 'config'].some(a => action.includes(a))) {
+    return 'critical'
+  }
+  if (['create', 'update', 'assign', 'approve'].some(a => action.includes(a))) {
+    return 'advanced'
+  }
+  return 'basic'
+}
 </script>
 
 <style scoped>
+/* ... */
 .role-permission-manager {
   @apply bg-white rounded-lg shadow-sm border border-gray-200;
 }

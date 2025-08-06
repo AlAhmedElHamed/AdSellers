@@ -4,7 +4,7 @@
       <!-- Left Section -->
       <div class="flex items-center space-x-4">
         <!-- Logo -->
-        <router-link to="/dashboard/super-admin" class="flex items-center space-x-2">
+        <router-link to="/superadmin" class="flex items-center space-x-2">
           <img 
             src="/logo.svg" 
             alt="AdSellers" 

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { ticketService } from '@/services/ticketService'
 import { knowledgeBaseService } from '@/services/knowledgeBaseService'
-import { dashboardApiService } from '@/services/dashboardApiService'
+import DashboardApiService from '@/services/dashboardApiService'
 import { monitoringService } from '@/services/monitoringService'
 
 export interface SupportTicket {
@@ -215,7 +215,8 @@ export const useTechSupportStore = defineStore('techSupport', () => {
 
   const fetchCustomerHealthMetrics = async () => {
     try {
-      const response = await dashboardApiService.getCustomerHealthMetrics()
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.getCustomerHealthMetrics()
       customerHealthMetrics.value = response.data
     } catch (error) {
       console.error('Failed to fetch customer health metrics:', error)

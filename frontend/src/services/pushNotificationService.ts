@@ -196,73 +196,73 @@ class PushNotificationService {
       userAgent: navigator.userAgent
     }
 
-    return await this.api.post<PushSubscription>('/api/push-subscriptions', subscriptionData)
+    return await this.api.post<PushSubscription>('/api/v1/push-subscriptions', subscriptionData)
   }
 
   async removePushSubscription(endpoint: string): Promise<void> {
-    await this.api.delete(`/api/push-subscriptions/${encodeURIComponent(endpoint)}`)
+    await this.api.delete(`/api/v1/push-subscriptions/${encodeURIComponent(endpoint)}`)
   }
 
   async getUserSubscriptions(): Promise<PushSubscription[]> {
-    return await this.api.get<PushSubscription[]>('/api/push-subscriptions')
+    return await this.api.get<PushSubscription[]>('/api/v1/push-subscriptions')
   }
 
   // Notification Templates
   async getNotificationTemplates(): Promise<NotificationTemplate[]> {
-    return await this.api.get<NotificationTemplate[]>('/api/notification-templates')
+    return await this.api.get<NotificationTemplate[]>('/api/v1/notification-templates')
   }
 
   async getNotificationTemplate(id: string): Promise<NotificationTemplate> {
-    return await this.api.get<NotificationTemplate>(`/api/notification-templates/${id}`)
+    return await this.api.get<NotificationTemplate>(`/api/v1/notification-templates/${id}`)
   }
 
   async createNotificationTemplate(template: Omit<NotificationTemplate, 'id' | 'createdAt' | 'updatedAt'>): Promise<NotificationTemplate> {
-    return await this.api.post<NotificationTemplate>('/api/notification-templates', template)
+    return await this.api.post<NotificationTemplate>('/api/v1/notification-templates', template)
   }
 
   async updateNotificationTemplate(id: string, template: Partial<NotificationTemplate>): Promise<NotificationTemplate> {
-    return await this.api.put<NotificationTemplate>(`/api/notification-templates/${id}`, template)
+    return await this.api.put<NotificationTemplate>(`/api/v1/notification-templates/${id}`, template)
   }
 
   async deleteNotificationTemplate(id: string): Promise<void> {
-    await this.api.delete(`/api/notification-templates/${id}`)
+    await this.api.delete(`/api/v1/notification-templates/${id}`)
   }
 
-  async duplicateNotificationTemplate(id: string, name: string): Promise<NotificationTemplate> {
-    return await this.api.post<NotificationTemplate>(`/api/notification-templates/${id}/duplicate`, { name })
+  async duplicateNotificationTemplate(templateId: string, name: string): Promise<NotificationTemplate> {
+    return await this.api.post<NotificationTemplate>(`/api/v1/notification-templates/${templateId}/duplicate`, { name })
   }
 
   // Push Campaigns
   async getPushCampaigns(): Promise<PushCampaign[]> {
-    return await this.api.get<PushCampaign[]>('/api/push-campaigns')
+    return await this.api.get<PushCampaign[]>('/api/v1/push-campaigns')
   }
 
   async getPushCampaign(id: string): Promise<PushCampaign> {
-    return await this.api.get<PushCampaign>(`/api/push-campaigns/${id}`)
+    return await this.api.get<PushCampaign>(`/api/v1/push-campaigns/${id}`)
   }
 
   async createPushCampaign(campaign: Omit<PushCampaign, 'id' | 'stats' | 'createdAt' | 'updatedAt'>): Promise<PushCampaign> {
-    return await this.api.post<PushCampaign>('/api/push-campaigns', campaign)
+    return await this.api.post<PushCampaign>('/api/v1/push-campaigns', campaign)
   }
 
   async updatePushCampaign(id: string, campaign: Partial<PushCampaign>): Promise<PushCampaign> {
-    return await this.api.put<PushCampaign>(`/api/push-campaigns/${id}`, campaign)
+    return await this.api.put<PushCampaign>(`/api/v1/push-campaigns/${id}`, campaign)
   }
 
   async deletePushCampaign(id: string): Promise<void> {
-    await this.api.delete(`/api/push-campaigns/${id}`)
+    await this.api.delete(`/api/v1/push-campaigns/${id}`)
   }
 
   async sendPushCampaign(id: string): Promise<void> {
-    await this.api.post(`/api/push-campaigns/${id}/send`)
+    await this.api.post(`/api/v1/push-campaigns/${id}/send`)
   }
 
   async schedulePushCampaign(id: string, scheduledAt: string): Promise<PushCampaign> {
-    return await this.api.post<PushCampaign>(`/api/push-campaigns/${id}/schedule`, { scheduledAt })
+    return await this.api.post<PushCampaign>(`/api/v1/push-campaigns/${id}/schedule`, { scheduledAt })
   }
 
   async cancelPushCampaign(id: string): Promise<PushCampaign> {
-    return await this.api.post<PushCampaign>(`/api/push-campaigns/${id}/cancel`)
+    return await this.api.post<PushCampaign>(`/api/v1/push-campaigns/${id}/cancel`)
   }
 
   // Direct Push Notifications
@@ -271,20 +271,20 @@ class PushNotificationService {
       ...payload,
       userIds
     }
-    await this.api.post('/api/push-notifications/send', data)
+    await this.api.post('/api/v1/push-notifications/send', data)
   }
 
   async sendTestNotification(payload: PushNotificationPayload): Promise<void> {
-    await this.api.post('/api/push-notifications/test', payload)
+    await this.api.post('/api/v1/push-notifications/test', payload)
   }
 
   // Statistics and Analytics
   async getPushNotificationStats(): Promise<PushNotificationStats> {
-    return await this.api.get<PushNotificationStats>('/api/push-notifications/stats')
+    return await this.api.get<PushNotificationStats>('/api/v1/push-notifications/stats')
   }
 
   async getCampaignStats(campaignId: string): Promise<PushCampaign['stats']> {
-    return await this.api.get<PushCampaign['stats']>(`/api/push-campaigns/${campaignId}/stats`)
+    return await this.api.get<PushCampaign['stats']>(`/api/v1/push-campaigns/${campaignId}/stats`)
   }
 
   // Local Notifications (for testing)
@@ -380,18 +380,18 @@ class PushNotificationService {
 
   // Batch Operations
   async bulkSubscribe(userIds: string[]): Promise<{ success: number; failed: number }> {
-    return await this.api.post<{ success: number; failed: number }>('/api/push-subscriptions/bulk-subscribe', { userIds })
+    return await this.api.post<{ success: number; failed: number }>('/api/v1/push-subscriptions/bulk-subscribe', { userIds })
   }
 
   async bulkUnsubscribe(userIds: string[]): Promise<{ success: number; failed: number }> {
-    return await this.api.post<{ success: number; failed: number }>('/api/push-subscriptions/bulk-unsubscribe', { userIds })
+    return await this.api.post<{ success: number; failed: number }>('/api/v1/push-subscriptions/bulk-unsubscribe', { userIds })
   }
 
   async bulkSendNotifications(notifications: Array<{
     userId: string
     payload: PushNotificationPayload
   }>): Promise<{ success: number; failed: number }> {
-    return await this.api.post<{ success: number; failed: number }>('/api/push-notifications/bulk-send', { notifications })
+    return await this.api.post<{ success: number; failed: number }>('/api/v1/push-notifications/bulk-send', { notifications })
   }
 
   // Subscription Management
@@ -404,7 +404,7 @@ class PushNotificationService {
       timezone: string
     }
   }): Promise<void> {
-    await this.api.put('/api/push-subscriptions/preferences', preferences)
+    await this.api.put('/api/v1/push-subscriptions/preferences', preferences)
   }
 
   async getSubscriptionPreferences(): Promise<{
@@ -416,7 +416,7 @@ class PushNotificationService {
       timezone: string
     }
   }> {
-    return await this.api.get('/api/push-subscriptions/preferences')
+    return await this.api.get('/api/v1/push-subscriptions/preferences')
   }
 
   // Device Management
@@ -427,15 +427,15 @@ class PushNotificationService {
     lastSeen: string
     isActive: boolean
   }>> {
-    return await this.api.get('/api/push-subscriptions/devices')
+    return await this.api.get('/api/v1/push-subscriptions/devices')
   }
 
   async removeDevice(deviceId: string): Promise<void> {
-    await this.api.delete(`/api/push-subscriptions/devices/${deviceId}`)
+    await this.api.delete(`/api/v1/push-subscriptions/devices/${deviceId}`)
   }
 
   async updateDeviceName(deviceId: string, name: string): Promise<void> {
-    await this.api.put(`/api/push-subscriptions/devices/${deviceId}`, { name })
+    await this.api.put(`/api/v1/push-subscriptions/devices/${deviceId}`, { name })
   }
 }
 

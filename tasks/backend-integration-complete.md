@@ -44,9 +44,9 @@ POST /api/dashboard/{role}/search
 GET /api/dashboard/{role}/export
 
 // Role-specific endpoints
-GET /api/dashboard/super-admin/overview
+GET /api/dashboard/superadmin/overview
 GET /api/dashboard/agency/{teamId}/overview
-GET /api/dashboard/media-buyer/{userId}/overview
+GET /api/dashboard/mediabuyer/{userId}/overview
 ```
 
 ### **Data Flow Architecture**

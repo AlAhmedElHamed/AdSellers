@@ -6,7 +6,7 @@ export interface User {
   firstName: string
   lastName: string
   avatar?: string
-  role: UserRole
+  primaryRole: UserRole
   permissions: string[]
   emailVerified: boolean
   emailVerifiedAt?: Date

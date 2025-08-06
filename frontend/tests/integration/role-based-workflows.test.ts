@@ -51,7 +51,7 @@ vi.mock('@/layouts/TechSupportLayout.vue', () => ({
 }))
 
 // Mock dashboard components
-vi.mock('@/components/super-admin/SuperAdminDashboard.vue', () => ({
+vi.mock('@/components/superadmin/SuperAdminDashboard.vue', () => ({
   default: {
     name: 'SuperAdminDashboard',
     template: '<div data-testid="super-admin-dashboard">Super Admin Dashboard</div>'
@@ -65,7 +65,7 @@ vi.mock('@/components/admin/AdminDashboard.vue', () => ({
   }
 }))
 
-vi.mock('@/components/media-buyer/MediaBuyerDashboard.vue', () => ({
+vi.mock('@/components/mediabuyer/MediaBuyerDashboard.vue', () => ({
   default: {
     name: 'MediaBuyerDashboard',
     template: '<div data-testid="media-buyer-dashboard">Media Buyer Dashboard</div>'

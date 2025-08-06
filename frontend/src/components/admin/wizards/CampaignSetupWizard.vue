@@ -908,6 +908,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useNotificationStore } from '@/stores/notifications'
+import { api } from '@/services/api'
 
 interface CampaignData {
   name: string
@@ -961,6 +962,7 @@ const notificationStore = useNotificationStore()
 // Reactive data
 const currentStep = ref(1)
 const isLaunching = ref(false)
+const loadingData = ref(false)
 const errors = ref<Record<string, string>>({})
 const locationSearch = ref('')
 const selectedCustomAudience = ref('')
@@ -1074,19 +1076,8 @@ const objectives = [
   }
 ]
 
-const clients = ref([
-  { id: 'client_001', name: 'TechCorp Inc.' },
-  { id: 'client_002', name: 'Fashion Forward' },
-  { id: 'client_003', name: 'Healthy Living Co.' },
-  { id: 'client_004', name: 'Auto Solutions' }
-])
-
-const managers = ref([
-  { id: 'mgr_001', name: 'Sarah Johnson' },
-  { id: 'mgr_002', name: 'Mike Chen' },
-  { id: 'mgr_003', name: 'Emily Davis' },
-  { id: 'mgr_004', name: 'David Wilson' }
-])
+const clients = ref<Array<{ id: string; name: string }>>([])
+const managers = ref<Array<{ id: string; name: string }>>([])
 
 const daysOfWeek = [
   { id: 'monday', name: 'Monday' },
@@ -1131,12 +1122,7 @@ const interestCategories = [
   }
 ]
 
-const customAudiences = ref([
-  { id: 'audience_001', name: 'Website Visitors', size: 15000 },
-  { id: 'audience_002', name: 'Email Subscribers', size: 8500 },
-  { id: 'audience_003', name: 'Past Customers', size: 3200 },
-  { id: 'audience_004', name: 'Lookalike Audience', size: 25000 }
-])
+const customAudiences = ref<Array<{ id: string; name: string; size: number }>>([])
 
 const creativeTypes = [
   {
@@ -1307,35 +1293,74 @@ const removeMediaFile = (index: number) => {
   campaignData.creative.mediaFiles.splice(index, 1)
 }
 
+// API functions
+const fetchWizardData = async () => {
+  loadingData.value = true
+  try {
+    const [clientsResponse, managersResponse, audiencesResponse] = await Promise.all([
+      api.get('/admin/clients'),
+      api.get('/admin/users/directory?role=manager'),
+      api.get('/admin/campaigns/audiences')
+    ])
+    
+    if (clientsResponse.data.success) {
+      clients.value = clientsResponse.data.data
+    }
+    
+    if (managersResponse.data.success) {
+      managers.value = managersResponse.data.data.map((user: any) => ({
+        id: user.id,
+        name: `${user.firstName} ${user.lastName}`
+      }))
+    }
+    
+    if (audiencesResponse.data.success) {
+      customAudiences.value = audiencesResponse.data.data
+    }
+  } catch (error) {
+    console.error('Failed to fetch wizard data:', error)
+    // Use empty arrays if API fails - component will still work
+  } finally {
+    loadingData.value = false
+  }
+}
+
 const launchCampaign = async () => {
   isLaunching.value = true
   
   try {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 3000))
-    
-    const newCampaign = {
-      id: `campaign_${Date.now()}`,
+    const campaignPayload = {
       ...campaignData,
-      status: 'active',
-      createdAt: new Date(),
-      createdBy: 'current_user'
+      launchOptions: {
+        sendNotification: launchOptions.sendNotification,
+        enableTracking: launchOptions.enableTracking,
+        autoOptimize: launchOptions.autoOptimize
+      }
     }
     
-    emit('campaign-created', newCampaign)
+    const response = await api.post('/admin/campaigns', campaignPayload)
     
-    notificationStore.addNotification({
-      type: 'success',
-      title: 'Campaign Launched Successfully',
-      message: `Campaign "${campaignData.name}" has been launched and is now active`
-    })
-    
-    closeWizard()
-  } catch (error) {
+    if (response.data.success) {
+      const newCampaign = response.data.data
+      
+      emit('campaign-created', newCampaign)
+      
+      notificationStore.addNotification({
+        type: 'success',
+        title: 'Campaign Launched Successfully',
+        message: response.data.message || `Campaign "${campaignData.name}" has been launched and is now active`
+      })
+      
+      closeWizard()
+    } else {
+      throw new Error(response.data.message || 'Failed to launch campaign')
+    }
+  } catch (error: any) {
+    console.error('Campaign launch failed:', error)
     notificationStore.addNotification({
       type: 'error',
       title: 'Campaign Launch Failed',
-      message: 'An error occurred while launching the campaign'
+      message: error.response?.data?.message || error.message || 'An error occurred while launching the campaign'
     })
   } finally {
     isLaunching.value = false
@@ -1400,6 +1425,11 @@ const formatCampaignType = (type: string): string => {
 const formatPlatform = (platform: string): string => {
   return platform.charAt(0).toUpperCase() + platform.slice(1)
 }
+
+// Lifecycle hooks
+onMounted(async () => {
+  await fetchWizardData()
+})
 
 const formatBidStrategy = (strategy: string): string => {
   return strategy.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')

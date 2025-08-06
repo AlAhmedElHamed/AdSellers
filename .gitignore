@@ -116,9 +116,9 @@ public
 *.sqlite
 *.sqlite3
 
-# Logs
-logs
-*.log
+# Logs (commented out for debugging)
+# logs
+# *.log
 
 # OS generated files
 .DS_Store

@@ -141,7 +141,7 @@ class LeadCaptureService {
     page: number
     totalPages: number
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms`, { params })
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms`, { params })
     return {
       ...response.data,
       forms: response.data.forms.map((form: any) => ({
@@ -157,7 +157,7 @@ class LeadCaptureService {
   }
 
   async getForm(teamId: string, formId: string): Promise<LeadForm> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/${formId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/${formId}`)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -170,7 +170,7 @@ class LeadCaptureService {
   }
 
   async createForm(teamId: string, formData: Omit<LeadForm, 'id' | 'stats' | 'createdAt' | 'updatedAt'>): Promise<LeadForm> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms`, formData)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms`, formData)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -183,7 +183,7 @@ class LeadCaptureService {
   }
 
   async updateForm(teamId: string, formId: string, formData: Partial<LeadForm>): Promise<LeadForm> {
-    const response = await apiClient.put(`/api/teams/${teamId}/lead-forms/${formId}`, formData)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/lead-forms/${formId}`, formData)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -196,11 +196,11 @@ class LeadCaptureService {
   }
 
   async deleteForm(teamId: string, formId: string): Promise<void> {
-    await apiClient.delete(`/api/teams/${teamId}/lead-forms/${formId}`)
+    await apiClient.delete(`/api/v1/teams/${teamId}/lead-forms/${formId}`)
   }
 
   async duplicateForm(teamId: string, formId: string, name: string): Promise<LeadForm> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/duplicate`, { name })
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/duplicate`, { name })
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -218,12 +218,12 @@ class LeadCaptureService {
     publicUrl: string
     apiEndpoint: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/publish`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/publish`)
     return response.data
   }
 
   async unpublishForm(teamId: string, formId: string): Promise<void> {
-    await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/unpublish`)
+    await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/unpublish`)
   }
 
   async getFormEmbedCode(teamId: string, formId: string, options?: {
@@ -232,20 +232,20 @@ class LeadCaptureService {
     height?: string
     responsive?: boolean
   }): Promise<{ embedCode: string }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/${formId}/embed`, { params: options })
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/${formId}/embed`, { params: options })
     return response.data
   }
 
   // Form Templates
   async getFormTemplates(category?: string): Promise<FormTemplate[]> {
-    const response = await apiClient.get('/api/lead-form-templates', {
+    const response = await apiClient.get('/api/v1/lead-form-templates', {
       params: category ? { category } : {}
     })
     return response.data
   }
 
   async createFormFromTemplate(teamId: string, templateId: string, name: string): Promise<LeadForm> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/from-template`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/from-template`, {
       templateId,
       name
     })
@@ -281,8 +281,8 @@ class LeadCaptureService {
     }
 
     const endpoint = formId 
-      ? `/api/teams/${teamId}/lead-forms/${formId}/submissions`
-      : `/api/teams/${teamId}/lead-submissions`
+      ? `/api/v1/teams/${teamId}/lead-forms/${formId}/submissions`
+      : `/api/v1/teams/${teamId}/lead-submissions`
 
     const response = await apiClient.get(endpoint, { params: queryParams })
     return {
@@ -295,7 +295,7 @@ class LeadCaptureService {
   }
 
   async getSubmission(teamId: string, submissionId: string): Promise<LeadSubmission> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-submissions/${submissionId}`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-submissions/${submissionId}`)
     return {
       ...response.data,
       submittedAt: new Date(response.data.submittedAt)
@@ -306,7 +306,7 @@ class LeadCaptureService {
     leadId: string
     score: number
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-submissions/${submissionId}/process`)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-submissions/${submissionId}/process`)
     return response.data
   }
 
@@ -315,7 +315,7 @@ class LeadCaptureService {
     failed: number
     results: { submissionId: string; leadId?: string; error?: string }[]
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-submissions/bulk-process`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-submissions/bulk-process`, {
       submissionIds
     })
     return response.data
@@ -323,14 +323,14 @@ class LeadCaptureService {
 
   // Form Analytics
   async getFormAnalytics(teamId: string, formId: string, period: 'day' | 'week' | 'month' = 'week'): Promise<FormAnalytics> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/${formId}/analytics`, {
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/${formId}/analytics`, {
       params: { period }
     })
     return response.data
   }
 
   async getFormStats(teamId: string, formId: string): Promise<FormStats> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/${formId}/stats`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/${formId}/stats`)
     return {
       ...response.data,
       lastSubmission: response.data.lastSubmission ? new Date(response.data.lastSubmission) : undefined
@@ -348,13 +348,13 @@ class LeadCaptureService {
       conversionRate: number
     }[]
   }> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/stats`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/stats`)
     return response.data
   }
 
   // Lead Tracking
   async trackFormView(formId: string, source?: string, utmParams?: Record<string, string>): Promise<void> {
-    await apiClient.post(`/api/lead-forms/${formId}/track/view`, {
+    await apiClient.post(`/api/v1/lead-forms/${formId}/track/view`, {
       source,
       utmParams,
       timestamp: new Date().toISOString()
@@ -362,7 +362,7 @@ class LeadCaptureService {
   }
 
   async trackFormInteraction(formId: string, fieldId: string, action: 'focus' | 'blur' | 'change'): Promise<void> {
-    await apiClient.post(`/api/lead-forms/${formId}/track/interaction`, {
+    await apiClient.post(`/api/v1/lead-forms/${formId}/track/interaction`, {
       fieldId,
       action,
       timestamp: new Date().toISOString()
@@ -380,7 +380,7 @@ class LeadCaptureService {
     redirectUrl?: string
     message: string
   }> {
-    const response = await apiClient.post(`/api/lead-forms/${formId}/submit`, {
+    const response = await apiClient.post(`/api/v1/lead-forms/${formId}/submit`, {
       data,
       source: options?.source,
       utmParams: options?.utmParams,
@@ -392,12 +392,12 @@ class LeadCaptureService {
 
   // Configuration
   async getCaptureConfig(teamId: string): Promise<LeadCaptureConfig> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-capture/config`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-capture/config`)
     return response.data
   }
 
   async updateCaptureConfig(teamId: string, config: Partial<LeadCaptureConfig>): Promise<LeadCaptureConfig> {
-    const response = await apiClient.put(`/api/teams/${teamId}/lead-capture/config`, config)
+    const response = await apiClient.put(`/api/v1/teams/${teamId}/lead-capture/config`, config)
     return response.data
   }
 
@@ -408,7 +408,7 @@ class LeadCaptureService {
     statusCode: number
     error?: string
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-capture/test-webhook`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-capture/test-webhook`, {
       webhookUrl
     })
     return response.data
@@ -419,7 +419,7 @@ class LeadCaptureService {
     syncedLeads: number
     errors: string[]
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-capture/sync-crm`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-capture/sync-crm`, {
       crmType,
       config
     })
@@ -434,7 +434,7 @@ class LeadCaptureService {
     downloadUrl: string
     expiresAt: Date
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/export`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/export`, {
       format,
       dateRange
     })
@@ -452,7 +452,7 @@ class LeadCaptureService {
     downloadUrl: string
     expiresAt: Date
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-submissions/export`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-submissions/export`, {
       format,
       dateRange
     })
@@ -468,13 +468,13 @@ class LeadCaptureService {
     valid: boolean
     errors: { field: string; message: string }[]
   }> {
-    const response = await apiClient.post(`/api/lead-forms/${formId}/validate`, { data })
+    const response = await apiClient.post(`/api/v1/lead-forms/${formId}/validate`, { data })
     return response.data
   }
 
   // A/B Testing for Forms
   async createFormVariant(teamId: string, formId: string, variantData: Partial<LeadForm>): Promise<LeadForm> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/variants`, variantData)
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/variants`, variantData)
     return {
       ...response.data,
       createdAt: new Date(response.data.createdAt),
@@ -487,7 +487,7 @@ class LeadCaptureService {
   }
 
   async getFormVariants(teamId: string, formId: string): Promise<LeadForm[]> {
-    const response = await apiClient.get(`/api/teams/${teamId}/lead-forms/${formId}/variants`)
+    const response = await apiClient.get(`/api/v1/teams/${teamId}/lead-forms/${formId}/variants`)
     return response.data.map((form: any) => ({
       ...form,
       createdAt: new Date(form.createdAt),
@@ -503,7 +503,7 @@ class LeadCaptureService {
     testId: string
     status: 'active'
   }> {
-    const response = await apiClient.post(`/api/teams/${teamId}/lead-forms/${formId}/ab-test`, {
+    const response = await apiClient.post(`/api/v1/teams/${teamId}/lead-forms/${formId}/ab-test`, {
       variantId,
       trafficSplit
     })

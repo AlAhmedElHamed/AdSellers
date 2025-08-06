@@ -9,7 +9,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'overview',
         label: 'Overview',
         icon: 'dashboard',
-        route: '/dashboard/super-admin',
+        route: '/superadmin/dashboard',
         description: 'System overview and key metrics'
       }
     ]
@@ -24,7 +24,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'user-management',
         label: 'User Management',
         icon: 'users',
-        route: '/system/users',
+        route: '/superadmin/users',
         description: 'Manage all platform users',
         permissions: ['users.read', 'users.write']
       },
@@ -32,7 +32,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'role-management',
         label: 'Role Management',
         icon: 'shield',
-        route: '/system/roles',
+        route: '/superadmin/roles',
         description: 'Configure user roles and hierarchies',
         permissions: ['roles.read', 'roles.write']
       },
@@ -40,7 +40,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'permissions',
         label: 'Permissions',
         icon: 'key',
-        route: '/system/permissions',
+        route: '/superadmin/permissions',
         description: 'Manage system permissions',
         permissions: ['permissions.read', 'permissions.write']
       },
@@ -48,7 +48,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'audit-logs',
         label: 'Audit Logs',
         icon: 'clipboard-list',
-        route: '/system/audit',
+        route: '/superadmin/audit-logs',
         description: 'View system audit trail',
         permissions: ['audit.read']
       }
@@ -64,7 +64,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'integrations',
         label: 'Integrations',
         icon: 'puzzle',
-        route: '/platform/integrations',
+        route: '/superadmin/integrations',
         description: 'Manage third-party integrations',
         permissions: ['integrations.read', 'integrations.write']
       },
@@ -72,7 +72,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'api-management',
         label: 'API Management',
         icon: 'code',
-        route: '/platform/api-management',
+        route: '/superadmin/api-management',
         description: 'Configure API endpoints and access',
         permissions: ['api.read', 'api.write']
       },
@@ -80,7 +80,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'feature-flags',
         label: 'Feature Flags',
         icon: 'flag',
-        route: '/platform/feature-flags',
+        route: '/superadmin/feature-flags',
         description: 'Control feature rollouts',
         permissions: ['features.read', 'features.write']
       },
@@ -88,7 +88,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'webhooks',
         label: 'Webhooks',
         icon: 'link',
-        route: '/platform/webhooks',
+        route: '/superadmin/webhooks',
         description: 'Manage webhook configurations',
         permissions: ['webhooks.read', 'webhooks.write']
       }
@@ -104,7 +104,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'platform-analytics',
         label: 'Platform Analytics',
         icon: 'trending-up',
-        route: '/analytics/platform',
+        route: '/superadmin/analytics/platform',
         description: 'Overall platform performance metrics',
         permissions: ['analytics.read']
       },
@@ -112,7 +112,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'performance-metrics',
         label: 'Performance Metrics',
         icon: 'lightning-bolt',
-        route: '/analytics/performance',
+        route: '/superadmin/analytics/performance',
         description: 'System performance and optimization',
         permissions: ['performance.read']
       },
@@ -120,7 +120,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'revenue-analytics',
         label: 'Revenue Analytics',
         icon: 'currency-dollar',
-        route: '/analytics/revenue',
+        route: '/superadmin/analytics/revenue',
         description: 'Financial performance and revenue tracking',
         permissions: ['revenue.read']
       },
@@ -128,7 +128,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'user-analytics',
         label: 'User Analytics',
         icon: 'user-group',
-        route: '/analytics/users',
+        route: '/superadmin/analytics/users',
         description: 'User behavior and engagement metrics',
         permissions: ['user-analytics.read']
       },
@@ -136,7 +136,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'custom-reports',
         label: 'Custom Reports',
         icon: 'document-report',
-        route: '/analytics/reports',
+        route: '/superadmin/analytics/reports',
         description: 'Create and manage custom reports',
         permissions: ['reports.read', 'reports.write']
       }
@@ -152,7 +152,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'security-overview',
         label: 'Security Overview',
         icon: 'shield-check',
-        route: '/security',
+        route: '/superadmin/security',
         description: 'Security status and threat monitoring',
         permissions: ['security.read']
       },
@@ -160,7 +160,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'access-control',
         label: 'Access Control',
         icon: 'lock-closed',
-        route: '/security/access-control',
+        route: '/superadmin/security/access-control',
         description: 'Manage access policies and restrictions',
         permissions: ['access-control.read', 'access-control.write']
       },
@@ -168,7 +168,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'compliance',
         label: 'Compliance',
         icon: 'document-check',
-        route: '/security/compliance',
+        route: '/superadmin/security/compliance',
         description: 'Compliance monitoring and reporting',
         permissions: ['compliance.read']
       },
@@ -176,7 +176,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'security-logs',
         label: 'Security Logs',
         icon: 'exclamation-triangle',
-        route: '/security/logs',
+        route: '/superadmin/security/logs',
         description: 'Security events and incident logs',
         permissions: ['security-logs.read']
       }
@@ -191,7 +191,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'health-overview',
         label: 'Health Overview',
         icon: 'heart',
-        route: '/system-health',
+        route: '/superadmin/system-health',
         description: 'System health monitoring and alerts',
         permissions: ['system-health.read']
       },
@@ -199,7 +199,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'infrastructure',
         label: 'Infrastructure',
         icon: 'server',
-        route: '/system-health/infrastructure',
+        route: '/superadmin/system-health/infrastructure',
         description: 'Server and infrastructure monitoring',
         permissions: ['infrastructure.read']
       },
@@ -207,7 +207,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'database-health',
         label: 'Database Health',
         icon: 'database',
-        route: '/system-health/database',
+        route: '/superadmin/system-health/database',
         description: 'Database performance and health',
         permissions: ['database.read']
       },
@@ -215,7 +215,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'service-status',
         label: 'Service Status',
         icon: 'status-online',
-        route: '/system-health/services',
+        route: '/superadmin/system-health/services',
         description: 'Microservices status and health',
         permissions: ['services.read']
       }
@@ -231,7 +231,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'system-settings',
         label: 'System Settings',
         icon: 'adjustments',
-        route: '/config/system',
+        route: '/superadmin/config/system',
         description: 'Global system configuration',
         permissions: ['config.read', 'config.write']
       },
@@ -239,7 +239,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'email-settings',
         label: 'Email Settings',
         icon: 'mail',
-        route: '/config/email',
+        route: '/superadmin/config/email',
         description: 'Email service configuration',
         permissions: ['email-config.read', 'email-config.write']
       },
@@ -247,7 +247,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'notification-settings',
         label: 'Notification Settings',
         icon: 'bell',
-        route: '/config/notifications',
+        route: '/superadmin/config/notifications',
         description: 'System notification configuration',
         permissions: ['notifications-config.read', 'notifications-config.write']
       },
@@ -255,7 +255,7 @@ export const superAdminNavigation: NavigationGroup[] = [
         id: 'backup-settings',
         label: 'Backup Settings',
         icon: 'archive',
-        route: '/config/backup',
+        route: '/superadmin/config/backup',
         description: 'Backup and recovery configuration',
         permissions: ['backup-config.read', 'backup-config.write']
       }
@@ -269,7 +269,7 @@ export const superAdminQuickActions = [
     id: 'create-user',
     label: 'Create User',
     icon: 'user-plus',
-    route: '/system/users/create',
+    route: '/superadmin/users/create',
     permissions: ['users.write']
   },
   {
@@ -290,7 +290,7 @@ export const superAdminQuickActions = [
     id: 'view-logs',
     label: 'View Logs',
     icon: 'document-text',
-    route: '/system/logs',
+    route: '/superadmin/logs',
     permissions: ['logs.read']
   },
   {

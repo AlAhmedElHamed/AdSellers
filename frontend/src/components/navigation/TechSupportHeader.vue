@@ -117,7 +117,7 @@
               </div>
             </div>
             <div class="dropdown-footer">
-              <router-link to="/tech-support/notifications" class="btn btn-sm btn-link w-100">
+              <router-link to="/support/notifications" class="btn btn-sm btn-link w-100">
                 View All Notifications
               </router-link>
             </div>
@@ -146,19 +146,19 @@
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <router-link to="/tech-support/profile" class="dropdown-item">
+              <router-link to="/support/profile" class="dropdown-item">
                 <CIcon :icon="cilUser" class="me-2" />
                 Profile
               </router-link>
             </li>
             <li>
-              <router-link to="/tech-support/preferences" class="dropdown-item">
+              <router-link to="/support/preferences" class="dropdown-item">
                 <CIcon :icon="cilSettings" class="me-2" />
                 Preferences
               </router-link>
             </li>
             <li>
-              <router-link to="/tech-support/activity" class="dropdown-item">
+              <router-link to="/support/activity" class="dropdown-item">
                 <CIcon :icon="cilTask" class="me-2" />
                 Activity Log
               </router-link>
@@ -253,15 +253,15 @@ const performSearch = () => {
 }
 
 const createTicket = () => {
-  router.push('/tech-support/tickets/create')
+  router.push('/support/tickets/create')
 }
 
 const escalateIssue = () => {
-  router.push('/tech-support/escalations/create')
+  router.push('/support/escalations/create')
 }
 
 const viewKnowledgeBase = () => {
-  router.push('/tech-support/knowledge-base')
+  router.push('/support/knowledge-base')
 }
 
 const markAsRead = (notificationId: string) => {

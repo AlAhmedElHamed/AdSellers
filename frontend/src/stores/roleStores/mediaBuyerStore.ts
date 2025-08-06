@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { campaignService } from '@/services/campaignService'
 import { analyticsService } from '@/services/analyticsService'
-import { dashboardApiService } from '@/services/dashboardApiService'
+import DashboardApiService from '@/services/dashboardApiService'
 import { aiOptimizationService } from '@/services/aiOptimizationService'
 import { audienceService } from '@/services/audienceService'
 import { bidManagementService } from '@/services/bidManagementService'
@@ -320,7 +320,8 @@ export const useMediaBuyerStore = defineStore('mediaBuyer', () => {
 
   const fetchPlatformAccounts = async () => {
     try {
-      const response = await dashboardApiService.getPlatformAccounts()
+      const dashboardApi = new DashboardApiService()
+      const response = await dashboardApi.getPlatformAccounts()
       platformAccounts.value = response.data
     } catch (error) {
       console.error('Failed to fetch platform accounts:', error)
