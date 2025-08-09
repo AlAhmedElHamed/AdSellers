@@ -267,14 +267,12 @@ class AuthService {
         select: {
           id: true,
           email: true,
-          firstName: true,
-          lastName: true,
-          role: true,
-          isActive: true
+          name: true,
+          status: true
         }
       });
       
-      if (!user || !user.isActive) {
+      if (!user || user.status !== 'active') {
         return {
           success: false,
           error: AuthErrorCodes.INVALID_TOKEN,
@@ -282,11 +280,17 @@ class AuthService {
         };
       }
       
+      // Get user role from UserRole table
+      const userRole = await prisma.userRole.findFirst({
+        where: { userId: user.id },
+        include: { role: true }
+      });
+      
       // Generate new access token
       const tokenPayload: TokenPayload = {
         userId: user.id,
         email: user.email,
-        role: user.role || 'user'
+        role: userRole?.role.name || 'user'
       };
       
       const accessToken = jwt.sign(
@@ -297,8 +301,14 @@ class AuthService {
       
       return {
         success: true,
-        user,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: userRole?.role.name || 'user'
+        },
         accessToken,
+        refreshToken,
         message: 'Token refreshed successfully'
       };
       
@@ -335,17 +345,27 @@ class AuthService {
         select: {
           id: true,
           email: true,
-          firstName: true,
-          lastName: true,
-          role: true,
-          isActive: true,
+          name: true,
+          status: true,
           emailVerified: true,
           createdAt: true,
-          lastLogin: true
+          lastLoginAt: true
         }
       });
       
-      return user;
+      if (!user) return null;
+      
+      // Get user role
+      const userRole = await prisma.userRole.findFirst({
+        where: { userId: user.id },
+        include: { role: true }
+      });
+      
+      return {
+        ...user,
+        role: userRole?.role.name || 'user',
+        isActive: user.status === 'active'
+      };
     } catch (error) {
       logger.error('Get user by ID error:', error);
       return null;

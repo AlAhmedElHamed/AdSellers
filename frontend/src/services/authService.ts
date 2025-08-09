@@ -11,21 +11,30 @@ import { ApiResponse } from '../types/common';
 export class AuthService {
   // Login user
   static async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    const response = await api.post<ApiResponse<AuthResponse>>('/auth/login', credentials);
+    const response = await api.post<{success: boolean; data: AuthResponse; message?: string}>('/auth/login', credentials);
+    if (!response.success) {
+      throw new Error(response.message || 'Login failed');
+    }
     return response.data;
   }
 
   // Register new user
   static async register(data: RegisterData): Promise<AuthResponse> {
-    const response = await api.post<ApiResponse<AuthResponse>>('/auth/register', data);
+    const response = await api.post<{success: boolean; data: AuthResponse; message?: string}>('/auth/register', data);
+    if (!response.success) {
+      throw new Error(response.message || 'Registration failed');
+    }
     return response.data;
   }
 
   // Refresh access token
   static async refreshToken(refreshToken: string): Promise<AuthResponse> {
-    const response = await api.post<ApiResponse<AuthResponse>>('/auth/refresh', {
+    const response = await api.post<{success: boolean; data: AuthResponse; message?: string}>('/auth/refresh', {
       refreshToken,
     });
+    if (!response.success) {
+      throw new Error(response.message || 'Token refresh failed');
+    }
     return response.data;
   }
 

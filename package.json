@@ -46,6 +46,9 @@
     "winston": "^3.17.0",
     "zod": "^4.0.15"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.js"
+  },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
     "@types/cors": "^2.8.19",

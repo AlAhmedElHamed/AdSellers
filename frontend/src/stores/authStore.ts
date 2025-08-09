@@ -113,7 +113,7 @@ const useAuthStore = create<AuthState>()(
 
       // Refresh token action
       refreshToken: async () => {
-        const refreshToken = TokenStorage.getAccessToken();
+        const refreshToken = TokenStorage.getRefreshToken();
         if (!refreshToken) {
           get().logout();
           return;

@@ -41,10 +41,20 @@ import NotFound from './pages/common/NotFound';
 
 // Auth Redirect Component
 const AuthRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated && user) {
+    // Redirect to appropriate dashboard based on user role
+    const roleRedirectMap: Record<string, string> = {
+      super_admin: '/superadmin/overview',
+      admin: '/admin/overview',
+      tech_support: '/support/overview',
+      agency: '/agency/overview',
+      media_buyer: '/mediabuyer/campaigns',
+    };
+    
+    const redirectPath = roleRedirectMap[user.role] || '/mediabuyer/campaigns';
+    return <Navigate to={redirectPath} replace />;
   }
   
   return <>{children}</>;
@@ -60,14 +70,14 @@ const DashboardRouter: React.FC = () => {
   }
   
   const roleRedirectMap: Record<string, string> = {
-    super_admin: '/dashboard/super-admin',
-    admin: '/dashboard/admin',
-    tech_support: '/dashboard/tech-support',
-    agency: '/dashboard/agency',
-    media_buyer: '/dashboard/media-buyer',
+    super_admin: '/superadmin/overview',
+    admin: '/admin/overview',
+    tech_support: '/support/overview',
+    agency: '/agency/overview',
+    media_buyer: '/mediabuyer/campaigns',
   };
   
-  const redirectPath = roleRedirectMap[user.role] || '/dashboard/media-buyer';
+  const redirectPath = roleRedirectMap[user.role] || '/mediabuyer/campaigns';
   return <Navigate to={redirectPath} replace />;
 };
 
@@ -173,8 +183,10 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
+                      
+                      {/* Role-based Dashboard Routes */}
                       <Route
-                        path="/dashboard/super-admin"
+                        path="/superadmin/overview"
                         element={
                           <ProtectedRoute requiredRoles={['super_admin']}>
                             <SuperAdminDashboard />
@@ -182,7 +194,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/dashboard/admin"
+                        path="/admin/overview"
                         element={
                           <ProtectedRoute requiredRoles={['admin']}>
                             <AdminDashboard />
@@ -190,7 +202,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/dashboard/tech-support"
+                        path="/support/overview"
                         element={
                           <ProtectedRoute requiredRoles={['tech_support']}>
                             <TechSupportDashboard />
@@ -198,7 +210,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/dashboard/agency"
+                        path="/agency/overview"
                         element={
                           <ProtectedRoute requiredRoles={['agency']}>
                             <AgencyDashboard />
@@ -206,7 +218,7 @@ function App() {
                         }
                       />
                       <Route
-                        path="/dashboard/media-buyer"
+                        path="/mediabuyer/campaigns"
                         element={
                           <ProtectedRoute requiredRoles={['media_buyer']}>
                             <MediaBuyerDashboard />

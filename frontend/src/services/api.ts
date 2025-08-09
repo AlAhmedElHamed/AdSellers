@@ -7,7 +7,7 @@ interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
 
 // Create axios instance with base configuration
 export const apiClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: import.meta.env.VITE_API_URL,
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -24,15 +24,18 @@ class TokenStorage {
     return localStorage.getItem(this.ACCESS_TOKEN_KEY);
   }
   
+  static getRefreshToken(): string | null {
+    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+  }
+  
   static setTokens(accessToken: string, refreshToken: string): void {
     localStorage.setItem(this.ACCESS_TOKEN_KEY, accessToken);
-    // Store refresh token in httpOnly cookie for security
-    document.cookie = `${this.REFRESH_TOKEN_KEY}=${refreshToken}; HttpOnly; Secure; SameSite=Strict; Path=/`;
+    localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
   }
   
   static clearTokens(): void {
     localStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    document.cookie = `${this.REFRESH_TOKEN_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
   }
 }
 
@@ -62,13 +65,21 @@ apiClient.interceptors.response.use(
       (originalRequest as ExtendedAxiosRequestConfig)._retry = true;
       
       try {
+        // Get refresh token from storage
+        const refreshToken = TokenStorage.getRefreshToken();
+        if (!refreshToken) {
+          throw new Error('No refresh token available');
+        }
+        
         // Attempt to refresh token
-        const refreshResponse = await axios.post('/api/v1/auth/refresh', {}, {
+        const refreshResponse = await axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh`, {
+          refreshToken
+        }, {
           withCredentials: true,
         });
         
-        const { accessToken, refreshToken } = refreshResponse.data;
-        TokenStorage.setTokens(accessToken, refreshToken);
+        const { accessToken, refreshToken: newRefreshToken } = refreshResponse.data.data;
+        TokenStorage.setTokens(accessToken, newRefreshToken);
         
         // Retry original request with new token
         if (originalRequest.headers) {

@@ -43,7 +43,24 @@ router.post('/register', asyncHandler(async (req: Request, res: Response) => {
     const result = await AuthService.register(registerData);
     
     const statusCode = result.success ? 201 : 400;
-    res.status(statusCode).json(result);
+    
+    if (result.success) {
+      res.status(statusCode).json({
+        success: true,
+        data: {
+          user: result.user,
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken
+        },
+        message: result.message
+      });
+    } else {
+      res.status(statusCode).json({
+        success: false,
+        message: result.message,
+        error: result.error
+      });
+    }
   } catch (error) {
     logger.error('Registration error:', error);
     res.status(500).json({
@@ -74,7 +91,24 @@ router.post('/login', asyncHandler(async (req: Request, res: Response) => {
     const result = await AuthService.login(loginData);
     
     const statusCode = result.success ? 200 : (result.requiresTwoFactor ? 202 : 401);
-    res.status(statusCode).json(result);
+    
+    if (result.success) {
+      res.status(statusCode).json({
+        success: true,
+        data: {
+          user: result.user,
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken
+        },
+        message: result.message
+      });
+    } else {
+      res.status(statusCode).json({
+        success: false,
+        message: result.message,
+        error: result.error
+      });
+    }
   } catch (error) {
     logger.error('Login error:', error);
     res.status(500).json({
@@ -104,7 +138,24 @@ router.post('/refresh', asyncHandler(async (req: Request, res: Response) => {
     const result = await AuthService.refreshToken(refreshToken);
     
     const statusCode = result.success ? 200 : 401;
-    res.status(statusCode).json(result);
+    
+    if (result.success) {
+      res.status(statusCode).json({
+        success: true,
+        data: {
+          user: result.user,
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken
+        },
+        message: result.message
+      });
+    } else {
+      res.status(statusCode).json({
+        success: false,
+        message: result.message,
+        error: result.error
+      });
+    }
   } catch (error) {
     logger.error('Token refresh error:', error);
     res.status(500).json({
@@ -125,7 +176,10 @@ router.post('/logout', authenticate as any, asyncHandler(async (req: Authenticat
     const result = await AuthService.logout(req.user!.id, req.token!);
     
     const statusCode = result.success ? 200 : 400;
-    res.status(statusCode).json(result);
+    res.status(statusCode).json({
+      success: result.success,
+      message: result.message
+    });
   } catch (error) {
     logger.error('Logout error:', error);
     res.status(500).json({
@@ -155,7 +209,10 @@ router.post('/forgot-password', asyncHandler(async (req: Request, res: Response)
     const result = await AuthService.requestPasswordReset(resetData);
     
     // Always return 200 to prevent email enumeration
-    res.status(200).json(result);
+    res.status(200).json({
+      success: result.success,
+      message: result.message
+    });
   } catch (error) {
     logger.error('Password reset request error:', error);
     res.status(500).json({
@@ -185,7 +242,10 @@ router.post('/reset-password', asyncHandler(async (req: Request, res: Response) 
     const result = await AuthService.resetPassword(resetData);
     
     const statusCode = result.success ? 200 : 400;
-    res.status(statusCode).json(result);
+    res.status(statusCode).json({
+      success: result.success,
+      message: result.message
+    });
   } catch (error) {
     logger.error('Password reset error:', error);
     res.status(500).json({
@@ -204,7 +264,8 @@ router.get('/me', authenticate as any, asyncHandler(async (req: AuthenticatedReq
   try {
     res.json({
       success: true,
-      user: req.user,
+      data: req.user,
+      message: 'User profile retrieved successfully'
     });
   } catch (error) {
     logger.error('Get user profile error:', error);
