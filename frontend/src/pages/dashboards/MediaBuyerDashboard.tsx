@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
@@ -22,6 +21,7 @@ import {
   Paper,
   Alert,
   Tooltip,
+  Grid,
 } from '@mui/material';
 import {
   Campaign,
@@ -415,7 +415,7 @@ const MediaBuyerDashboard: React.FC = () => {
 
       {/* Key Performance Stats */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Spend"
             value={`$${(stats?.totalSpend || 0).toLocaleString()}`}
@@ -427,7 +427,7 @@ const MediaBuyerDashboard: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Impressions"
             value={(stats?.totalImpressions || 0).toLocaleString()}
@@ -439,7 +439,7 @@ const MediaBuyerDashboard: React.FC = () => {
             color="info"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Clicks"
             value={(stats?.totalClicks || 0).toLocaleString()}
@@ -451,7 +451,7 @@ const MediaBuyerDashboard: React.FC = () => {
             color="secondary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Conversions"
             value={stats?.totalConversions || 0}
@@ -468,7 +468,7 @@ const MediaBuyerDashboard: React.FC = () => {
 
       {/* Performance Metrics */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -495,7 +495,7 @@ const MediaBuyerDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -522,7 +522,7 @@ const MediaBuyerDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -538,7 +538,7 @@ const MediaBuyerDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -585,8 +585,13 @@ const MediaBuyerDashboard: React.FC = () => {
                 data={campaigns || []}
                 columns={campaignColumns}
                 loading={campaignsLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: campaigns?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
@@ -639,7 +644,7 @@ const MediaBuyerDashboard: React.FC = () => {
               </Typography>
               <Grid container spacing={2}>
                 {optimizations?.map((optimization) => (
-                  <Grid item xs={12} md={6} key={optimization.id}>
+                  <Grid size={{ xs: 12, md: 6 }} key={optimization.id}>
                     <Card variant="outlined">
                       <CardContent>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>

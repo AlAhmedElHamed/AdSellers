@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
@@ -21,6 +20,7 @@ import {
   Divider,
   LinearProgress,
   Alert,
+  Grid,
 } from '@mui/material';
 import {
   Support,
@@ -157,24 +157,24 @@ const TechSupportDashboard: React.FC = () => {
 
   const getPriorityChip = (priority: string) => {
     const config = {
-      low: { color: 'info' as const, label: 'Low' },
-      medium: { color: 'warning' as const, label: 'Medium' },
-      high: { color: 'error' as const, label: 'High' },
+      low: { color: 'info' as const, label: 'Low', variant: 'outlined' as const },
+      medium: { color: 'warning' as const, label: 'Medium', variant: 'outlined' as const },
+      high: { color: 'error' as const, label: 'High', variant: 'outlined' as const },
       critical: { color: 'error' as const, label: 'Critical', variant: 'filled' as const },
     };
-    const { color, label, variant = 'outlined' } = config[priority as keyof typeof config] || config.low;
+    const { color, label, variant } = config[priority as keyof typeof config] || config.low;
     return <Chip size="small" color={color} label={label} variant={variant} />;
   };
 
   const getStatusChip = (status: string) => {
     const config = {
-      open: { color: 'error' as const, label: 'Open' },
-      in_progress: { color: 'warning' as const, label: 'In Progress' },
-      resolved: { color: 'success' as const, label: 'Resolved' },
-      closed: { color: 'default' as const, label: 'Closed' },
+      open: { color: 'error' as const, label: 'Open', variant: 'outlined' as const },
+      in_progress: { color: 'warning' as const, label: 'In Progress', variant: 'outlined' as const },
+      resolved: { color: 'success' as const, label: 'Resolved', variant: 'outlined' as const },
+      closed: { color: 'default' as const, label: 'Closed', variant: 'outlined' as const },
     };
-    const { color, label } = config[status as keyof typeof config] || config.open;
-    return <Chip size="small" color={color} label={label} />;
+    const { color, label, variant } = config[status as keyof typeof config] || config.open;
+    return <Chip size="small" color={color} label={label} variant={variant} />;
   };
 
   const getCategoryIcon = (category: string) => {
@@ -194,9 +194,9 @@ const TechSupportDashboard: React.FC = () => {
 
   const getMetricStatus = (metric: SystemMetric) => {
     const percentage = (metric.value / metric.threshold) * 100;
-    if (metric.status === 'critical') return { color: 'error', value: percentage };
-    if (metric.status === 'warning') return { color: 'warning', value: percentage };
-    return { color: 'success', value: percentage };
+    if (metric.status === 'critical') return { color: 'error' as const, value: percentage };
+    if (metric.status === 'warning') return { color: 'warning' as const, value: percentage };
+    return { color: 'success' as const, value: percentage };
   };
 
   const ticketColumns = [
@@ -321,7 +321,7 @@ const TechSupportDashboard: React.FC = () => {
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Tickets"
             value={stats?.totalTickets || 0}
@@ -333,7 +333,7 @@ const TechSupportDashboard: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Open Tickets"
             value={stats?.openTickets || 0}
@@ -342,7 +342,7 @@ const TechSupportDashboard: React.FC = () => {
             color="error"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Resolved Today"
             value={stats?.resolvedToday || 0}
@@ -354,7 +354,7 @@ const TechSupportDashboard: React.FC = () => {
             color="success"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Avg Response Time"
             value={`${stats?.avgResponseTime || 0}h`}
@@ -371,7 +371,7 @@ const TechSupportDashboard: React.FC = () => {
 
       {/* System Health */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -399,7 +399,7 @@ const TechSupportDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -450,8 +450,13 @@ const TechSupportDashboard: React.FC = () => {
                 data={tickets || []}
                 columns={ticketColumns}
                 loading={ticketsLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: tickets?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
@@ -466,7 +471,7 @@ const TechSupportDashboard: React.FC = () => {
               </Box>
               <Grid container spacing={2}>
                 {articles?.slice(0, 6).map((article) => (
-                  <Grid item xs={12} md={6} key={article.id}>
+                  <Grid size={{ xs: 12, md: 6 }} key={article.id}>
                     <Card variant="outlined">
                       <CardContent>
                         <Typography variant="subtitle1" gutterBottom>
@@ -498,7 +503,7 @@ const TechSupportDashboard: React.FC = () => {
                 {metrics?.map((metric) => {
                   const status = getMetricStatus(metric);
                   return (
-                    <Grid item xs={12} sm={6} md={4} key={metric.id}>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={metric.id}>
                       <Card>
                         <CardContent>
                           <Typography variant="subtitle2" gutterBottom>

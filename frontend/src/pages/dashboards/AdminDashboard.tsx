@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
@@ -15,10 +14,12 @@ import {
   Avatar,
   List,
   ListItem,
-  ListItemAvatar,
   ListItemText,
   ListItemSecondaryAction,
+  ListItemAvatar,
   Divider,
+  LinearProgress,
+  Grid,
 } from '@mui/material';
 import {
   People,
@@ -328,7 +329,7 @@ const AdminDashboard: React.FC = () => {
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Users"
             value={stats?.totalUsers || 0}
@@ -340,7 +341,7 @@ const AdminDashboard: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Active Agencies"
             value={stats?.totalAgencies || 0}
@@ -352,7 +353,7 @@ const AdminDashboard: React.FC = () => {
             color="secondary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Pending Approvals"
             value={stats?.pendingApprovals || 0}
@@ -364,7 +365,7 @@ const AdminDashboard: React.FC = () => {
             color="warning"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Active Users"
             value={stats?.activeUsers || 0}
@@ -455,8 +456,13 @@ const AdminDashboard: React.FC = () => {
                 data={users || []}
                 columns={userColumns}
                 loading={usersLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: users?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
@@ -478,8 +484,13 @@ const AdminDashboard: React.FC = () => {
                 data={agencies || []}
                 columns={agencyColumns}
                 loading={agenciesLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: agencies?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}

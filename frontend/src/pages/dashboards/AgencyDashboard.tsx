@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
@@ -21,6 +20,7 @@ import {
   ListItemSecondaryAction,
   Divider,
   LinearProgress,
+  Grid,
 } from '@mui/material';
 import {
   Business,
@@ -398,7 +398,7 @@ const AgencyDashboard: React.FC = () => {
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Campaigns"
             value={stats?.totalCampaigns || 0}
@@ -410,7 +410,7 @@ const AgencyDashboard: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Active Campaigns"
             value={stats?.activeCampaigns || 0}
@@ -419,7 +419,7 @@ const AgencyDashboard: React.FC = () => {
             color="success"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Spend"
             value={`$${(stats?.totalSpend || 0).toLocaleString()}`}
@@ -431,7 +431,7 @@ const AgencyDashboard: React.FC = () => {
             color="warning"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Revenue"
             value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
@@ -448,7 +448,7 @@ const AgencyDashboard: React.FC = () => {
 
       {/* Quick Stats */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -473,7 +473,7 @@ const AgencyDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -492,7 +492,7 @@ const AgencyDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -545,8 +545,13 @@ const AgencyDashboard: React.FC = () => {
                 data={campaigns || []}
                 columns={campaignColumns}
                 loading={campaignsLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: campaigns?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
@@ -563,8 +568,13 @@ const AgencyDashboard: React.FC = () => {
                 data={teamMembers || []}
                 columns={teamColumns}
                 loading={teamLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: teamMembers?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
@@ -584,7 +594,7 @@ const AgencyDashboard: React.FC = () => {
               </Box>
               <Grid container spacing={2}>
                 {clients?.map((client) => (
-                  <Grid item xs={12} md={6} lg={4} key={client.id}>
+                  <Grid size={{ xs: 12, md: 6, lg: 4 }} key={client.id}>
                     <Card variant="outlined">
                       <CardContent>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>

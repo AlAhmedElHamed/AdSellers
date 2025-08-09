@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
@@ -14,6 +13,7 @@ import {
   Tabs,
   Alert,
   Divider,
+  Grid,
 } from '@mui/material';
 import {
   Dashboard,
@@ -277,7 +277,7 @@ const SuperAdminDashboard: React.FC = () => {
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Users"
             value={stats?.totalUsers || 0}
@@ -289,7 +289,7 @@ const SuperAdminDashboard: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Active Agencies"
             value={stats?.totalAgencies || 0}
@@ -301,7 +301,7 @@ const SuperAdminDashboard: React.FC = () => {
             color="secondary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Campaigns"
             value={stats?.totalCampaigns || 0}
@@ -313,7 +313,7 @@ const SuperAdminDashboard: React.FC = () => {
             color="info"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Total Revenue"
             value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
@@ -330,7 +330,7 @@ const SuperAdminDashboard: React.FC = () => {
 
       {/* System Health */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -348,7 +348,7 @@ const SuperAdminDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -364,7 +364,7 @@ const SuperAdminDashboard: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -411,8 +411,13 @@ const SuperAdminDashboard: React.FC = () => {
                 data={activities || []}
                 columns={activityColumns}
                 loading={activitiesLoading}
-                pagination
-                pageSize={10}
+                pagination={{
+                  page: 0,
+                  rowsPerPage: 10,
+                  total: activities?.length || 0,
+                  onPageChange: () => {},
+                  onRowsPerPageChange: () => {}
+                }}
               />
             </Box>
           )}
