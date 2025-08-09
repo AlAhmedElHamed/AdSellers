@@ -1,0 +1,265 @@
+# Prometheus Alert Rules for AdSellers
+
+groups:
+  - name: adsellers.rules
+    rules:
+      # High-level application alerts
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[5m])) by (instance)
+            /
+            sum(rate(http_requests_total[5m])) by (instance)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: adsellers
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} for instance {{ $labels.instance }}"
+
+      - alert: HighResponseTime
+        expr: |
+          histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, instance)) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: adsellers
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }}s for instance {{ $labels.instance }}"
+
+      - alert: ApplicationDown
+        expr: up{job=~"adsellers-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: adsellers
+        annotations:
+          summary: "AdSellers application is down"
+          description: "{{ $labels.job }} has been down for more than 1 minute"
+
+  - name: infrastructure.rules
+    rules:
+      # Infrastructure alerts
+      - alert: HighCPUUsage
+        expr: |
+          100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}% on instance {{ $labels.instance }}"
+
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}% on instance {{ $labels.instance }}"
+
+      - alert: DiskSpaceLow
+        expr: |
+          (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "Low disk space detected"
+          description: "Disk usage is {{ $value }}% on {{ $labels.device }} ({{ $labels.instance }})"
+
+      - alert: HighDiskIOWait
+        expr: |
+          avg by(instance) (irate(node_cpu_seconds_total{mode="iowait"}[5m])) * 100 > 20
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High disk I/O wait detected"
+          description: "Disk I/O wait is {{ $value }}% on instance {{ $labels.instance }}"
+
+  - name: database.rules
+    rules:
+      # Database alerts
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database is not responding"
+
+      - alert: PostgreSQLHighConnections
+        expr: |
+          (pg_stat_database_numbackends / pg_settings_max_connections) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "High PostgreSQL connections"
+          description: "PostgreSQL connection usage is {{ $value }}%"
+
+      - alert: PostgreSQLSlowQueries
+        expr: |
+          avg_over_time(pg_stat_activity_max_tx_duration[5m]) > 300
+        for: 5m
+        labels:
+          severity: warning
+          component: database
+        annotations:
+          summary: "Slow PostgreSQL queries detected"
+          description: "Average query duration is {{ $value }}s"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: cache
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache is not responding"
+
+      - alert: RedisHighMemoryUsage
+        expr: |
+          (redis_memory_used_bytes / redis_memory_max_bytes) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "High Redis memory usage"
+          description: "Redis memory usage is {{ $value }}%"
+
+  - name: containers.rules
+    rules:
+      # Container alerts
+      - alert: ContainerHighCPU
+        expr: |
+          (rate(container_cpu_usage_seconds_total{name!=""}[5m]) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: containers
+        annotations:
+          summary: "High container CPU usage"
+          description: "Container {{ $labels.name }} CPU usage is {{ $value }}%"
+
+      - alert: ContainerHighMemory
+        expr: |
+          (container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""}) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          component: containers
+        annotations:
+          summary: "High container memory usage"
+          description: "Container {{ $labels.name }} memory usage is {{ $value }}%"
+
+      - alert: ContainerRestarting
+        expr: |
+          increase(container_start_time_seconds{name!=""}[1h]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          component: containers
+        annotations:
+          summary: "Container restarting frequently"
+          description: "Container {{ $labels.name }} has restarted {{ $value }} times in the last hour"
+
+  - name: business.rules
+    rules:
+      # Business logic alerts
+      - alert: LowCampaignCreationRate
+        expr: |
+          rate(adsellers_campaigns_created_total[1h]) < 0.1
+        for: 30m
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "Low campaign creation rate"
+          description: "Campaign creation rate is {{ $value }} per hour"
+
+      - alert: HighCampaignFailureRate
+        expr: |
+          (
+            rate(adsellers_campaigns_failed_total[5m])
+            /
+            rate(adsellers_campaigns_total[5m])
+          ) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "High campaign failure rate"
+          description: "Campaign failure rate is {{ $value | humanizePercentage }}"
+
+      - alert: UnusualTrafficPattern
+        expr: |
+          (
+            rate(http_requests_total[5m])
+            /
+            avg_over_time(rate(http_requests_total[5m])[1h:5m])
+          ) > 3 or
+          (
+            rate(http_requests_total[5m])
+            /
+            avg_over_time(rate(http_requests_total[5m])[1h:5m])
+          ) < 0.3
+        for: 10m
+        labels:
+          severity: warning
+          component: business
+        annotations:
+          summary: "Unusual traffic pattern detected"
+          description: "Current traffic is {{ $value }}x the normal rate"
+
+  - name: security.rules
+    rules:
+      # Security alerts
+      - alert: HighFailedLoginRate
+        expr: |
+          rate(adsellers_auth_failed_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: security
+        annotations:
+          summary: "High failed login rate"
+          description: "Failed login rate is {{ $value }} per second"
+
+      - alert: SuspiciousAPIUsage
+        expr: |
+          rate(http_requests_total{status="429"}[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+          component: security
+        annotations:
+          summary: "High rate limiting triggered"
+          description: "Rate limiting is being triggered {{ $value }} times per second"
+
+      - alert: UnauthorizedAccess
+        expr: |
+          rate(http_requests_total{status="401"}[5m]) > 2
+        for: 5m
+        labels:
+          severity: warning
+          component: security
+        annotations:
+          summary: "High unauthorized access attempts"
+          description: "Unauthorized access attempts: {{ $value }} per second"

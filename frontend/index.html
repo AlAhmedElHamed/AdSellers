@@ -1,67 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AdSellers - Lead Generation Platform</title>
-  
-  <!-- Preconnect to external domains for performance -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  
-  <!-- Meta tags for SEO -->
-  <meta name="description" content="AdSellers - Advanced Lead Generation and Campaign Management Platform">
-  <meta name="keywords" content="lead generation, campaign management, social media ads, CRM integration">
-  <meta name="author" content="AdSellers Team">
-  
-  <!-- Open Graph meta tags -->
-  <meta property="og:title" content="AdSellers - Lead Generation Platform">
-  <meta property="og:description" content="Advanced Lead Generation and Campaign Management Platform">
-  <meta property="og:type" content="website">
-  
-  <!-- Twitter Card meta tags -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AdSellers - Lead Generation Platform">
-  <meta name="twitter:description" content="Advanced Lead Generation and Campaign Management Platform">
-  
-  <!-- Favicon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="manifest" href="/site.webmanifest">
-  
-  <!-- Theme color for mobile browsers -->
-  <meta name="theme-color" content="#7367f0">
-  <meta name="msapplication-TileColor" content="#7367f0">
-  
-  <!-- Basic styling -->
-  <style>
-    #app {
-      min-height: 100vh;
-    }
-  </style>
-</head>
-<body>
-  <!-- App container -->
-  <div id="app"></div>
-  
-  <!-- Main application script -->
-  <script type="module" src="/src/main.ts"></script>
-  
-  <!-- Initial setup -->
-  <script>
-    // Handle theme preference
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    
-    // Handle RTL preference
-    const savedDirection = localStorage.getItem('direction') || 'ltr';
-    document.documentElement.setAttribute('dir', savedDirection);
-    
-    // Handle language preference
-    const savedLanguage = localStorage.getItem('language') || 'en';
-    document.documentElement.setAttribute('lang', savedLanguage);
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My React App</title>
+    <script type="module">
+      if (import.meta.hot?.on) {
+        import.meta.hot.on('vite:error', (error) => {
+          if (error.err) {
+            console.error([error.err.message, error.err.frame].filter(Boolean).join('\n'));
+          }
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

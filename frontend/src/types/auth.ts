@@ -1,393 +1,170 @@
-// User types
+// User and Authentication Types
+export type UserRoleType = 'super_admin' | 'admin' | 'tech_support' | 'agency' | 'media_buyer';
+export type TeamRoleType = 'owner' | 'manager' | 'member' | 'viewer';
+
 export interface User {
-  id: string
-  email: string
-  username?: string
-  firstName: string
-  lastName: string
-  avatar?: string
-  primaryRole: UserRole
-  permissions: string[]
-  emailVerified: boolean
-  emailVerifiedAt?: Date
-  twoFactorEnabled: boolean
-  twoFactorSecret?: string
-  phone?: string
-  phoneVerified: boolean
-  timezone?: string
-  locale?: string
-  lastLoginAt?: Date
-  lastLoginIp?: string
-  isActive: boolean
-  teamId?: string
-  team?: Team
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  teams?: Team[];
+  avatar?: string;
+  isActive?: boolean;
+  lastLoginAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Team {
-  id: string
-  name: string
-  slug: string
-  description?: string
-  logo?: string
-  plan: TeamPlan
-  ownerId: string
-  settings: TeamSettings
-  memberCount: number
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  name: string;
+  description?: string;
+  ownerId: string;
+  members: TeamMember[];
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface TeamSettings {
-  allowInvites: boolean
-  requireApproval: boolean
-  defaultRole: TeamRole
-  features: string[]
+export interface TeamMember {
+  id: string;
+  userId: string;
+  teamId: string;
+  role: TeamRoleType;
+  user: User;
+  joinedAt: string;
 }
 
-// Enums
-export enum UserRole {
-  // AdSellers Company Employee Roles
-  SUPER_ADMIN = 'super_admin',
-  ADMIN = 'admin', 
-  TECH_SUPPORT = 'tech_support',
-  
-  // Customer Roles
-  AGENCY = 'agency',           // Previously Team Owner
-  MEDIA_BUYER = 'media_buyer'  // Previously Marketer
-}
-
-export enum TeamRole {
-  OWNER = 'owner',      // Agency owner
-  MANAGER = 'manager',  // Agency manager
-  MEMBER = 'member',    // Media buyer
-  VIEWER = 'viewer'     // Read-only access
-}
-
-export enum TeamPlan {
-  FREE = 'free',
-  STARTER = 'starter',
-  PROFESSIONAL = 'professional',
-  ENTERPRISE = 'enterprise'
-}
-
-export enum TwoFactorMethod {
-  TOTP = 'totp',
-  SMS = 'sms',
-  EMAIL = 'email'
-}
-
-// Authentication request types
-export interface LoginRequest {
-  email: string
-  password: string
-  remember?: boolean
-  twoFactorCode?: string
-  twoFactorMethod?: TwoFactorMethod
-}
-
-export interface RegisterRequest {
-  email: string
-  password: string
-  passwordConfirmation: string
-  firstName: string
-  lastName: string
-  username?: string
-  phone?: string
-  timezone?: string
-  locale?: string
-  agreeToTerms: boolean
-  subscribeToNewsletter?: boolean
-  teamInviteToken?: string
-}
-
-export interface ForgotPasswordRequest {
-  email: string
-}
-
-export interface ResetPasswordRequest {
-  token: string
-  password: string
-  passwordConfirmation: string
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string
-  newPassword: string
-  passwordConfirmation: string
-}
-
-export interface UpdateProfileRequest {
-  firstName?: string
-  lastName?: string
-  username?: string
-  phone?: string
-  timezone?: string
-  locale?: string
-  avatar?: string
-}
-
-// Authentication response types
 export interface AuthResponse {
-  success: boolean
-  message?: string
-  user?: User
-  accessToken?: string
-  refreshToken?: string
-  requiresTwoFactor?: boolean
-  twoFactorMethods?: TwoFactorMethod[]
-  expiresIn?: number
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
 }
 
-export interface SocialAuthResponse extends AuthResponse {
-  provider: string
-  isNewUser: boolean
+export interface LoginCredentials {
+  email: string;
+  password: string;
+  twoFactorCode?: string;
 }
 
-export interface TwoFactorSetupResponse {
-  secret: string
-  qrCode: string
-  backupCodes: string[]
-  manualEntryKey: string
+export interface RegisterData {
+  email: string;
+  password: string;
+  name: string;
+  invitationToken?: string;
 }
 
-export interface TwoFactorVerifyRequest {
-  code: string
-  method: TwoFactorMethod
+export interface RolePermissions {
+  role: UserRoleType;
+  permissions: string[];
+  dashboards: UserRoleType[];
 }
 
-export interface TwoFactorStatusResponse {
-  enabled: boolean
-  methods: TwoFactorMethod[]
-  backupCodesCount: number
-}
+// Permission constants
+export const PERMISSIONS = {
+  // User management
+  USER_CREATE: 'user:create',
+  USER_READ: 'user:read',
+  USER_UPDATE: 'user:update',
+  USER_DELETE: 'user:delete',
+  
+  // Team management
+  TEAM_CREATE: 'team:create',
+  TEAM_READ: 'team:read',
+  TEAM_UPDATE: 'team:update',
+  TEAM_DELETE: 'team:delete',
+  
+  // Campaign management
+  CAMPAIGN_CREATE: 'campaign:create',
+  CAMPAIGN_READ: 'campaign:read',
+  CAMPAIGN_UPDATE: 'campaign:update',
+  CAMPAIGN_DELETE: 'campaign:delete',
+  
+  // Analytics
+  ANALYTICS_READ: 'analytics:read',
+  ANALYTICS_EXPORT: 'analytics:export',
+  
+  // System administration
+  SYSTEM_READ: 'system:read',
+  SYSTEM_UPDATE: 'system:update',
+  
+  // Support
+  SUPPORT_READ: 'support:read',
+  SUPPORT_UPDATE: 'support:update',
+  
+  // Billing
+  BILLING_READ: 'billing:read',
+  BILLING_UPDATE: 'billing:update',
+} as const;
 
-// Social authentication types
-export interface SocialAccount {
-  id: string
-  provider: string
-  providerId: string
-  email: string
-  name: string
-  avatar?: string
-  linkedAt: Date
-}
+// Role-based permissions mapping
+export const ROLE_PERMISSIONS: Record<UserRoleType, string[]> = {
+  super_admin: Object.values(PERMISSIONS),
+  admin: [
+    PERMISSIONS.USER_CREATE,
+    PERMISSIONS.USER_READ,
+    PERMISSIONS.USER_UPDATE,
+    PERMISSIONS.USER_DELETE,
+    PERMISSIONS.TEAM_CREATE,
+    PERMISSIONS.TEAM_READ,
+    PERMISSIONS.TEAM_UPDATE,
+    PERMISSIONS.TEAM_DELETE,
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.ANALYTICS_EXPORT,
+    PERMISSIONS.SYSTEM_READ,
+  ],
+  tech_support: [
+    PERMISSIONS.USER_READ,
+    PERMISSIONS.TEAM_READ,
+    PERMISSIONS.CAMPAIGN_READ,
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.SUPPORT_READ,
+    PERMISSIONS.SUPPORT_UPDATE,
+    PERMISSIONS.SYSTEM_READ,
+  ],
+  agency: [
+    PERMISSIONS.TEAM_CREATE,
+    PERMISSIONS.TEAM_READ,
+    PERMISSIONS.TEAM_UPDATE,
+    PERMISSIONS.CAMPAIGN_CREATE,
+    PERMISSIONS.CAMPAIGN_READ,
+    PERMISSIONS.CAMPAIGN_UPDATE,
+    PERMISSIONS.CAMPAIGN_DELETE,
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.ANALYTICS_EXPORT,
+    PERMISSIONS.BILLING_READ,
+    PERMISSIONS.BILLING_UPDATE,
+  ],
+  media_buyer: [
+    PERMISSIONS.CAMPAIGN_CREATE,
+    PERMISSIONS.CAMPAIGN_READ,
+    PERMISSIONS.CAMPAIGN_UPDATE,
+    PERMISSIONS.ANALYTICS_READ,
+  ],
+};
 
-export interface SocialAuthUrlResponse {
-  url: string
-  state: string
-}
+// Available dashboards for each role
+export const ROLE_DASHBOARDS: Record<UserRoleType, UserRoleType[]> = {
+  super_admin: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
+  admin: ['admin', 'tech_support'],
+  tech_support: ['tech_support'],
+  agency: ['agency'],
+  media_buyer: ['media_buyer'],
+};
 
-// Session types
-export interface UserSession {
-  id: string
-  device: string
-  browser: string
-  os: string
-  ip: string
-  location: string
-  current: boolean
-  lastActive: Date
-  createdAt: Date
-}
+// Helper functions
+export const hasPermission = (userRole: UserRoleType, permission: string): boolean => {
+  return ROLE_PERMISSIONS[userRole]?.includes(permission) ?? false;
+};
 
-// Security types
-export interface SecurityLogEntry {
-  id: string
-  action: string
-  description: string
-  ip: string
-  userAgent: string
-  location: string
-  success: boolean
-  metadata?: Record<string, any>
-  timestamp: Date
-}
+export const canAccessDashboard = (userRole: UserRoleType, targetDashboard: UserRoleType): boolean => {
+  return ROLE_DASHBOARDS[userRole]?.includes(targetDashboard) ?? false;
+};
 
-export interface ApiKey {
-  id: string
-  name: string
-  key: string
-  permissions: string[]
-  lastUsed?: Date
-  createdAt: Date
-  expiresAt?: Date
-}
+export const getUserPermissions = (userRole: UserRoleType): string[] => {
+  return ROLE_PERMISSIONS[userRole] || [];
+};
 
-export interface CreateApiKeyRequest {
-  name: string
-  permissions: string[]
-  expiresAt?: Date
-}
-
-// Validation types
-export interface ValidationError {
-  field: string
-  message: string
-  code: string
-}
-
-export interface ValidationResponse {
-  valid: boolean
-  errors: ValidationError[]
-}
-
-export interface PasswordStrengthResponse {
-  score: number
-  feedback: string[]
-  isValid: boolean
-  requirements: {
-    minLength: boolean
-    hasUppercase: boolean
-    hasLowercase: boolean
-    hasNumbers: boolean
-    hasSymbols: boolean
-  }
-}
-
-// Permission types
-export interface Permission {
-  id: string
-  name: string
-  description: string
-  resource: string
-  action: string
-}
-
-export interface Role {
-  id: string
-  name: string
-  description: string
-  permissions: Permission[]
-  isSystem: boolean
-}
-
-// Team invitation types
-export interface TeamInvitation {
-  id: string
-  email: string
-  role: TeamRole
-  status: InvitationStatus
-  invitedBy: User
-  team: Team
-  token: string
-  expiresAt: Date
-  createdAt: Date
-}
-
-export enum InvitationStatus {
-  PENDING = 'pending',
-  ACCEPTED = 'accepted',
-  DECLINED = 'declined',
-  EXPIRED = 'expired',
-  CANCELLED = 'cancelled'
-}
-
-export interface SendInvitationRequest {
-  email: string
-  role: TeamRole
-  message?: string
-}
-
-// Notification preferences
-export interface NotificationPreferences {
-  email: {
-    security: boolean
-    marketing: boolean
-    product: boolean
-    social: boolean
-  }
-  push: {
-    security: boolean
-    mentions: boolean
-    comments: boolean
-    updates: boolean
-  }
-  sms: {
-    security: boolean
-    alerts: boolean
-  }
-}
-
-// Auth guard types
-export interface RouteAuthMeta {
-  requiresAuth?: boolean
-  requiresGuest?: boolean
-  requiresVerification?: boolean
-  requiresRole?: UserRole | UserRole[]
-  requiresPermission?: string | string[]
-  requiresTeam?: boolean
-  requiresTeamRole?: TeamRole | TeamRole[]
-}
-
-// Form types
-export interface LoginFormData {
-  email: string
-  password: string
-  remember: boolean
-}
-
-export interface RegisterFormData {
-  email: string
-  password: string
-  passwordConfirmation: string
-  firstName: string
-  lastName: string
-  username: string
-  phone: string
-  agreeToTerms: boolean
-  subscribeToNewsletter: boolean
-}
-
-export interface ProfileFormData {
-  firstName: string
-  lastName: string
-  username: string
-  email: string
-  phone: string
-  timezone: string
-  locale: string
-}
-
-// OAuth provider types
-export type OAuthProvider = 'facebook' | 'google' | 'linkedin' | 'twitter'
-
-export interface OAuthConfig {
-  clientId: string
-  redirectUri: string
-  scope: string[]
-}
-
-// Error types
-export interface AuthError {
-  code: string
-  message: string
-  field?: string
-  details?: Record<string, any>
-}
-
-export interface ApiErrorResponse {
-  success: false
-  message: string
-  errors?: ValidationError[]
-  code?: string
-  details?: Record<string, any>
-}
-
-// Utility types
-export type AuthState = 'loading' | 'authenticated' | 'unauthenticated' | 'error'
-
-export interface AuthContext {
-  user: User | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  error: string | null
-  login: (credentials: LoginRequest) => Promise<void>
-  register: (userData: RegisterRequest) => Promise<void>
-  logout: () => Promise<void>
-  refreshToken: () => Promise<boolean>
-  checkAuth: () => Promise<boolean>
-}
-
-
+export const getAllowedDashboards = (userRole: UserRoleType): UserRoleType[] => {
+  return ROLE_DASHBOARDS[userRole] || [];
+};

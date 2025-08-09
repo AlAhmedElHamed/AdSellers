@@ -39,6 +39,8 @@ import apiV1Routes from './routes/api/v1/index';
 import metaAdsRoutes from './routes/metaAds';
 import tikTokAdsRoutes from './routes/tikTokAds';
 import snapchatAdsRoutes from './routes/snapchatAds';
+import googleAdsRoutes from './routes/googleAds';
+import linkedinAdsRoutes from './routes/linkedinAds';
 import abTestingRoutes from './routes/abTesting';
 import securityRoutes from './routes/security';
 import { statusRoutes } from './routes/status';
@@ -151,6 +153,8 @@ app.get('/api', (req, res) => {
       metaAds: '/api/v1/meta-ads',
       tikTokAds: '/api/v1/tiktok-ads',
       snapchatAds: '/api/v1/snapchat-ads',
+      googleAds: '/api/v1/google-ads',
+      linkedinAds: '/api/v1/linkedin-ads',
       abTesting: '/api/v1/ab-testing',
       security: '/api/v1/security'
     },
@@ -292,6 +296,8 @@ app.use('/api/v1/cost', costRoutes);
 app.use('/api/v1/meta-ads', metaAdsRoutes);
 app.use('/api/v1/tiktok-ads', tikTokAdsRoutes);
 app.use('/api/v1/snapchat-ads', snapchatAdsRoutes);
+app.use('/api/v1/google-ads', googleAdsRoutes);
+app.use('/api/v1/linkedin-ads', linkedinAdsRoutes);
 app.use('/api/v1/ab-testing', abTestingRoutes);
 app.use('/api/v1/security', securityRoutes);
 app.use('/api/v1/status', statusRoutes);

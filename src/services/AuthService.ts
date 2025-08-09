@@ -1,585 +1,357 @@
 import { PrismaClient } from '@prisma/client';
-import { JWTService } from '../utils/jwt';
-import { PasswordService } from '../utils/password';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { logger } from '../utils/logger';
-import { 
-  User, 
-  LoginRequest, 
-  RegisterRequest, 
-  AuthResponse, 
-  SocialAuthProfile,
-  PasswordResetRequest,
-  PasswordResetConfirm,
-  AuthError,
-  AuthErrorCodes
-} from '../types/auth';
+import { config } from '../config';
+import { AuthErrorCodes } from '../types/auth';
 
 const prisma = new PrismaClient();
 
-export class AuthService {
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  name: string;
+  role?: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  user?: any;
+  accessToken?: string;
+  refreshToken?: string;
+  message?: string;
+  error?: string;
+}
+
+export interface TokenPayload {
+  userId: string;
+  email: string;
+  role: string;
+  iat?: number;
+  exp?: number;
+}
+
+class AuthService {
   /**
-   * Register a new user
+   * Login user with email and password
    */
-  static async register(data: RegisterRequest): Promise<AuthResponse> {
+  static async login(loginData: LoginRequest): Promise<AuthResponse> {
     try {
-      // Validate password
-      const passwordValidation = PasswordService.validatePassword(data.password);
-      if (!passwordValidation.valid) {
+      const { email, password } = loginData;
+      
+      logger.info('Attempting login for email:', email);
+      
+      // Find user by email
+      const user = await prisma.user.findUnique({
+        where: { email: email.toLowerCase() },
+        select: {
+          id: true,
+          email: true,
+          password: true,
+          name: true,
+          status: true,
+          emailVerified: true
+        }
+      });
+      
+      if (!user) {
+        logger.warn('Login failed: User not found', { email });
         return {
           success: false,
-          message: 'Password validation failed',
-          // details: passwordValidation.errors
+          error: AuthErrorCodes.INVALID_CREDENTIALS,
+          message: 'Invalid email or password'
         };
       }
-
-      // Check if password confirmation matches
-      if (data.password !== data.passwordConfirmation) {
+      
+      if (user.status !== 'active') {
+        logger.warn('Login failed: User account is inactive', { email });
         return {
           success: false,
-          message: 'Password confirmation does not match',
+          error: AuthErrorCodes.ACCOUNT_DISABLED,
+          message: 'Account is disabled'
         };
       }
-
+      
+      // Verify password
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      
+      if (!isPasswordValid) {
+        logger.warn('Login failed: Invalid password', { email });
+        return {
+          success: false,
+          error: AuthErrorCodes.INVALID_CREDENTIALS,
+          message: 'Invalid email or password'
+        };
+      }
+      
+      // Get user role from UserRole table
+      const userRole = await prisma.userRole.findFirst({
+        where: { userId: user.id },
+        include: { role: true }
+      });
+      
+      // Generate tokens
+      const tokenPayload: TokenPayload = {
+        userId: user.id,
+        email: user.email,
+        role: userRole?.role.name || 'user'
+      };
+      
+      const accessToken = jwt.sign(
+        tokenPayload,
+        config.jwt.secret,
+        { expiresIn: config.jwt.expiresIn }
+      );
+      
+      const refreshToken = jwt.sign(
+        { userId: user.id },
+        config.jwt.refreshSecret,
+        { expiresIn: config.jwt.refreshExpiresIn }
+      );
+      
+      // Update last login
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() }
+      });
+      
+      logger.info('Login successful', { userId: user.id, email });
+      
+      return {
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: userRole?.role.name || 'user'
+        },
+        accessToken,
+        refreshToken,
+        message: 'Login successful'
+      };
+      
+    } catch (error) {
+      logger.error('Login error:', error);
+      return {
+        success: false,
+        error: AuthErrorCodes.INTERNAL_ERROR,
+        message: 'Internal server error'
+      };
+    }
+  }
+  
+  /**
+   * Register new user
+   */
+  static async register(registerData: RegisterRequest): Promise<AuthResponse> {
+    try {
+      const { email, password, name, role = 'user' } = registerData;
+      
+      logger.info('Attempting registration for email:', email);
+      
       // Check if user already exists
       const existingUser = await prisma.user.findUnique({
-        where: { email: data.email.toLowerCase() }
+        where: { email: email.toLowerCase() }
       });
-
+      
       if (existingUser) {
+        logger.warn('Registration failed: User already exists', { email });
         return {
           success: false,
-          message: 'User with this email already exists',
+          error: AuthErrorCodes.USER_EXISTS,
+          message: 'User with this email already exists'
         };
       }
-
+      
       // Hash password
-      const hashedPassword = await PasswordService.hashPassword(data.password);
-
+      const saltRounds = 12;
+      const hashedPassword = await bcrypt.hash(password, saltRounds);
+      
       // Create user
       const user = await prisma.user.create({
         data: {
-          name: data.name,
-          email: data.email.toLowerCase(),
+          email: email.toLowerCase(),
           password: hashedPassword,
-          twoFactorEnabled: false,
-          emailVerified: new Date(),
+          name,
+          status: 'active',
+          emailVerified: null
         },
-        include: {
-          userRoles: {
-            include: {
-              role: true
-            }
-          },
-          teamMemberships: {
-            include: {
-              team: true
-            }
-          }
+        select: {
+          id: true,
+          email: true,
+          name: true
         }
       });
-
-      // Generate tokens
-      const accessToken = JWTService.generateAccessToken({
-        userId: user.id,
-        email: user.email,
-        roles: user.userRoles?.map((ur: any) => ur.role.name) || [],
-        teamIds: user.teamMemberships?.map((tm: any) => tm.teamId) || [],
-      });
-
-      const refreshToken = JWTService.generateRefreshToken(user.id);
-
-      // Log successful registration
-      logger.info('User registered successfully', {
-        userId: user.id,
-        email: user.email
-      });
-
-      // Transform user object to include primaryRole field for frontend compatibility
-      const userWithRole = {
-        ...user,
-        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
-      };
-
-      return {
-        success: true,
-        message: 'User registered successfully',
-        user: userWithRole as any,
-        accessToken: accessToken,
-        refreshToken,
-        expiresIn: 900, // 15 minutes
-      };
-
-    } catch (error) {
-      logger.error('User registration failed', error);
-      return {
-        success: false,
-        message: 'Registration failed',
-      };
-    }
-  }
-
-  /**
-   * Authenticate user login
-   */
-  static async login(data: LoginRequest): Promise<AuthResponse> {
-    try {
-      // Find user by email
-      const user = await prisma.user.findUnique({
-        where: { email: data.email.toLowerCase() },
-        include: {
-          userRoles: {
-            include: {
-              role: true
+      
+      // Create user role if specified
+      if (role !== 'user') {
+        const roleRecord = await prisma.role.findUnique({
+          where: { name: role }
+        });
+        
+        if (roleRecord) {
+          await prisma.userRole.create({
+            data: {
+              userId: user.id,
+              roleId: roleRecord.id
             }
-          },
-          teamMemberships: {
-            include: {
-              team: true
-            }
-          }
+          });
         }
-      });
-
-      if (!user) {
-        logger.warn('Login attempt with non-existent email', { email: data.email });
-        return {
-          success: false,
-          message: 'Invalid credentials',
-        };
-      }
-
-      // Note: isActive field doesn't exist in current schema
-      // TODO: Add isActive field to User model if needed
-
-      // Verify password
-      if (!user.password) {
-        throw new Error('User account was created via social login. Please use social login or reset your password.');
       }
       
-      const isPasswordValid = await PasswordService.verifyPassword(data.password, user.password);
-      if (!isPasswordValid) {
-        logger.warn('Login attempt with invalid password', { userId: user.id });
-        return {
-          success: false,
-          message: 'Invalid credentials',
-        };
-      }
-
-      // Check if 2FA is required
-      if (user.twoFactorEnabled && !data.twoFactorCode) {
-        return {
-          success: false,
-          message: 'Two-factor authentication required',
-          requiresTwoFactor: true,
-        };
-      }
-
-      // Verify 2FA code if provided
-      if (user.twoFactorEnabled && data.twoFactorCode) {
-        const is2FAValid = await this.verify2FA(user.id, data.twoFactorCode);
-        if (!is2FAValid) {
-          logger.warn('Login attempt with invalid 2FA code', { userId: user.id });
-          return {
-            success: false,
-            message: 'Invalid two-factor authentication code',
-          };
-        }
-      }
-
-      // Generate tokens
-      const accessToken = JWTService.generateAccessToken({
-        userId: user.id,
-        email: user.email,
-        roles: user.userRoles?.map((ur: any) => ur.role.name) || [],
-        teamIds: user.teamMemberships?.map((tm: any) => tm.teamId) || [],
-      });
-
-      const refreshToken = JWTService.generateRefreshToken(user.id);
-
-      // Note: lastLoginAt field not implemented in current schema
-      // Consider adding lastLoginAt field for login tracking
-
-      // Log successful login
-      logger.info('User logged in successfully', {
-        userId: user.id,
-        email: user.email
-      });
-
-      // Transform user object to include primaryRole field for frontend compatibility
-      const userWithRole = {
-        ...user,
-        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
-      };
-
+      logger.info('Registration successful', { userId: user.id, email });
+      
       return {
         success: true,
-        message: 'Login successful',
-        user: userWithRole as any,
-        accessToken: accessToken,
-        refreshToken,
-        expiresIn: 900, // 15 minutes
+        user,
+        message: 'Registration successful'
       };
-
+      
     } catch (error) {
-      logger.error('User login failed', error);
+      logger.error('Registration error:', error);
       return {
         success: false,
-        message: 'Login failed',
+        error: AuthErrorCodes.INTERNAL_ERROR,
+        message: 'Internal server error'
       };
     }
   }
-
+  
+  /**
+   * Logout user (invalidate tokens)
+   */
+  static async logout(userId: string): Promise<{ success: boolean; message: string }> {
+    try {
+      logger.info('User logout', { userId });
+      
+      // In a real implementation, you might want to:
+      // 1. Add tokens to a blacklist
+      // 2. Update user's last logout time
+      // 3. Clear any active sessions
+      
+      await prisma.user.update({
+        where: { id: userId },
+        data: { lastLogout: new Date() }
+      });
+      
+      return {
+        success: true,
+        message: 'Logout successful'
+      };
+      
+    } catch (error) {
+      logger.error('Logout error:', error);
+      return {
+        success: false,
+        message: 'Logout failed'
+      };
+    }
+  }
+  
   /**
    * Refresh access token
    */
   static async refreshToken(refreshToken: string): Promise<AuthResponse> {
     try {
       // Verify refresh token
-      const payload = JWTService.verifyRefreshToken(refreshToken);
-
-      // Find user
+      const decoded = jwt.verify(refreshToken, config.jwt.refreshSecret) as { userId: string };
+      
+      // Get user
       const user = await prisma.user.findUnique({
-        where: { id: payload.userId },
-        include: {
-          userRoles: {
-            include: {
-              role: true
-            }
-          },
-          teamMemberships: {
-            include: {
-              team: true
-            }
-          }
+        where: { id: decoded.userId },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          role: true,
+          isActive: true
         }
       });
-
-      if (!user) {
+      
+      if (!user || !user.isActive) {
         return {
           success: false,
-          message: 'Invalid refresh token',
+          error: AuthErrorCodes.INVALID_TOKEN,
+          message: 'Invalid refresh token'
         };
       }
       
-      // Note: isActive field doesn't exist in current schema
-      // TODO: Add isActive field to User model if needed
-
       // Generate new access token
-      const accessToken = JWTService.generateAccessToken({
+      const tokenPayload: TokenPayload = {
         userId: user.id,
         email: user.email,
-        roles: user.userRoles?.map((ur: any) => ur.role.name) || [],
-        teamIds: user.teamMemberships?.map((tm: any) => tm.teamId) || [],
-      });
-
+        role: user.role || 'user'
+      };
+      
+      const accessToken = jwt.sign(
+        tokenPayload,
+        config.jwt.secret,
+        { expiresIn: config.jwt.expiresIn }
+      );
+      
       return {
         success: true,
-        message: 'Token refreshed successfully',
-        accessToken: accessToken,
-        expiresIn: 900, // 15 minutes
+        user,
+        accessToken,
+        message: 'Token refreshed successfully'
       };
-
+      
     } catch (error) {
-      logger.error('Token refresh failed', error);
+      logger.error('Token refresh error:', error);
       return {
         success: false,
-        message: 'Token refresh failed',
+        error: AuthErrorCodes.INVALID_TOKEN,
+        message: 'Invalid refresh token'
       };
     }
   }
-
+  
   /**
-   * Social authentication
+   * Verify JWT token
    */
-  static async socialAuth(profile: SocialAuthProfile): Promise<AuthResponse> {
+  static async verifyToken(token: string): Promise<TokenPayload | null> {
     try {
-      // Check if user exists with this social account
-      let socialAccount = await prisma.socialAccount.findUnique({
-        where: {
-          provider_providerId: {
-            provider: profile.provider,
-            providerId: profile.providerId
-          }
-        },
-        include: {
-          user: {
-            include: {
-              userRoles: {
-                include: {
-                  role: true
-                }
-              },
-              teamMemberships: {
-                include: {
-                  team: true
-                }
-              }
-            }
-          }
-        }
-      });
-
-      let user;
-
-      if (socialAccount) {
-        // Update existing social account
-        user = socialAccount.user;
-        await prisma.socialAccount.update({
-          where: { id: socialAccount.id },
-          data: {
-            accessToken: profile.accessToken,
-            refreshToken: profile.refreshToken,
-          }
-        });
-      } else {
-        // Check if user exists with this email
-        user = await prisma.user.findUnique({
-          where: { email: profile.email.toLowerCase() },
-          include: {
-            userRoles: {
-              include: {
-                role: true
-              }
-            },
-            teamMemberships: {
-              include: {
-                team: true
-              }
-            }
-          }
-        });
-
-        if (user) {
-          // Link social account to existing user
-          await prisma.socialAccount.create({
-            data: {
-              userId: user.id,
-              provider: profile.provider,
-              providerId: profile.providerId,
-              accessToken: profile.accessToken,
-              refreshToken: profile.refreshToken,
-            }
-          });
-        } else {
-          // Create new user with social account
-          user = await prisma.user.create({
-            data: {
-              email: profile.email.toLowerCase(),
-              name: profile.name,
-              avatar: profile.avatar,
-              emailVerified: new Date(), // Social accounts are pre-verified
-              twoFactorEnabled: false,
-              socialAccounts: {
-                create: {
-                  provider: profile.provider,
-                  providerId: profile.providerId,
-                  accessToken: profile.accessToken,
-                  refreshToken: profile.refreshToken,
-                }
-              }
-            },
-            include: {
-              userRoles: {
-                include: {
-                  role: true
-                }
-              },
-              teamMemberships: {
-                include: {
-                  team: true
-                }
-              }
-            }
-          });
-        }
-      }
-
-      // Generate tokens
-      const accessToken = JWTService.generateAccessToken({
-        userId: user.id,
-        email: user.email,
-        roles: user.userRoles?.map((ur: any) => ur.role.name) || [],
-        teamIds: user.teamMemberships?.map((tm: any) => tm.teamId) || [],
-      });
-
-      const refreshToken = JWTService.generateRefreshToken(user.id);
-
-      // Note: lastLoginAt field doesn't exist in current schema
-      // TODO: Add lastLoginAt field to User model if needed
-
-      logger.info('Social authentication successful', {
-        userId: user.id,
-        provider: profile.provider
-      });
-
-      // Transform user object to include primaryRole field for frontend compatibility
-      const userWithRole = {
-        ...user,
-        primaryRole: user.userRoles?.[0]?.role?.name || 'agency' // Default to agency if no role found
-      };
-
-      return {
-        success: true,
-        message: 'Social authentication successful',
-        user: userWithRole as any,
-        accessToken: accessToken,
-        refreshToken,
-        expiresIn: 900,
-      };
-
+      const decoded = jwt.verify(token, config.jwt.secret) as TokenPayload;
+      return decoded;
     } catch (error) {
-      logger.error('Social authentication failed', error);
-      return {
-        success: false,
-        message: 'Social authentication failed',
-      };
+      logger.error('Token verification error:', error);
+      return null;
     }
   }
-
+  
   /**
-   * Request password reset
+   * Get user by ID
    */
-  static async requestPasswordReset(data: PasswordResetRequest): Promise<{ success: boolean; message: string }> {
+  static async getUserById(userId: string) {
     try {
       const user = await prisma.user.findUnique({
-        where: { email: data.email.toLowerCase() }
-      });
-
-      if (!user) {
-        // Don't reveal if email exists
-        return {
-          success: true,
-          message: 'If the email exists, a password reset link has been sent',
-        };
-      }
-
-      // Generate reset token
-      const resetToken = JWTService.generateResetToken(user.id, user.email);
-
-      // Store reset token in user record
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          passwordResetToken: resetToken,
-          passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+        where: { id: userId },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          role: true,
+          isActive: true,
+          emailVerified: true,
+          createdAt: true,
+          lastLogin: true
         }
       });
-
-      logger.info('Password reset requested', { userId: user.id });
-
-      return {
-        success: true,
-        message: 'Password reset link has been sent to your email',
-      };
-
+      
+      return user;
     } catch (error) {
-      logger.error('Password reset request failed', error);
-      return {
-        success: false,
-        message: 'Password reset request failed',
-      };
-    }
-  }
-
-  /**
-   * Reset password
-   */
-  static async resetPassword(data: PasswordResetConfirm): Promise<{ success: boolean; message: string }> {
-    try {
-      // Verify reset token
-      const payload = JWTService.verifyResetToken(data.token);
-
-      // Find user with valid reset token
-      const user = await prisma.user.findFirst({
-        where: {
-          passwordResetToken: data.token,
-          email: payload.email,
-          passwordResetExpires: { gt: new Date() },
-        }
-      });
-
-      if (!user) {
-        return {
-          success: false,
-          message: 'Invalid or expired reset token',
-        };
-      }
-
-      // Validate new password
-      const passwordValidation = PasswordService.validatePassword(data.password);
-      if (!passwordValidation.valid) {
-        return {
-          success: false,
-          message: 'Password validation failed',
-        };
-      }
-
-      if (data.password !== data.passwordConfirmation) {
-        return {
-          success: false,
-          message: 'Password confirmation does not match',
-        };
-      }
-
-      // Hash new password
-      const hashedPassword = await PasswordService.hashPassword(data.password);
-
-      // Update user password and clear reset token
-      await prisma.user.update({
-        where: { id: payload.userId },
-        data: { 
-          password: hashedPassword,
-          passwordResetToken: null,
-          passwordResetExpires: null
-        }
-      });
-
-      logger.info('Password reset successful', { userId: payload.userId });
-
-      return {
-        success: true,
-        message: 'Password has been reset successfully',
-      };
-
-    } catch (error) {
-      logger.error('Password reset failed', error);
-      return {
-        success: false,
-        message: 'Password reset failed',
-      };
-    }
-  }
-
-  /**
-   * Verify 2FA code (placeholder implementation)
-   */
-  private static async verify2FA(userId: string, code: string): Promise<boolean> {
-    // Note: TOTP verification implementation pending
-    // This is a placeholder that always returns true for development
-    logger.debug('2FA verification (placeholder)', { userId, code });
-    return true;
-  }
-
-  /**
-   * Logout user (invalidate tokens)
-   */
-  static async logout(userId: string, token: string): Promise<{ success: boolean; message: string }> {
-    try {
-      // TODO: Implement token blacklisting in Redis
-      // For now, we'll just log the logout
-      logger.info('User logged out', { userId });
-
-      return {
-        success: true,
-        message: 'Logged out successfully',
-      };
-
-    } catch (error) {
-      logger.error('Logout failed', error);
-      return {
-        success: false,
-        message: 'Logout failed',
-      };
+      logger.error('Get user by ID error:', error);
+      return null;
     }
   }
 }
+
+export default AuthService;
+export { AuthService };

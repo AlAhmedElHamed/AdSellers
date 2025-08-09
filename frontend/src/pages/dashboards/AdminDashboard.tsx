@@ -1,0 +1,503 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  Grid,
+  Typography,
+  Card,
+  CardContent,
+  Button,
+  Chip,
+  IconButton,
+  Menu,
+  MenuItem,
+  Tab,
+  Tabs,
+  Avatar,
+  List,
+  ListItem,
+  ListItemAvatar,
+  ListItemText,
+  ListItemSecondaryAction,
+  Divider,
+} from '@mui/material';
+import {
+  People,
+  Business,
+  PersonAdd,
+  BusinessCenter,
+  TrendingUp,
+  MoreVert,
+  Edit,
+  Block,
+  CheckCircle,
+  Schedule,
+  Refresh,
+  FilterList,
+} from '@mui/icons-material';
+import { useQuery } from '@tanstack/react-query';
+import StatsCard from '../../components/common/StatsCard';
+import DataTable from '../../components/common/DataTable';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import SearchBar from '../../components/common/SearchBar';
+import { apiClient } from '../../services/api';
+import { useAuthStore } from '../../stores/authStore';
+
+interface AdminStats {
+  totalUsers: number;
+  totalAgencies: number;
+  pendingApprovals: number;
+  activeUsers: number;
+  trends: {
+    users: number;
+    agencies: number;
+    approvals: number;
+  };
+}
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: 'active' | 'inactive' | 'pending';
+  lastLogin: string;
+  createdAt: string;
+  avatar?: string;
+}
+
+interface Agency {
+  id: string;
+  name: string;
+  owner: string;
+  status: 'active' | 'pending' | 'suspended';
+  memberCount: number;
+  campaignCount: number;
+  revenue: number;
+  createdAt: string;
+}
+
+interface PendingApproval {
+  id: string;
+  type: 'user' | 'agency' | 'campaign';
+  title: string;
+  description: string;
+  submittedBy: string;
+  submittedAt: string;
+  priority: 'low' | 'medium' | 'high';
+}
+
+const AdminDashboard: React.FC = () => {
+  const { user } = useAuthStore();
+  const [currentTab, setCurrentTab] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('');
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  // Fetch admin stats
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
+    queryKey: ['admin-stats'],
+    queryFn: async (): Promise<AdminStats> => {
+      const response = await apiClient.get('/admin/stats');
+      return response.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Fetch users
+  const { data: users, isLoading: usersLoading } = useQuery({
+    queryKey: ['admin-users', searchQuery, filterStatus],
+    queryFn: async (): Promise<User[]> => {
+      const response = await apiClient.get('/admin/users', {
+        params: { search: searchQuery, status: filterStatus },
+      });
+      return response.data;
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Fetch agencies
+  const { data: agencies, isLoading: agenciesLoading } = useQuery({
+    queryKey: ['admin-agencies', searchQuery, filterStatus],
+    queryFn: async (): Promise<Agency[]> => {
+      const response = await apiClient.get('/admin/agencies', {
+        params: { search: searchQuery, status: filterStatus },
+      });
+      return response.data;
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Fetch pending approvals
+  const { data: approvals, isLoading: approvalsLoading } = useQuery({
+    queryKey: ['pending-approvals'],
+    queryFn: async (): Promise<PendingApproval[]> => {
+      const response = await apiClient.get('/admin/approvals/pending');
+      return response.data;
+    },
+    staleTime: 1 * 60 * 1000,
+  });
+
+  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    setCurrentTab(newValue);
+  };
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const getStatusChip = (status: string) => {
+    const config = {
+      active: { color: 'success' as const, label: 'Active' },
+      inactive: { color: 'default' as const, label: 'Inactive' },
+      pending: { color: 'warning' as const, label: 'Pending' },
+      suspended: { color: 'error' as const, label: 'Suspended' },
+    };
+    const { color, label } = config[status as keyof typeof config] || config.pending;
+    return <Chip size="small" color={color} label={label} />;
+  };
+
+  const getPriorityChip = (priority: string) => {
+    const config = {
+      low: { color: 'info' as const, label: 'Low' },
+      medium: { color: 'warning' as const, label: 'Medium' },
+      high: { color: 'error' as const, label: 'High' },
+    };
+    const { color, label } = config[priority as keyof typeof config] || config.low;
+    return <Chip size="small" color={color} label={label} />;
+  };
+
+  const userColumns = [
+    {
+      id: 'user',
+      label: 'User',
+      render: (row: User) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
+            {row.name.charAt(0)}
+          </Avatar>
+          <Box>
+            <Typography variant="body2" fontWeight="medium">
+              {row.name}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {row.email}
+            </Typography>
+          </Box>
+        </Box>
+      ),
+    },
+    {
+      id: 'role',
+      label: 'Role',
+      render: (row: User) => (
+        <Chip size="small" label={row.role} variant="outlined" />
+      ),
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      render: (row: User) => getStatusChip(row.status),
+    },
+    {
+      id: 'lastLogin',
+      label: 'Last Login',
+      render: (row: User) => (
+        <Typography variant="body2" color="text.secondary">
+          {new Date(row.lastLogin).toLocaleDateString()}
+        </Typography>
+      ),
+    },
+    {
+      id: 'actions',
+      label: 'Actions',
+      render: (row: User) => (
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <IconButton size="small">
+            <Edit fontSize="small" />
+          </IconButton>
+          <IconButton size="small" color="error">
+            <Block fontSize="small" />
+          </IconButton>
+        </Box>
+      ),
+    },
+  ];
+
+  const agencyColumns = [
+    {
+      id: 'agency',
+      label: 'Agency',
+      render: (row: Agency) => (
+        <Box>
+          <Typography variant="body2" fontWeight="medium">
+            {row.name}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Owner: {row.owner}
+          </Typography>
+        </Box>
+      ),
+    },
+    {
+      id: 'status',
+      label: 'Status',
+      render: (row: Agency) => getStatusChip(row.status),
+    },
+    {
+      id: 'members',
+      label: 'Members',
+      render: (row: Agency) => (
+        <Typography variant="body2">{row.memberCount}</Typography>
+      ),
+    },
+    {
+      id: 'campaigns',
+      label: 'Campaigns',
+      render: (row: Agency) => (
+        <Typography variant="body2">{row.campaignCount}</Typography>
+      ),
+    },
+    {
+      id: 'revenue',
+      label: 'Revenue',
+      render: (row: Agency) => (
+        <Typography variant="body2" fontWeight="medium">
+          ${row.revenue.toLocaleString()}
+        </Typography>
+      ),
+    },
+    {
+      id: 'actions',
+      label: 'Actions',
+      render: (row: Agency) => (
+        <IconButton size="small">
+          <MoreVert fontSize="small" />
+        </IconButton>
+      ),
+    },
+  ];
+
+  if (statsLoading) {
+    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+  }
+
+  return (
+    <Box sx={{ p: 3 }}>
+      {/* Header */}
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box>
+          <Typography variant="h4" gutterBottom>
+            Admin Dashboard
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Manage users, agencies, and platform operations.
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant="outlined"
+            startIcon={<Refresh />}
+            onClick={() => refetchStats()}
+          >
+            Refresh
+          </Button>
+          <Button variant="contained" startIcon={<PersonAdd />}>
+            Add User
+          </Button>
+          <IconButton onClick={handleMenuClick}>
+            <MoreVert />
+          </IconButton>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleMenuClose}
+          >
+            <MenuItem onClick={handleMenuClose}>
+              <BusinessCenter sx={{ mr: 1 }} /> Manage Agencies
+            </MenuItem>
+            <MenuItem onClick={handleMenuClose}>
+              <FilterList sx={{ mr: 1 }} /> Advanced Filters
+            </MenuItem>
+          </Menu>
+        </Box>
+      </Box>
+
+      {/* Stats Cards */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatsCard
+            title="Total Users"
+            value={stats?.totalUsers || 0}
+            icon={<People />}
+            trend={{
+              value: stats?.trends.users || 0,
+              label: 'vs last month',
+            }}
+            color="primary"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatsCard
+            title="Active Agencies"
+            value={stats?.totalAgencies || 0}
+            icon={<Business />}
+            trend={{
+              value: stats?.trends.agencies || 0,
+              label: 'vs last month',
+            }}
+            color="secondary"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatsCard
+            title="Pending Approvals"
+            value={stats?.pendingApprovals || 0}
+            icon={<Schedule />}
+            trend={{
+              value: stats?.trends.approvals || 0,
+              label: 'vs last week',
+            }}
+            color="warning"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatsCard
+            title="Active Users"
+            value={stats?.activeUsers || 0}
+            icon={<TrendingUp />}
+            subtitle="Last 24 hours"
+            color="success"
+            variant="gradient"
+          />
+        </Grid>
+      </Grid>
+
+      {/* Pending Approvals */}
+      {approvals && approvals.length > 0 && (
+        <Card sx={{ mb: 4 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              Pending Approvals ({approvals.length})
+            </Typography>
+            <List>
+              {approvals.slice(0, 5).map((approval, index) => (
+                <React.Fragment key={approval.id}>
+                  <ListItem>
+                    <ListItemAvatar>
+                      <Avatar sx={{ bgcolor: 'warning.light' }}>
+                        <Schedule />
+                      </Avatar>
+                    </ListItemAvatar>
+                    <ListItemText
+                      primary={approval.title}
+                      secondary={
+                        <Box>
+                          <Typography variant="body2" color="text.secondary">
+                            {approval.description}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Submitted by {approval.submittedBy} • {new Date(approval.submittedAt).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                      }
+                    />
+                    <ListItemSecondaryAction>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {getPriorityChip(approval.priority)}
+                        <Button size="small" variant="outlined">
+                          Review
+                        </Button>
+                      </Box>
+                    </ListItemSecondaryAction>
+                  </ListItem>
+                  {index < approvals.length - 1 && <Divider />}
+                </React.Fragment>
+              ))}
+            </List>
+            {approvals.length > 5 && (
+              <Button fullWidth variant="text" sx={{ mt: 2 }}>
+                View All Approvals ({approvals.length})
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Main Content Tabs */}
+      <Card>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Tabs value={currentTab} onChange={handleTabChange}>
+            <Tab label="Users" />
+            <Tab label="Agencies" />
+            <Tab label="Reports" />
+          </Tabs>
+        </Box>
+
+        <CardContent>
+          {currentTab === 0 && (
+            <Box>
+              <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="h6">User Management</Typography>
+                <SearchBar
+                  value={searchQuery}
+                  onSearch={setSearchQuery}
+                  placeholder="Search users..."
+                  size="small"
+                  fullWidth={false}
+                  sx={{ width: 300 }}
+                />
+              </Box>
+              <DataTable
+                data={users || []}
+                columns={userColumns}
+                loading={usersLoading}
+                pagination
+                pageSize={10}
+              />
+            </Box>
+          )}
+
+          {currentTab === 1 && (
+            <Box>
+              <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="h6">Agency Management</Typography>
+                <SearchBar
+                  value={searchQuery}
+                  onSearch={setSearchQuery}
+                  placeholder="Search agencies..."
+                  size="small"
+                  fullWidth={false}
+                  sx={{ width: 300 }}
+                />
+              </Box>
+              <DataTable
+                data={agencies || []}
+                columns={agencyColumns}
+                loading={agenciesLoading}
+                pagination
+                pageSize={10}
+              />
+            </Box>
+          )}
+
+          {currentTab === 2 && (
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                Reports & Analytics
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Detailed reports and analytics will be available here.
+              </Typography>
+            </Box>
+          )}
+        </CardContent>
+      </Card>
+    </Box>
+  );
+};
+
+export default AdminDashboard;

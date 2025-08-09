@@ -1,0 +1,171 @@
+import React, { ReactElement } from 'react';
+import { render, RenderOptions } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { vi } from 'vitest';
+import { theme } from '../theme';
+
+// Mock data generators
+export const mockUser = {
+  id: '1',
+  email: 'test@example.com',
+  name: 'Test User',
+  role: 'media_buyer' as const,
+  isActive: true,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+export const mockCampaign = {
+  id: '1',
+  name: 'Test Campaign',
+  status: 'active' as const,
+  budget: 1000,
+  spent: 500,
+  impressions: 10000,
+  clicks: 100,
+  conversions: 10,
+  ctr: 1.0,
+  cpc: 5.0,
+  cpm: 50.0,
+  roas: 2.0,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+export const mockLead = {
+  id: '1',
+  name: 'Test Lead',
+  email: 'lead@example.com',
+  phone: '+1234567890',
+  status: 'new' as const,
+  source: 'facebook',
+  campaignId: '1',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+// Custom render function with providers
+interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
+  initialEntries?: string[];
+  queryClient?: QueryClient;
+}
+
+export function renderWithProviders(
+  ui: ReactElement,
+  options: CustomRenderOptions = {}
+) {
+  const {
+    initialEntries = ['/'],
+    queryClient = createTestQueryClient(),
+    ...renderOptions
+  } = options;
+
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <BrowserRouter>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            {children}
+          </ThemeProvider>
+        </QueryClientProvider>
+      </BrowserRouter>
+    );
+  }
+
+  return {
+    ...render(ui, { wrapper: Wrapper, ...renderOptions }),
+    queryClient,
+  };
+}
+
+// Create a test query client
+export function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: 0,
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+    logger: {
+      log: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+    },
+  });
+}
+
+// Mock API responses
+export const mockApiResponse = <T>(data: T, delay = 0) => {
+  return new Promise<T>((resolve) => {
+    setTimeout(() => resolve(data), delay);
+  });
+};
+
+export const mockApiError = (message = 'API Error', status = 500, delay = 0) => {
+  return new Promise((_, reject) => {
+    setTimeout(() => {
+      const error = new Error(message) as any;
+      error.status = status;
+      error.response = { status, data: { message } };
+      reject(error);
+    }, delay);
+  });
+};
+
+// Test data factories
+export const createMockCampaigns = (count = 3) => {
+  return Array.from({ length: count }, (_, index) => ({
+    ...mockCampaign,
+    id: String(index + 1),
+    name: `Test Campaign ${index + 1}`,
+    budget: 1000 * (index + 1),
+    spent: 500 * (index + 1),
+  }));
+};
+
+export const createMockLeads = (count = 3) => {
+  return Array.from({ length: count }, (_, index) => ({
+    ...mockLead,
+    id: String(index + 1),
+    name: `Test Lead ${index + 1}`,
+    email: `lead${index + 1}@example.com`,
+  }));
+};
+
+// Mock hooks
+export const mockUseAuth = {
+  user: mockUser,
+  isAuthenticated: true,
+  isLoading: false,
+  login: vi.fn(),
+  logout: vi.fn(),
+  register: vi.fn(),
+};
+
+// Wait for async operations
+export const waitForLoadingToFinish = () => {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+};
+
+// Custom matchers
+export const expectToBeInDocument = (element: HTMLElement | null) => {
+  expect(element).toBeInTheDocument();
+};
+
+export const expectToHaveText = (element: HTMLElement | null, text: string) => {
+  expect(element).toHaveTextContent(text);
+};
+
+export const expectToBeVisible = (element: HTMLElement | null) => {
+  expect(element).toBeVisible();
+};

@@ -1,845 +1,692 @@
-import { useApi } from '@/plugins/api'
-import { useAuthStore } from '@/stores/auth'
-import { useNotificationStore } from '@/stores/notifications'
+import { PrismaClient } from '@prisma/client';
+import { stripeService, StripeSubscription, CreateSubscriptionParams } from './StripeService';
+import { fawryService } from './FawryService';
+import { paymobService } from './PaymobService';
+import { logger } from '../utils/logger';
+import { config } from '../config';
 
-// Payment Types and Interfaces
-export interface PaymentGateway {
-  id: string
-  name: string
-  type: 'stripe' | 'paypal' | 'fawry' | 'paymob'
-  isActive: boolean
-  config: PaymentGatewayConfig
-  supportedCurrencies: string[]
-  supportedCountries: string[]
-  fees: PaymentFees
-  capabilities: PaymentCapabilities
+const prisma = new PrismaClient();
+
+export interface PaymentMethodData {
+  id: string;
+  type: string;
+  card?: {
+    brand: string;
+    last4: string;
+    expMonth: number;
+    expYear: number;
+  };
+  isDefault: boolean;
 }
 
-export interface PaymentGatewayConfig {
-  publicKey?: string
-  secretKey?: string
-  merchantId?: string
-  webhookSecret?: string
-  environment: 'sandbox' | 'production'
-  additionalConfig: Record<string, any>
+export interface SubscriptionData {
+  id: string;
+  userId: string;
+  stripeSubscriptionId: string;
+  stripePriceId: string;
+  status: string;
+  currentPeriodStart: Date;
+  currentPeriodEnd: Date;
+  cancelAtPeriodEnd: boolean;
+  trialEnd?: Date;
+  plan: {
+    name: string;
+    price: number;
+    interval: string;
+  };
 }
 
-export interface PaymentFees {
-  percentage: number
-  fixedAmount: number
-  currency: string
-  minimumFee?: number
-  maximumFee?: number
+export interface PaymentData {
+  id: string;
+  userId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  stripePaymentIntentId: string | null;
+  description: string;
+  createdAt: Date;
+  gatewayData?: any;
 }
 
-export interface PaymentCapabilities {
-  oneTimePayments: boolean
-  subscriptions: boolean
-  refunds: boolean
-  partialRefunds: boolean
-  webhooks: boolean
-  savedCards: boolean
-  applePay: boolean
-  googlePay: boolean
+export interface CreateSubscriptionData {
+  userId: string;
+  priceId: string;
+  paymentMethodId?: string;
+  trialPeriodDays?: number;
 }
 
-export interface PaymentMethod {
-  id: string
-  type: 'card' | 'bank_account' | 'wallet' | 'mobile_money'
-  gateway: string
-  isDefault: boolean
-  details: PaymentMethodDetails
-  expiresAt?: Date
-  createdAt: Date
+export interface ProcessPaymentData {
+  userId: string;
+  amount: number;
+  currency: string;
+  gateway: 'stripe' | 'fawry' | 'paymob';
+  paymentMethodId?: string;
+  description: string;
+  metadata?: Record<string, string>;
+  customerData?: {
+    email: string;
+    name?: string;
+    phone?: string;
+    address?: {
+      street?: string;
+      city: string;
+      country: string;
+      postalCode?: string;
+    };
+  };
 }
 
-export interface PaymentMethodDetails {
-  last4?: string
-  brand?: string
-  expiryMonth?: number
-  expiryYear?: number
-  holderName?: string
-  bankName?: string
-  accountType?: string
-  walletProvider?: string
-  phoneNumber?: string
+export interface PaymentGatewayInfo {
+  id: string;
+  name: string;
+  type: 'stripe' | 'fawry' | 'paymob';
+  isActive: boolean;
+  supportedCurrencies: string[];
+  supportedCountries: string[];
+  supportedPaymentMethods: string[];
+  fees: {
+    percentage: number;
+    fixedAmount: number;
+  };
 }
 
-export interface Payment {
-  id: string
-  amount: number
-  currency: string
-  status: PaymentStatus
-  gateway: string
-  gatewayTransactionId: string
-  paymentMethodId?: string
-  description: string
-  metadata: Record<string, any>
-  customerId?: string
-  subscriptionId?: string
-  invoiceId?: string
-  refundedAmount: number
-  fees: number
-  netAmount: number
-  failureReason?: string
-  createdAt: Date
-  updatedAt: Date
-  completedAt?: Date
-}
-
-export type PaymentStatus = 
-  | 'pending' | 'processing' | 'completed' | 'failed' 
-  | 'cancelled' | 'refunded' | 'partially_refunded'
-
-export interface PaymentIntent {
-  id: string
-  amount: number
-  currency: string
-  gateway: string
-  clientSecret?: string
-  status: 'requires_payment_method' | 'requires_confirmation' | 'requires_action' | 'processing' | 'succeeded' | 'canceled'
-  paymentMethodTypes: string[]
-  metadata: Record<string, any>
-  createdAt: Date
-}
-
-export interface Subscription {
-  id: string
-  customerId: string
-  planId: string
-  status: SubscriptionStatus
-  currentPeriodStart: Date
-  currentPeriodEnd: Date
-  cancelAtPeriodEnd: boolean
-  canceledAt?: Date
-  trialStart?: Date
-  trialEnd?: Date
-  defaultPaymentMethodId?: string
-  latestInvoiceId?: string
-  metadata: Record<string, any>
-  createdAt: Date
-  updatedAt: Date
-}
-
-export type SubscriptionStatus = 
-  | 'incomplete' | 'incomplete_expired' | 'trialing' | 'active' 
-  | 'past_due' | 'canceled' | 'unpaid' | 'paused'
-
-export interface SubscriptionPlan {
-  id: string
-  name: string
-  description: string
-  amount: number
-  currency: string
-  interval: 'day' | 'week' | 'month' | 'year'
-  intervalCount: number
-  trialPeriodDays?: number
-  features: string[]
-  limits: Record<string, number>
-  isActive: boolean
-  metadata: Record<string, any>
-  createdAt: Date
-  updatedAt: Date
-}
-
-export interface Invoice {
-  id: string
-  customerId: string
-  subscriptionId?: string
-  amount: number
-  currency: string
-  status: InvoiceStatus
-  dueDate: Date
-  paidAt?: Date
-  items: InvoiceItem[]
-  tax: number
-  discount: number
-  total: number
-  paymentMethodId?: string
-  metadata: Record<string, any>
-  createdAt: Date
-  updatedAt: Date
-}
-
-export type InvoiceStatus = 
-  | 'draft' | 'open' | 'paid' | 'uncollectible' | 'void'
-
-export interface InvoiceItem {
-  id: string
-  description: string
-  amount: number
-  quantity: number
-  unitAmount: number
-  metadata: Record<string, any>
-}
-
-export interface Refund {
-  id: string
-  paymentId: string
-  amount: number
-  currency: string
-  reason: 'duplicate' | 'fraudulent' | 'requested_by_customer' | 'other'
-  status: 'pending' | 'succeeded' | 'failed' | 'canceled'
-  metadata: Record<string, any>
-  createdAt: Date
-  updatedAt: Date
-}
-
-export interface PaymentAnalytics {
-  totalRevenue: number
-  totalTransactions: number
-  averageTransactionValue: number
-  successRate: number
-  refundRate: number
-  chargebackRate: number
-  topPaymentMethods: Array<{ method: string, count: number, amount: number }>
-  revenueByGateway: Array<{ gateway: string, amount: number, percentage: number }>
-  monthlyRevenue: Array<{ month: string, amount: number, transactions: number }>
-  failureReasons: Array<{ reason: string, count: number }>
-}
-
-export interface WebhookEvent {
-  id: string
-  type: string
-  gateway: string
-  data: any
-  processed: boolean
-  processedAt?: Date
-  error?: string
-  retryCount: number
-  createdAt: Date
-}
-
-// Payment Service Class
-export class PaymentService {
-  private api = useApi()
-  private authStore = useAuthStore()
-  private notificationStore = useNotificationStore()
-
-  // Gateway Management
-  async getGateways(): Promise<PaymentGateway[]> {
-    try {
-      const response = await this.api.get('/payments/gateways')
-      return response.data
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payment gateways',
-        message: 'Unable to retrieve payment gateway list'
-      })
-      throw error
+class PaymentService {
+  // Available payment gateways
+  private readonly PAYMENT_GATEWAYS: PaymentGatewayInfo[] = [
+    {
+      id: 'stripe',
+      name: 'Stripe',
+      type: 'stripe',
+      isActive: !!config.payment?.stripe?.secretKey,
+      supportedCurrencies: ['USD', 'EUR', 'GBP', 'CAD', 'AUD'],
+      supportedCountries: ['US', 'CA', 'GB', 'AU', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE'],
+      supportedPaymentMethods: ['card', 'apple_pay', 'google_pay', 'bank_transfer'],
+      fees: { percentage: 2.9, fixedAmount: 0.30 }
+    },
+    {
+      id: 'fawry',
+      name: 'Fawry',
+      type: 'fawry',
+      isActive: !!config.payment?.fawry?.merchantCode,
+      supportedCurrencies: fawryService.getSupportedCurrencies(),
+      supportedCountries: fawryService.getSupportedCountries(),
+      supportedPaymentMethods: fawryService.getSupportedPaymentMethods(),
+      fees: fawryService.calculateFees(100) // Get fees for 100 units as example
+    },
+    {
+      id: 'paymob',
+      name: 'Paymob',
+      type: 'paymob',
+      isActive: !!config.payment?.paymob?.apiKey,
+      supportedCurrencies: paymobService.getSupportedCurrencies(),
+      supportedCountries: paymobService.getSupportedCountries(),
+      supportedPaymentMethods: paymobService.getSupportedPaymentMethods(),
+      fees: paymobService.calculateFees(100) // Get fees for 100 units as example
     }
-  }
+  ];
 
-  async getAvailableGateways(): Promise<PaymentGateway[]> {
-    try {
-      const response = await this.api.get('/payments/gateways/available')
-      return response.data
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load available gateways',
-        message: 'Unable to retrieve available payment gateways'
-      })
-      throw error
+  // Plan configuration
+  private readonly PLAN_CONFIGS = {
+    [config.payment.stripe.prices.starter]: {
+      name: 'Starter',
+      price: 29,
+      interval: 'month',
+      features: ['Basic Analytics', 'Up to 5 Campaigns', 'Email Support'],
+      limits: {
+        campaigns: 5,
+        leads: 1000,
+        users: 1,
+        storage: 1, // GB
+        apiCalls: 10000,
+      }
+    },
+    [config.payment.stripe.prices.professional]: {
+      name: 'Professional',
+      price: 99,
+      interval: 'month',
+      features: ['Advanced Analytics', 'Unlimited Campaigns', 'Priority Support', 'A/B Testing'],
+      limits: {
+        campaigns: -1, // unlimited
+        leads: 10000,
+        users: 5,
+        storage: 10, // GB
+        apiCalls: 100000,
+      }
+    },
+    [config.payment.stripe.prices.enterprise]: {
+      name: 'Enterprise',
+      price: 299,
+      interval: 'month',
+      features: ['Enterprise Analytics', 'Unlimited Everything', 'Dedicated Support', 'Custom Integrations'],
+      limits: {
+        campaigns: -1, // unlimited
+        leads: -1, // unlimited
+        users: -1, // unlimited
+        storage: 100, // GB
+        apiCalls: -1, // unlimited
+      }
     }
-  }
+  };
 
-  async getBestGateway(currency: string, country: string): Promise<PaymentGateway | null> {
+  // Customer Management
+  async ensureStripeCustomer(userId: string): Promise<string> {
     try {
-      const response = await this.api.get('/payments/gateways/best', {
-        params: { currency, country }
-      })
-      return response.data
-    } catch (error) {
-      console.warn('Failed to get best payment gateway:', error)
-      return null
-    }
-  }
+      // Check if user already has a Stripe customer ID
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { stripeCustomerId: true, email: true, name: true }
+      });
 
-  async getGateway(id: string): Promise<PaymentGateway> {
-    try {
-      const response = await this.api.get(`/payments/gateways/${id}`)
-      return response.data
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payment gateway',
-        message: 'Unable to retrieve payment gateway details'
-      })
-      throw error
-    }
-  }
+      if (!user) {
+        throw new Error('User not found');
+      }
 
-  async updateGatewayConfig(id: string, config: Partial<PaymentGatewayConfig>): Promise<PaymentGateway> {
-    try {
-      const response = await this.api.put(`/payments/gateways/${id}/config`, config)
-      
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Gateway updated',
-        message: 'Payment gateway configuration updated successfully'
-      })
+      if (user.stripeCustomerId) {
+        // Verify the customer exists in Stripe
+        const customer = await stripeService.getCustomer(user.stripeCustomerId);
+        if (customer) {
+          return user.stripeCustomerId;
+        }
+      }
 
-      return response.data
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to update gateway',
-        message: 'Unable to update payment gateway configuration'
-      })
-      throw error
-    }
-  }
+      // Create new Stripe customer
+      const stripeCustomer = await stripeService.createCustomer({
+        email: user.email,
+        name: user.name || undefined,
+        metadata: { userId }
+      });
 
-  async toggleGateway(id: string, isActive: boolean): Promise<void> {
-    try {
-      await this.api.patch(`/payments/gateways/${id}`, { isActive })
-      
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: `Gateway ${isActive ? 'enabled' : 'disabled'}`,
-        message: `Payment gateway has been ${isActive ? 'enabled' : 'disabled'} successfully`
-      })
+      // Update user with Stripe customer ID
+      await prisma.user.update({
+        where: { id: userId },
+        data: { stripeCustomerId: stripeCustomer.id }
+      });
+
+      logger.info(`Created Stripe customer for user ${userId}: ${stripeCustomer.id}`);
+      return stripeCustomer.id;
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to toggle gateway',
-        message: 'Unable to change payment gateway status'
-      })
-      throw error
+      logger.error(`Failed to ensure Stripe customer for user ${userId}:`, error);
+      throw new Error('Failed to create customer');
     }
   }
 
   // Payment Methods
-  async getPaymentMethods(customerId?: string): Promise<PaymentMethod[]> {
+  async getPaymentMethods(userId: string): Promise<PaymentMethodData[]> {
     try {
-      const params = customerId ? { customerId } : {}
-      const response = await this.api.get('/payments/methods', { params })
-      
-      return response.data.map((method: any) => ({
-        ...method,
-        expiresAt: method.expiresAt ? new Date(method.expiresAt) : undefined,
-        createdAt: new Date(method.createdAt)
-      }))
+      const stripeCustomerId = await this.ensureStripeCustomer(userId);
+      const paymentMethods = await stripeService.getCustomerPaymentMethods(stripeCustomerId);
+
+      // Get default payment method from database
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { defaultPaymentMethodId: true }
+      });
+
+      return paymentMethods.map(pm => ({
+        ...pm,
+        isDefault: pm.id === user?.defaultPaymentMethodId
+      }));
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payment methods',
-        message: 'Unable to retrieve payment methods'
-      })
-      throw error
+      logger.error(`Failed to get payment methods for user ${userId}:`, error);
+      throw new Error('Failed to get payment methods');
     }
   }
 
-  async addPaymentMethod(gateway: string, paymentData: any): Promise<PaymentMethod> {
+  async addPaymentMethod(userId: string, paymentMethodId: string, setAsDefault: boolean = false): Promise<void> {
     try {
-      const response = await this.api.post('/payments/methods', {
-        gateway,
-        paymentData
-      })
+      const stripeCustomerId = await this.ensureStripeCustomer(userId);
+      
+      // Attach payment method to customer
+      await stripeService.attachPaymentMethod(paymentMethodId, stripeCustomerId);
 
-      const paymentMethod = {
-        ...response.data,
-        expiresAt: response.data.expiresAt ? new Date(response.data.expiresAt) : undefined,
-        createdAt: new Date(response.data.createdAt)
+      // Set as default if requested or if it's the first payment method
+      if (setAsDefault) {
+        await this.setDefaultPaymentMethod(userId, paymentMethodId);
+      } else {
+        // Check if user has any payment methods, if not, set this as default
+        const existingMethods = await stripeService.getCustomerPaymentMethods(stripeCustomerId);
+        if (existingMethods.length === 1) {
+          await this.setDefaultPaymentMethod(userId, paymentMethodId);
+        }
       }
 
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Payment method added',
-        message: 'Payment method has been added successfully'
-      })
-
-      return paymentMethod
+      logger.info(`Added payment method ${paymentMethodId} for user ${userId}`);
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to add payment method',
-        message: 'Unable to add payment method'
-      })
-      throw error
+      logger.error(`Failed to add payment method for user ${userId}:`, error);
+      throw new Error('Failed to add payment method');
     }
   }
 
-  async updatePaymentMethod(id: string, updates: Partial<PaymentMethod>): Promise<PaymentMethod> {
+  async removePaymentMethod(userId: string, paymentMethodId: string): Promise<void> {
     try {
-      const response = await this.api.put(`/payments/methods/${id}`, updates)
-      
-      const updatedMethod = {
-        ...response.data,
-        expiresAt: response.data.expiresAt ? new Date(response.data.expiresAt) : undefined,
-        createdAt: new Date(response.data.createdAt)
+      await stripeService.detachPaymentMethod(paymentMethodId);
+
+      // If this was the default payment method, clear it
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { defaultPaymentMethodId: true }
+      });
+
+      if (user?.defaultPaymentMethodId === paymentMethodId) {
+        await prisma.user.update({
+          where: { id: userId },
+          data: { defaultPaymentMethodId: null }
+        });
       }
 
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Payment method updated',
-        message: 'Payment method has been updated successfully'
-      })
-
-      return updatedMethod
+      logger.info(`Removed payment method ${paymentMethodId} for user ${userId}`);
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to update payment method',
-        message: 'Unable to update payment method'
-      })
-      throw error
+      logger.error(`Failed to remove payment method for user ${userId}:`, error);
+      throw new Error('Failed to remove payment method');
     }
   }
 
-  async deletePaymentMethod(id: string): Promise<void> {
+  async setDefaultPaymentMethod(userId: string, paymentMethodId: string): Promise<void> {
     try {
-      await this.api.delete(`/payments/methods/${id}`)
-      
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Payment method deleted',
-        message: 'Payment method has been deleted successfully'
-      })
+      await prisma.user.update({
+        where: { id: userId },
+        data: { defaultPaymentMethodId: paymentMethodId }
+      });
+
+      logger.info(`Set default payment method ${paymentMethodId} for user ${userId}`);
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to delete payment method',
-        message: 'Unable to delete payment method'
-      })
-      throw error
+      logger.error(`Failed to set default payment method for user ${userId}:`, error);
+      throw new Error('Failed to set default payment method');
     }
   }
 
-  async setDefaultPaymentMethod(id: string): Promise<void> {
+  // Subscriptions
+  async createSubscription(data: CreateSubscriptionData): Promise<SubscriptionData> {
     try {
-      await this.api.patch(`/payments/methods/${id}/default`)
+      const stripeCustomerId = await this.ensureStripeCustomer(data.userId);
       
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Default payment method updated',
-        message: 'Default payment method has been updated successfully'
-      })
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to update default payment method',
-        message: 'Unable to set default payment method'
-      })
-      throw error
-    }
-  }
-
-  // Payment Processing
-  async createPaymentIntent(data: {
-    amount: number
-    currency: string
-    gateway: string
-    paymentMethodTypes?: string[]
-    customerId?: string
-    metadata?: Record<string, any>
-  }): Promise<PaymentIntent> {
-    try {
-      const response = await this.api.post('/payments/intents', data)
-      
-      return {
-        ...response.data,
-        createdAt: new Date(response.data.createdAt)
+      // Get plan configuration
+      const planConfig = this.PLAN_CONFIGS[data.priceId];
+      if (!planConfig) {
+        throw new Error('Invalid price ID');
       }
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to create payment intent',
-        message: 'Unable to create payment intent'
-      })
-      throw error
-    }
-  }
 
-  async confirmPaymentIntent(id: string, paymentMethodId?: string): Promise<PaymentIntent> {
-    try {
-      const response = await this.api.post(`/payments/intents/${id}/confirm`, {
-        paymentMethodId
-      })
+      // Create subscription in Stripe
+      const stripeSubscription = await stripeService.createSubscription({
+        customerId: stripeCustomerId,
+        priceId: data.priceId,
+        paymentMethodId: data.paymentMethodId,
+        trialPeriodDays: data.trialPeriodDays,
+        metadata: { userId: data.userId }
+      });
+
+      // Save subscription to database
+      const subscription = await prisma.subscription.create({
+        data: {
+          userId: data.userId,
+          stripeSubscriptionId: stripeSubscription.id,
+          stripePriceId: data.priceId,
+          status: stripeSubscription.status,
+          currentPeriodStart: stripeSubscription.currentPeriodStart,
+          currentPeriodEnd: stripeSubscription.currentPeriodEnd,
+          cancelAtPeriodEnd: stripeSubscription.cancelAtPeriodEnd,
+          trialEnd: stripeSubscription.trialEnd,
+        }
+      });
+
+      // Update user's current plan
+      await prisma.user.update({
+        where: { id: data.userId },
+        data: { 
+          currentPlan: planConfig.name.toLowerCase(),
+          subscriptionId: subscription.id
+        }
+      });
+
+      logger.info(`Created subscription ${subscription.id} for user ${data.userId}`);
 
       return {
-        ...response.data,
-        createdAt: new Date(response.data.createdAt)
-      }
+        id: subscription.id,
+        userId: subscription.userId,
+        stripeSubscriptionId: subscription.stripeSubscriptionId,
+        stripePriceId: subscription.stripePriceId,
+        status: subscription.status,
+        currentPeriodStart: subscription.currentPeriodStart,
+        currentPeriodEnd: subscription.currentPeriodEnd,
+        cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+        trialEnd: subscription.trialEnd,
+        plan: planConfig
+      };
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Payment confirmation failed',
-        message: 'Unable to confirm payment'
-      })
-      throw error
+      logger.error(`Failed to create subscription for user ${data.userId}:`, error);
+      throw new Error('Failed to create subscription');
     }
   }
 
-  async getPayments(filters?: {
-    status?: PaymentStatus
-    gateway?: string
-    customerId?: string
-    startDate?: Date
-    endDate?: Date
-    limit?: number
-    offset?: number
-  }): Promise<{ payments: Payment[], total: number }> {
+  async getSubscriptions(userId: string): Promise<SubscriptionData[]> {
     try {
-      const params = {
-        ...filters,
-        startDate: filters?.startDate?.toISOString(),
-        endDate: filters?.endDate?.toISOString()
-      }
+      const subscriptions = await prisma.subscription.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+      });
 
-      const response = await this.api.get('/payments', { params })
-      
-      return {
-        payments: response.data.payments.map((payment: any) => ({
-          ...payment,
-          createdAt: new Date(payment.createdAt),
-          updatedAt: new Date(payment.updatedAt),
-          completedAt: payment.completedAt ? new Date(payment.completedAt) : undefined
-        })),
-        total: response.data.total
-      }
+      return subscriptions.map(sub => {
+        const planConfig = this.PLAN_CONFIGS[sub.stripePriceId] || {
+          name: 'Unknown',
+          price: 0,
+          interval: 'month'
+        };
+
+        return {
+          id: sub.id,
+          userId: sub.userId,
+          stripeSubscriptionId: sub.stripeSubscriptionId,
+          stripePriceId: sub.stripePriceId,
+          status: sub.status,
+          currentPeriodStart: sub.currentPeriodStart,
+          currentPeriodEnd: sub.currentPeriodEnd,
+          cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+          trialEnd: sub.trialEnd,
+          plan: planConfig
+        };
+      });
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payments',
-        message: 'Unable to retrieve payment list'
-      })
-      throw error
+      logger.error(`Failed to get subscriptions for user ${userId}:`, error);
+      throw new Error('Failed to get subscriptions');
     }
   }
 
-  async getPayment(id: string): Promise<Payment> {
+  async cancelSubscription(userId: string, subscriptionId: string, cancelAtPeriodEnd: boolean = true): Promise<SubscriptionData> {
     try {
-      const response = await this.api.get(`/payments/${id}`)
-      
-      return {
-        ...response.data,
-        createdAt: new Date(response.data.createdAt),
-        updatedAt: new Date(response.data.updatedAt),
-        completedAt: response.data.completedAt ? new Date(response.data.completedAt) : undefined
-      }
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payment',
-        message: 'Unable to retrieve payment details'
-      })
-      throw error
-    }
-  }
+      // Get subscription from database
+      const subscription = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, userId }
+      });
 
-  // Refunds
-  async createRefund(paymentId: string, data: {
-    amount?: number
-    reason: string
-    metadata?: Record<string, any>
-  }): Promise<Refund> {
-    try {
-      const response = await this.api.post(`/payments/${paymentId}/refunds`, data)
-      
-      const refund = {
-        ...response.data,
-        createdAt: new Date(response.data.createdAt),
-        updatedAt: new Date(response.data.updatedAt)
+      if (!subscription) {
+        throw new Error('Subscription not found');
       }
 
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Refund created',
-        message: 'Refund has been processed successfully'
-      })
-
-      return refund
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Refund failed',
-        message: 'Unable to process refund'
-      })
-      throw error
-    }
-  }
-
-  async getRefunds(paymentId?: string): Promise<Refund[]> {
-    try {
-      const url = paymentId ? `/payments/${paymentId}/refunds` : '/refunds'
-      const response = await this.api.get(url)
-      
-      return response.data.map((refund: any) => ({
-        ...refund,
-        createdAt: new Date(refund.createdAt),
-        updatedAt: new Date(refund.updatedAt)
-      }))
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load refunds',
-        message: 'Unable to retrieve refund list'
-      })
-      throw error
-    }
-  }
-
-  // Subscription Management
-  async getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
-    try {
-      const response = await this.api.get('/payments/plans')
-      
-      return response.data.map((plan: any) => ({
-        ...plan,
-        createdAt: new Date(plan.createdAt),
-        updatedAt: new Date(plan.updatedAt)
-      }))
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load subscription plans',
-        message: 'Unable to retrieve subscription plans'
-      })
-      throw error
-    }
-  }
-
-  async createSubscription(data: {
-    customerId: string
-    planId: string
-    paymentMethodId?: string
-    trialPeriodDays?: number
-    metadata?: Record<string, any>
-  }): Promise<Subscription> {
-    try {
-      const response = await this.api.post('/payments/subscriptions', data)
-      
-      const subscription = {
-        ...response.data,
-        currentPeriodStart: new Date(response.data.currentPeriodStart),
-        currentPeriodEnd: new Date(response.data.currentPeriodEnd),
-        canceledAt: response.data.canceledAt ? new Date(response.data.canceledAt) : undefined,
-        trialStart: response.data.trialStart ? new Date(response.data.trialStart) : undefined,
-        trialEnd: response.data.trialEnd ? new Date(response.data.trialEnd) : undefined,
-        createdAt: new Date(response.data.createdAt),
-        updatedAt: new Date(response.data.updatedAt)
-      }
-
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Subscription created',
-        message: 'Subscription has been created successfully'
-      })
-
-      return subscription
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to create subscription',
-        message: 'Unable to create subscription'
-      })
-      throw error
-    }
-  }
-
-  async updateSubscription(id: string, updates: {
-    planId?: string
-    paymentMethodId?: string
-    cancelAtPeriodEnd?: boolean
-    metadata?: Record<string, any>
-  }): Promise<Subscription> {
-    try {
-      const response = await this.api.put(`/payments/subscriptions/${id}`, updates)
-      
-      const subscription = {
-        ...response.data,
-        currentPeriodStart: new Date(response.data.currentPeriodStart),
-        currentPeriodEnd: new Date(response.data.currentPeriodEnd),
-        canceledAt: response.data.canceledAt ? new Date(response.data.canceledAt) : undefined,
-        trialStart: response.data.trialStart ? new Date(response.data.trialStart) : undefined,
-        trialEnd: response.data.trialEnd ? new Date(response.data.trialEnd) : undefined,
-        createdAt: new Date(response.data.createdAt),
-        updatedAt: new Date(response.data.updatedAt)
-      }
-
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Subscription updated',
-        message: 'Subscription has been updated successfully'
-      })
-
-      return subscription
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to update subscription',
-        message: 'Unable to update subscription'
-      })
-      throw error
-    }
-  }
-
-  async cancelSubscription(id: string, cancelAtPeriodEnd: boolean = true): Promise<Subscription> {
-    try {
-      const response = await this.api.post(`/payments/subscriptions/${id}/cancel`, {
+      // Cancel in Stripe
+      const stripeSubscription = await stripeService.cancelSubscription(
+        subscription.stripeSubscriptionId,
         cancelAtPeriodEnd
-      })
-      
-      const subscription = {
-        ...response.data,
-        currentPeriodStart: new Date(response.data.currentPeriodStart),
-        currentPeriodEnd: new Date(response.data.currentPeriodEnd),
-        canceledAt: response.data.canceledAt ? new Date(response.data.canceledAt) : undefined,
-        trialStart: response.data.trialStart ? new Date(response.data.trialStart) : undefined,
-        trialEnd: response.data.trialEnd ? new Date(response.data.trialEnd) : undefined,
-        createdAt: new Date(response.data.createdAt),
-        updatedAt: new Date(response.data.updatedAt)
+      );
+
+      // Update database
+      const updatedSubscription = await prisma.subscription.update({
+        where: { id: subscriptionId },
+        data: {
+          status: stripeSubscription.status,
+          cancelAtPeriodEnd: stripeSubscription.cancelAtPeriodEnd,
+          canceledAt: cancelAtPeriodEnd ? null : new Date()
+        }
+      });
+
+      // If immediate cancellation, update user's plan
+      if (!cancelAtPeriodEnd) {
+        await prisma.user.update({
+          where: { id: userId },
+          data: { 
+            currentPlan: 'free',
+            subscriptionId: null
+          }
+        });
       }
 
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Subscription canceled',
-        message: cancelAtPeriodEnd 
-          ? 'Subscription will be canceled at the end of the current period'
-          : 'Subscription has been canceled immediately'
-      })
+      const planConfig = this.PLAN_CONFIGS[subscription.stripePriceId] || {
+        name: 'Unknown',
+        price: 0,
+        interval: 'month'
+      };
 
-      return subscription
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to cancel subscription',
-        message: 'Unable to cancel subscription'
-      })
-      throw error
-    }
-  }
+      logger.info(`Canceled subscription ${subscriptionId} for user ${userId}`);
 
-  // Analytics and Reporting
-  async getPaymentAnalytics(filters?: {
-    startDate?: Date
-    endDate?: Date
-    gateway?: string
-  }): Promise<PaymentAnalytics> {
-    try {
-      const params = {
-        ...filters,
-        startDate: filters?.startDate?.toISOString(),
-        endDate: filters?.endDate?.toISOString()
-      }
-
-      const response = await this.api.get('/payments/analytics', { params })
-      return response.data
-    } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load payment analytics',
-        message: 'Unable to retrieve payment analytics'
-      })
-      throw error
-    }
-  }
-
-  // Webhook Management
-  async getWebhookEvents(filters?: {
-    gateway?: string
-    type?: string
-    processed?: boolean
-    limit?: number
-    offset?: number
-  }): Promise<{ events: WebhookEvent[], total: number }> {
-    try {
-      const response = await this.api.get('/payments/webhooks', { params: filters })
-      
       return {
-        events: response.data.events.map((event: any) => ({
-          ...event,
-          processedAt: event.processedAt ? new Date(event.processedAt) : undefined,
-          createdAt: new Date(event.createdAt)
-        })),
-        total: response.data.total
-      }
+        id: updatedSubscription.id,
+        userId: updatedSubscription.userId,
+        stripeSubscriptionId: updatedSubscription.stripeSubscriptionId,
+        stripePriceId: updatedSubscription.stripePriceId,
+        status: updatedSubscription.status,
+        currentPeriodStart: updatedSubscription.currentPeriodStart,
+        currentPeriodEnd: updatedSubscription.currentPeriodEnd,
+        cancelAtPeriodEnd: updatedSubscription.cancelAtPeriodEnd,
+        trialEnd: updatedSubscription.trialEnd,
+        plan: planConfig
+      };
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to load webhook events',
-        message: 'Unable to retrieve webhook events'
-      })
-      throw error
+      logger.error(`Failed to cancel subscription ${subscriptionId} for user ${userId}:`, error);
+      throw new Error('Failed to cancel subscription');
     }
   }
 
-  async retryWebhookEvent(id: string): Promise<void> {
+  // Payment Gateway Management
+  getAvailablePaymentGateways(): PaymentGatewayInfo[] {
+    return this.PAYMENT_GATEWAYS.filter(gateway => gateway.isActive);
+  }
+
+  getPaymentGateway(type: 'stripe' | 'fawry' | 'paymob'): PaymentGatewayInfo | null {
+    return this.PAYMENT_GATEWAYS.find(gateway => gateway.type === type && gateway.isActive) || null;
+  }
+
+  getBestPaymentGateway(currency: string, country: string): PaymentGatewayInfo | null {
+    const availableGateways = this.getAvailablePaymentGateways();
+    
+    // Find gateways that support the currency and country
+    const compatibleGateways = availableGateways.filter(gateway => 
+      gateway.supportedCurrencies.includes(currency) && 
+      gateway.supportedCountries.includes(country)
+    );
+
+    if (compatibleGateways.length === 0) {
+      return availableGateways[0] || null; // Fallback to first available
+    }
+
+    // Return the one with lowest fees
+    return compatibleGateways.reduce((best, current) => {
+      const bestTotal = best.fees.percentage + best.fees.fixedAmount;
+      const currentTotal = current.fees.percentage + current.fees.fixedAmount;
+      return currentTotal < bestTotal ? current : best;
+    });
+  }
+
+  // Payments
+  async processPayment(data: ProcessPaymentData): Promise<PaymentData> {
     try {
-      await this.api.post(`/payments/webhooks/${id}/retry`)
-      
-      this.notificationStore.addNotification({
-        type: 'success',
-        title: 'Webhook event retried',
-        message: 'Webhook event has been queued for retry'
-      })
+      let paymentResult: any;
+      let gatewayPaymentId: string;
+
+      switch (data.gateway) {
+        case 'stripe':
+          const stripeCustomerId = await this.ensureStripeCustomer(data.userId);
+          const paymentIntent = await stripeService.createPaymentIntent({
+            amount: data.amount,
+            currency: data.currency,
+            customerId: stripeCustomerId,
+            paymentMethodId: data.paymentMethodId,
+            metadata: {
+              userId: data.userId,
+              description: data.description,
+              ...data.metadata
+            }
+          });
+          paymentResult = paymentIntent;
+          gatewayPaymentId = paymentIntent.id;
+          break;
+
+        case 'fawry':
+          if (!data.customerData) {
+            throw new Error('Customer data is required for Fawry payments');
+          }
+          const fawryPayment = await fawryService.createPayment({
+            merchantRefNum: `${data.userId}-${Date.now()}`,
+            customerMobile: data.customerData.phone || '',
+            customerEmail: data.customerData.email,
+            customerName: data.customerData.name || '',
+            amount: data.amount,
+            currencyCode: data.currency,
+            description: data.description,
+            chargeItems: [{
+              itemId: 'service',
+              description: data.description,
+              price: data.amount,
+              quantity: 1
+            }]
+          });
+          paymentResult = fawryPayment;
+          gatewayPaymentId = fawryPayment.referenceNumber;
+          break;
+
+        case 'paymob':
+          if (!data.customerData) {
+            throw new Error('Customer data is required for Paymob payments');
+          }
+          const paymobOrder = await paymobService.createOrder({
+            amount_cents: data.amount * 100, // Convert to cents
+            currency: data.currency,
+            merchant_order_id: `${data.userId}-${Date.now()}`,
+            items: [{
+              name: data.description,
+              amount_cents: data.amount * 100,
+              description: data.description,
+              quantity: 1
+            }]
+          });
+          
+          const paymentKey = await paymobService.generatePaymentKey({
+            order_id: paymobOrder.id,
+            amount_cents: data.amount * 100,
+            currency: data.currency,
+            billing_data: {
+              email: data.customerData.email,
+              first_name: data.customerData.name?.split(' ')[0] || '',
+              last_name: data.customerData.name?.split(' ').slice(1).join(' ') || '',
+              phone_number: data.customerData.phone || '',
+              city: data.customerData.address?.city || '',
+              country: data.customerData.address?.country || '',
+              street: data.customerData.address?.street || '',
+              postal_code: data.customerData.address?.postalCode || ''
+            }
+          });
+          
+          paymentResult = { order: paymobOrder, paymentKey };
+          gatewayPaymentId = paymobOrder.id.toString();
+          break;
+
+        default:
+          throw new Error(`Unsupported payment gateway: ${data.gateway}`);
+      }
+
+      // Save payment to database
+      const payment = await prisma.payment.create({
+        data: {
+          userId: data.userId,
+          amount: data.amount,
+          currency: data.currency,
+          status: paymentResult.status || 'pending',
+          stripePaymentIntentId: data.gateway === 'stripe' ? gatewayPaymentId : null,
+          description: data.description,
+        }
+      });
+
+      logger.info(`Created ${data.gateway} payment ${payment.id} for user ${data.userId}`);
+
+      return {
+        id: payment.id,
+        userId: payment.userId,
+        amount: payment.amount,
+        currency: payment.currency,
+        status: payment.status,
+        stripePaymentIntentId: payment.stripePaymentIntentId,
+        description: payment.description,
+        createdAt: payment.createdAt,
+        gatewayData: paymentResult
+      };
     } catch (error) {
-      this.notificationStore.addNotification({
-        type: 'error',
-        title: 'Failed to retry webhook event',
-        message: 'Unable to retry webhook event'
-      })
-      throw error
+      logger.error(`Failed to process ${data.gateway} payment for user ${data.userId}:`, error);
+      throw new Error(`Failed to process ${data.gateway} payment`);
     }
   }
 
-  // Utility Methods
-  formatAmount(amount: number, currency: string): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency.toUpperCase()
-    }).format(amount / 100) // Assuming amounts are in cents
-  }
+  async getPaymentHistory(userId: string, limit: number = 10, offset: number = 0): Promise<{ payments: PaymentData[], total: number }> {
+    try {
+      const [payments, total] = await Promise.all([
+        prisma.payment.findMany({
+          where: { userId },
+          orderBy: { createdAt: 'desc' },
+          take: limit,
+          skip: offset
+        }),
+        prisma.payment.count({ where: { userId } })
+      ]);
 
-  getPaymentStatusColor(status: PaymentStatus): string {
-    switch (status) {
-      case 'completed': return 'success'
-      case 'pending': case 'processing': return 'warning'
-      case 'failed': case 'cancelled': return 'danger'
-      case 'refunded': case 'partially_refunded': return 'info'
-      default: return 'secondary'
+      return {
+        payments: payments.map(payment => ({
+          id: payment.id,
+          userId: payment.userId,
+          amount: payment.amount,
+          currency: payment.currency,
+          status: payment.status,
+          stripePaymentIntentId: payment.stripePaymentIntentId,
+          description: payment.description,
+          createdAt: payment.createdAt
+        })),
+        total
+      };
+    } catch (error) {
+      logger.error(`Failed to get payment history for user ${userId}:`, error);
+      throw new Error('Failed to get payment history');
     }
   }
 
-  getPaymentStatusIcon(status: PaymentStatus): string {
-    switch (status) {
-      case 'completed': return 'fas fa-check-circle'
-      case 'pending': return 'fas fa-clock'
-      case 'processing': return 'fas fa-spinner'
-      case 'failed': return 'fas fa-times-circle'
-      case 'cancelled': return 'fas fa-ban'
-      case 'refunded': return 'fas fa-undo'
-      case 'partially_refunded': return 'fas fa-undo-alt'
-      default: return 'fas fa-question-circle'
+  // Utility methods
+  getPlanConfig(priceId: string) {
+    return this.PLAN_CONFIGS[priceId] || null;
+  }
+
+  getAllPlans() {
+    return Object.entries(this.PLAN_CONFIGS).map(([priceId, config]) => ({
+      priceId,
+      ...config
+    }));
+  }
+
+  async updatePaymentStatus(paymentIntentId: string, status: string): Promise<void> {
+    try {
+      await prisma.payment.updateMany({
+        where: { stripePaymentIntentId: paymentIntentId },
+        data: { status }
+      });
+
+      logger.info(`Updated payment status for ${paymentIntentId}: ${status}`);
+    } catch (error) {
+      logger.error(`Failed to update payment status for ${paymentIntentId}:`, error);
     }
   }
 
-  getGatewayLogo(gateway: string): string {
-    switch (gateway.toLowerCase()) {
-      case 'stripe': return '/images/gateways/stripe.png'
-      case 'paypal': return '/images/gateways/paypal.png'
-      case 'fawry': return '/images/gateways/fawry.png'
-      case 'paymob': return '/images/gateways/paymob.png'
-      default: return '/images/gateways/default.png'
+  async updateSubscriptionStatus(stripeSubscriptionId: string, status: string, data?: any): Promise<void> {
+    try {
+      const updateData: any = { status };
+      
+      if (data?.current_period_start) {
+        updateData.currentPeriodStart = new Date(data.current_period_start * 1000);
+      }
+      if (data?.current_period_end) {
+        updateData.currentPeriodEnd = new Date(data.current_period_end * 1000);
+      }
+      if (data?.cancel_at_period_end !== undefined) {
+        updateData.cancelAtPeriodEnd = data.cancel_at_period_end;
+      }
+      if (data?.trial_end) {
+        updateData.trialEnd = new Date(data.trial_end * 1000);
+      }
+
+      await prisma.subscription.updateMany({
+        where: { stripeSubscriptionId },
+        data: updateData
+      });
+
+      logger.info(`Updated subscription status for ${stripeSubscriptionId}: ${status}`);
+    } catch (error) {
+      logger.error(`Failed to update subscription status for ${stripeSubscriptionId}:`, error);
     }
   }
 }
 
-// Create singleton instance
-export const paymentService = new PaymentService()
-
-// Composable for Vue components
-export function usePayment() {
-  return {
-    paymentService,
-    formatAmount: paymentService.formatAmount.bind(paymentService),
-    getPaymentStatusColor: paymentService.getPaymentStatusColor.bind(paymentService),
-    getPaymentStatusIcon: paymentService.getPaymentStatusIcon.bind(paymentService),
-    getGatewayLogo: paymentService.getGatewayLogo.bind(paymentService)
-  }
-}
-
-
+export const paymentService = new PaymentService();
+export default paymentService;
