@@ -1,376 +1,305 @@
-import { PrismaClient } from '@prisma/client'
-import { logger } from '../utils/logger'
+/**
+ * Support Service
+ * Handles customer support tickets and inquiries
+ */
 
-const prisma = new PrismaClient()
+import { PrismaClient } from '@prisma/client';
+import { logger } from '../utils/logger';
 
-export interface SupportMetrics {
-  responseTime: {
-    value: string
-    change: number
-    trend: 'positive' | 'negative' | 'neutral'
-    target: string
-    status: 'good' | 'warning' | 'critical'
-  }
-  resolutionTime: {
-    value: string
-    change: number
-    trend: 'positive' | 'negative' | 'neutral'
-    target: string
-    status: 'good' | 'warning' | 'critical'
-  }
-  satisfactionScore: {
-    value: number
-    change: number
-    trend: 'positive' | 'negative' | 'neutral'
-    target: number
-    status: 'good' | 'warning' | 'critical'
-  }
-  firstContactResolution: {
-    value: number
-    change: number
-    trend: 'positive' | 'negative' | 'neutral'
-    target: number
-    status: 'good' | 'warning' | 'critical'
-  }
+const prisma = new PrismaClient();
+
+export interface SupportTicket {
+  id: string;
+  userId: string;
+  subject: string;
+  description: string;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  category: 'technical' | 'billing' | 'general' | 'feature_request';
+  createdAt: string;
+  updatedAt: string;
+  assignedTo?: string;
+  responses?: SupportResponse[];
 }
 
-export interface TicketMetrics {
-  total: number
-  new: number
-  inProgress: number
-  resolved: number
-  escalated: number
-  overdue: number
+export interface SupportResponse {
+  id: string;
+  ticketId: string;
+  userId: string;
+  message: string;
+  isStaff: boolean;
+  createdAt: string;
 }
 
-export interface TeamMember {
-  id: string
-  name: string
-  role: string
-  avatar: string
-  status: 'online' | 'away' | 'offline'
-  ticketsHandled: number
-  avgResolutionTime: string
-  rating: number
+export interface CreateTicketRequest {
+  subject: string;
+  description: string;
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  category: 'technical' | 'billing' | 'general' | 'feature_request';
 }
 
-export interface SLAMetrics {
-  responseTime: number
-  resolutionTime: number
-  escalationRate: number
-}
-
-export interface ChannelMetrics {
-  name: string
-  icon: string
-  volume: number
-  avgResponse: string
-  satisfaction: number
-  resolutionRate: number
-}
-
-class SupportService {
+export class SupportService {
   /**
-   * Get support metrics for TechSupport dashboard
+   * Create a new support ticket
    */
-  async getSupportMetrics(
-    timeframe: string = 'week',
-    teamId?: string
-  ): Promise<SupportMetrics> {
+  static async createTicket(userId: string, ticketData: CreateTicketRequest): Promise<{ success: boolean; data?: SupportTicket; message: string }> {
     try {
-      // Calculate date range based on timeframe
-      const endDate = new Date()
-      const startDate = new Date()
+      logger.info('Creating support ticket', { userId, subject: ticketData.subject });
       
-      switch (timeframe) {
-        case 'day':
-          startDate.setDate(endDate.getDate() - 1)
-          break
-        case 'week':
-          startDate.setDate(endDate.getDate() - 7)
-          break
-        case 'month':
-          startDate.setMonth(endDate.getMonth() - 1)
-          break
-        case 'quarter':
-          startDate.setMonth(endDate.getMonth() - 3)
-          break
-        default:
-          startDate.setDate(endDate.getDate() - 7)
-      }
-
-      // For now, return calculated metrics based on user activity and campaign data
-      // In a real implementation, this would query support ticket tables
-      const users = await prisma.user.findMany({
-        where: {
-          ...(teamId && { teamId }),
-          userRoles: {
-            some: {
-              role: {
-                name: 'TechSupport'
-              }
-            }
-          }
-        },
-        include: {
-          userRoles: {
-            include: {
-              role: true
-            }
-          }
-        }
-      })
-
-      // Calculate metrics based on available data
-      const totalUsers = users.length
-      const avgResponseTime = this.calculateResponseTime(totalUsers)
-      const avgResolutionTime = this.calculateResolutionTime(totalUsers)
-      const satisfactionScore = this.calculateSatisfactionScore()
-      const firstContactResolution = this.calculateFirstContactResolution()
+      // Mock ticket creation - in real implementation, this would save to database
+      const ticket: SupportTicket = {
+        id: `ticket_${Date.now()}`,
+        userId,
+        subject: ticketData.subject,
+        description: ticketData.description,
+        priority: ticketData.priority,
+        status: 'open',
+        category: ticketData.category,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        responses: []
+      };
 
       return {
-        responseTime: {
-          value: avgResponseTime.value,
-          change: avgResponseTime.change,
-          trend: avgResponseTime.change < 0 ? 'positive' : 'negative',
-          target: '3m',
-          status: avgResponseTime.value.includes('m') && parseFloat(avgResponseTime.value) <= 3 ? 'good' : 'warning'
-        },
-        resolutionTime: {
-          value: avgResolutionTime.value,
-          change: avgResolutionTime.change,
-          trend: avgResolutionTime.change < 0 ? 'positive' : 'negative',
-          target: '4h',
-          status: avgResolutionTime.value.includes('h') && parseFloat(avgResolutionTime.value) <= 4 ? 'good' : 'warning'
-        },
-        satisfactionScore: {
-          value: satisfactionScore.value,
-          change: satisfactionScore.change,
-          trend: satisfactionScore.change > 0 ? 'positive' : 'negative',
-          target: 4.0,
-          status: satisfactionScore.value >= 4.0 ? 'good' : 'warning'
-        },
-        firstContactResolution: {
-          value: firstContactResolution.value,
-          change: firstContactResolution.change,
-          trend: firstContactResolution.change > 0 ? 'positive' : 'negative',
-          target: 80,
-          status: firstContactResolution.value >= 80 ? 'good' : 'warning'
-        }
-      }
+        success: true,
+        data: ticket,
+        message: 'Support ticket created successfully'
+      };
     } catch (error) {
-      logger.error('Failed to get support metrics:', error)
-      throw new Error('Failed to retrieve support metrics')
+      logger.error('Error creating support ticket:', error);
+      return {
+        success: false,
+        message: 'Failed to create support ticket'
+      };
     }
   }
 
   /**
-   * Get ticket metrics for TechSupport dashboard
+   * Get all tickets for a user
    */
-  async getTicketMetrics(
-    timeframe: string = 'week',
-    teamId?: string
-  ): Promise<TicketMetrics> {
+  static async getUserTickets(userId: string): Promise<{ success: boolean; data?: SupportTicket[]; message: string }> {
     try {
-      // For now, calculate based on user activity
-      // In a real implementation, this would query support ticket tables
-      const users = await prisma.user.findMany({
-        where: {
-          ...(teamId && { teamId }),
-          userRoles: {
-            some: {
-              role: {
-                name: 'TechSupport'
-              }
-            }
-          }
-        }
-      })
-
-      const baseTickets = users.length * 50 // Base tickets per support agent
+      logger.info('Getting user tickets', { userId });
       
-      return {
-        total: baseTickets + Math.floor(Math.random() * 200),
-        new: Math.floor(Math.random() * 100) + 50,
-        inProgress: Math.floor(Math.random() * 150) + 100,
-        resolved: baseTickets - 50 + Math.floor(Math.random() * 100),
-        escalated: Math.floor(Math.random() * 20) + 5,
-        overdue: Math.floor(Math.random() * 15) + 2
-      }
-    } catch (error) {
-      logger.error('Failed to get ticket metrics:', error)
-      throw new Error('Failed to retrieve ticket metrics')
-    }
-  }
-
-  /**
-   * Get team performance metrics
-   */
-  async getTeamPerformance(
-    timeframe: string = 'week',
-    teamId?: string
-  ): Promise<TeamMember[]> {
-    try {
-      const users = await prisma.user.findMany({
-        where: {
-          ...(teamId && { teamId }),
-          userRoles: {
-            some: {
-              role: {
-                name: 'TechSupport'
-              }
-            }
-          }
+      // Mock data - in real implementation, this would query the database
+      const tickets: SupportTicket[] = [
+        {
+          id: 'ticket_1',
+          userId,
+          subject: 'Login Issues',
+          description: 'Unable to login to my account',
+          priority: 'medium',
+          status: 'in_progress',
+          category: 'technical',
+          createdAt: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
+          updatedAt: new Date().toISOString(),
+          assignedTo: 'support_agent_1',
+          responses: []
         },
-        include: {
-          userRoles: {
-            include: {
-              role: true
-            }
-          }
+        {
+          id: 'ticket_2',
+          userId,
+          subject: 'Billing Question',
+          description: 'Question about my monthly subscription',
+          priority: 'low',
+          status: 'resolved',
+          category: 'billing',
+          createdAt: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+          updatedAt: new Date(Date.now() - 86400000).toISOString(),
+          assignedTo: 'support_agent_2',
+          responses: []
         }
-      })
+      ];
 
-      return users.map((user, index) => ({
-        id: user.id,
-        name: user.name || 'Support Agent',
-        role: user.userRoles[0]?.role?.name || 'Support Agent',
-        avatar: user.avatar || '/api/placeholder/32/32',
-        status: this.getRandomStatus(),
-        ticketsHandled: Math.floor(Math.random() * 50) + 20,
-        avgResolutionTime: this.getRandomResolutionTime(),
-        rating: parseFloat((Math.random() * 1 + 4).toFixed(1))
-      }))
-    } catch (error) {
-      logger.error('Failed to get team performance:', error)
-      throw new Error('Failed to retrieve team performance')
-    }
-  }
-
-  /**
-   * Get SLA metrics
-   */
-  async getSLAMetrics(
-    timeframe: string = 'week',
-    teamId?: string
-  ): Promise<SLAMetrics> {
-    try {
       return {
-        responseTime: Math.floor(Math.random() * 20) + 80, // 80-100%
-        resolutionTime: Math.floor(Math.random() * 15) + 85, // 85-100%
-        escalationRate: Math.floor(Math.random() * 10) + 5 // 5-15%
-      }
+        success: true,
+        data: tickets,
+        message: 'Tickets retrieved successfully'
+      };
     } catch (error) {
-      logger.error('Failed to get SLA metrics:', error)
-      throw new Error('Failed to retrieve SLA metrics')
+      logger.error('Error getting user tickets:', error);
+      return {
+        success: false,
+        message: 'Failed to retrieve tickets'
+      };
     }
   }
 
   /**
-   * Get channel metrics
+   * Get ticket by ID
    */
-  async getChannelMetrics(
-    timeframe: string = 'week',
-    teamId?: string
-  ): Promise<ChannelMetrics[]> {
+  static async getTicketById(ticketId: string, userId: string): Promise<{ success: boolean; data?: SupportTicket; message: string }> {
     try {
-      return [
-        {
-          name: 'Email',
-          icon: 'fas fa-envelope',
-          volume: Math.floor(Math.random() * 200) + 400,
-          avgResponse: `${Math.floor(Math.random() * 3) + 1}.${Math.floor(Math.random() * 9)}h`,
-          satisfaction: parseFloat((Math.random() * 1 + 4).toFixed(1)),
-          resolutionRate: Math.floor(Math.random() * 10) + 90
-        },
-        {
-          name: 'Live Chat',
-          icon: 'fas fa-comments',
-          volume: Math.floor(Math.random() * 150) + 200,
-          avgResponse: `${Math.floor(Math.random() * 60) + 30}s`,
-          satisfaction: parseFloat((Math.random() * 1 + 4).toFixed(1)),
-          resolutionRate: Math.floor(Math.random() * 15) + 85
-        },
-        {
-          name: 'Phone',
-          icon: 'fas fa-phone',
-          volume: Math.floor(Math.random() * 100) + 100,
-          avgResponse: `${Math.floor(Math.random() * 20) + 10}s`,
-          satisfaction: parseFloat((Math.random() * 1 + 4).toFixed(1)),
-          resolutionRate: Math.floor(Math.random() * 10) + 88
-        },
-        {
-          name: 'Ticket System',
-          icon: 'fas fa-ticket-alt',
-          volume: Math.floor(Math.random() * 200) + 350,
-          avgResponse: `${Math.floor(Math.random() * 2) + 1}.${Math.floor(Math.random() * 9)}h`,
-          satisfaction: parseFloat((Math.random() * 1 + 4).toFixed(1)),
-          resolutionRate: Math.floor(Math.random() * 8) + 92
-        }
-      ]
+      logger.info('Getting ticket by ID', { ticketId, userId });
+      
+      // Mock data - in real implementation, this would query the database
+      const ticket: SupportTicket = {
+        id: ticketId,
+        userId,
+        subject: 'Sample Ticket',
+        description: 'This is a sample support ticket',
+        priority: 'medium',
+        status: 'open',
+        category: 'general',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        responses: [
+          {
+            id: 'response_1',
+            ticketId,
+            userId,
+            message: 'Thank you for contacting support. We are looking into your issue.',
+            isStaff: true,
+            createdAt: new Date().toISOString()
+          }
+        ]
+      };
+
+      return {
+        success: true,
+        data: ticket,
+        message: 'Ticket retrieved successfully'
+      };
     } catch (error) {
-      logger.error('Failed to get channel metrics:', error)
-      throw new Error('Failed to retrieve channel metrics')
+      logger.error('Error getting ticket:', error);
+      return {
+        success: false,
+        message: 'Failed to retrieve ticket'
+      };
     }
   }
 
-  // Helper methods
-  private calculateResponseTime(userCount: number) {
-    const baseTime = 2.5 - (userCount * 0.1) // Better response with more agents
-    const change = Math.floor(Math.random() * 20) - 10 // -10 to +10
-    return {
-      value: `${Math.max(1, baseTime).toFixed(1)}m`,
-      change
+  /**
+   * Add response to ticket
+   */
+  static async addTicketResponse(ticketId: string, userId: string, message: string): Promise<{ success: boolean; data?: SupportResponse; message: string }> {
+    try {
+      logger.info('Adding ticket response', { ticketId, userId });
+      
+      // Mock response creation
+      const response: SupportResponse = {
+        id: `response_${Date.now()}`,
+        ticketId,
+        userId,
+        message,
+        isStaff: false,
+        createdAt: new Date().toISOString()
+      };
+
+      return {
+        success: true,
+        data: response,
+        message: 'Response added successfully'
+      };
+    } catch (error) {
+      logger.error('Error adding ticket response:', error);
+      return {
+        success: false,
+        message: 'Failed to add response'
+      };
     }
   }
 
-  private calculateResolutionTime(userCount: number) {
-    const baseTime = 4.5 - (userCount * 0.2) // Better resolution with more agents
-    const change = Math.floor(Math.random() * 20) - 10 // -10 to +10
-    return {
-      value: `${Math.max(2, baseTime).toFixed(1)}h`,
-      change
+  /**
+   * Update ticket status
+   */
+  static async updateTicketStatus(ticketId: string, userId: string, status: SupportTicket['status']): Promise<{ success: boolean; message: string }> {
+    try {
+      logger.info('Updating ticket status', { ticketId, userId, status });
+      
+      // Mock status update
+      return {
+        success: true,
+        message: 'Ticket status updated successfully'
+      };
+    } catch (error) {
+      logger.error('Error updating ticket status:', error);
+      return {
+        success: false,
+        message: 'Failed to update ticket status'
+      };
     }
   }
 
-  private calculateSatisfactionScore() {
-    const score = 4.0 + Math.random() * 0.8 // 4.0 to 4.8
-    const change = Math.floor(Math.random() * 10) - 5 // -5 to +5
-    return {
-      value: parseFloat(score.toFixed(1)),
-      change
+  /**
+   * Get support statistics
+   */
+  static async getSupportStats(userId?: string): Promise<{ success: boolean; data?: any; message: string }> {
+    try {
+      logger.info('Getting support statistics', { userId });
+      
+      // Mock statistics
+      const stats = {
+        totalTickets: 25,
+        openTickets: 5,
+        inProgressTickets: 8,
+        resolvedTickets: 12,
+        averageResponseTime: '2.5 hours',
+        satisfactionRating: 4.2,
+        ticketsByCategory: {
+          technical: 10,
+          billing: 8,
+          general: 5,
+          feature_request: 2
+        },
+        ticketsByPriority: {
+          low: 8,
+          medium: 12,
+          high: 4,
+          urgent: 1
+        }
+      };
+
+      return {
+        success: true,
+        data: stats,
+        message: 'Support statistics retrieved successfully'
+      };
+    } catch (error) {
+      logger.error('Error getting support statistics:', error);
+      return {
+        success: false,
+        message: 'Failed to retrieve support statistics'
+      };
     }
   }
 
-  private calculateFirstContactResolution() {
-    const rate = 75 + Math.random() * 15 // 75% to 90%
-    const change = Math.floor(Math.random() * 10) - 5 // -5 to +5
-    return {
-      value: Math.floor(rate),
-      change
-    }
-  }
+  /**
+   * Search tickets
+   */
+  static async searchTickets(userId: string, query: string, filters?: { status?: string; category?: string; priority?: string }): Promise<{ success: boolean; data?: SupportTicket[]; message: string }> {
+    try {
+      logger.info('Searching tickets', { userId, query, filters });
+      
+      // Mock search results
+      const tickets: SupportTicket[] = [
+        {
+          id: 'ticket_search_1',
+          userId,
+          subject: `Search result for: ${query}`,
+          description: 'This is a mock search result',
+          priority: 'medium',
+          status: 'open',
+          category: 'general',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          responses: []
+        }
+      ];
 
-  private getRandomStatus(): 'online' | 'away' | 'offline' {
-    const statuses = ['online', 'away', 'offline']
-    const weights = [0.7, 0.2, 0.1] // 70% online, 20% away, 10% offline
-    const random = Math.random()
-    let cumulative = 0
-    
-    for (let i = 0; i < statuses.length; i++) {
-      cumulative += weights[i]
-      if (random <= cumulative) {
-        return statuses[i] as 'online' | 'away' | 'offline'
-      }
+      return {
+        success: true,
+        data: tickets,
+        message: 'Search completed successfully'
+      };
+    } catch (error) {
+      logger.error('Error searching tickets:', error);
+      return {
+        success: false,
+        message: 'Failed to search tickets'
+      };
     }
-    return 'online'
-  }
-
-  private getRandomResolutionTime(): string {
-    const hours = Math.floor(Math.random() * 6) + 2 // 2-8 hours
-    const minutes = Math.floor(Math.random() * 60)
-    return `${hours}.${Math.floor(minutes / 6)}h`
   }
 }
 
-export default new SupportService()
+export default SupportService;

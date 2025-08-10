@@ -1,612 +1,368 @@
-import axios, { AxiosInstance } from 'axios';
-import { logger } from '../../utils/logger';
-import { config } from '../../config/index';
+import { logger } from '../../utils/logger.js';
 
-/**
- * TikTok Ads API Service
- * Handles TikTok for Business API integration
- */
-
-export interface TikTokAdAccount {
+export interface TikTokAdvertiser {
   advertiser_id: string;
   advertiser_name: string;
-  status: 'ENABLE' | 'DISABLE';
+  status: string;
   currency: string;
   timezone: string;
-  balance: number;
 }
 
 export interface TikTokCampaign {
   campaign_id: string;
   campaign_name: string;
-  objective_type: 'REACH' | 'TRAFFIC' | 'APP_INSTALL' | 'VIDEO_VIEW' | 'LEAD_GENERATION' | 'CONVERSIONS';
-  status: 'ENABLE' | 'DISABLE' | 'PAUSE';
+  advertiser_id: string;
+  status: string;
+  objective_type: string;
   budget: number;
-  budget_mode: 'BUDGET_MODE_DAY' | 'BUDGET_MODE_TOTAL';
-  bid_type: 'BID_TYPE_NO_BID' | 'BID_TYPE_CUSTOM';
-  create_time: string;
-  modify_time: string;
+  budget_mode: string;
+  schedule_type: string;
+  schedule_start_time: string;
+  schedule_end_time?: string;
 }
 
 export interface TikTokAdGroup {
   adgroup_id: string;
   adgroup_name: string;
   campaign_id: string;
-  status: 'ENABLE' | 'DISABLE' | 'PAUSE';
-  budget: number;
+  status: string;
+  bid_type: string;
   bid_price: number;
-  targeting: {
-    age_groups: string[];
-    genders: string[];
-    locations: string[];
-    interests: string[];
-    behaviors: string[];
-  };
-  placements: string[];
-  schedule_type: 'SCHEDULE_FROM_NOW' | 'SCHEDULE_START_END';
-  schedule_start_time?: string;
-  schedule_end_time?: string;
+  budget: number;
+  schedule_type: string;
+  targeting: any;
 }
 
 export interface TikTokAd {
   ad_id: string;
   ad_name: string;
   adgroup_id: string;
-  status: 'ENABLE' | 'DISABLE' | 'PAUSE';
-  ad_format: 'SINGLE_IMAGE' | 'SINGLE_VIDEO' | 'SPARK_AD' | 'COLLECTION_AD';
-  creative_material_mode: 'CUSTOM' | 'DYNAMIC';
-  identity_type: 'AUTH_CODE' | 'TT_USER';
-  identity_id: string;
-  call_to_action: 'LEARN_MORE' | 'SHOP_NOW' | 'SIGN_UP' | 'DOWNLOAD' | 'BOOK_NOW';
-  landing_page_url: string;
-  display_name: string;
-  profile_image: string;
-  video_id?: string;
-  image_ids?: string[];
-  ad_text: string;
-}
-
-export interface TikTokCreative {
-  creative_id: string;
-  creative_name: string;
+  status: string;
   ad_format: string;
-  video_info?: {
-    video_id: string;
-    video_url: string;
-    duration: number;
-    width: number;
-    height: number;
-  };
-  image_info?: {
-    image_id: string;
-    image_url: string;
-    width: number;
-    height: number;
-  }[];
-  ad_text: string;
-  call_to_action: string;
+  creative_material_mode: string;
 }
 
 export interface TikTokInsights {
-  campaign_id?: string;
-  adgroup_id?: string;
-  ad_id?: string;
-  metrics: {
-    impressions: number;
-    clicks: number;
-    ctr: number;
-    spend: number;
-    cpc: number;
-    cpm: number;
-    conversions: number;
-    conversion_rate: number;
-    cost_per_conversion: number;
-    video_play_actions: number;
-    video_watched_2s: number;
-    video_watched_6s: number;
-    video_views_p25: number;
-    video_views_p50: number;
-    video_views_p75: number;
-    video_views_p100: number;
-  };
-  date_range: {
-    start_date: string;
-    end_date: string;
-  };
-}
-
-export interface TikTokAudienceInsight {
-  age_distribution: { age_group: string; percentage: number }[];
-  gender_distribution: { gender: string; percentage: number }[];
-  location_distribution: { location: string; percentage: number }[];
-  interest_distribution: { interest: string; percentage: number }[];
-  device_distribution: { device_type: string; percentage: number }[];
-  playtime_distribution: { time_period: string; percentage: number }[];
+  impressions: number;
+  clicks: number;
+  spend: number;
+  ctr: number;
+  cpm: number;
+  cpc: number;
+  conversions: number;
+  conversionRate: number;
+  videoViews: number;
+  videoViewRate: number;
 }
 
 class TikTokAdsService {
-  private client: AxiosInstance;
-  private accessToken: string;
-  private baseURL = 'https://business-api.tiktok.com/open_api/v1.3';
+  private accessToken: string | null = null;
+  private readonly baseUrl = 'https://business-api.tiktok.com/open_api/v1.3';
 
   constructor() {
-    this.accessToken = config.tiktok?.accessToken || '';
-    
-    this.client = axios.create({
-      baseURL: this.baseURL,
-      headers: {
-        'Access-Token': this.accessToken,
-        'Content-Type': 'application/json',
-      },
-      timeout: 30000,
-    });
-
-    // Request interceptor for logging
-    this.client.interceptors.request.use(
-      (config) => {
-        logger.info('TikTok API Request:', {
-          method: config.method,
-          url: config.url,
-          params: config.params,
-        });
-        return config;
-      },
-      (error) => {
-        logger.error('TikTok API Request Error:', error);
-        return Promise.reject(error);
-      }
-    );
-
-    // Response interceptor for error handling
-    this.client.interceptors.response.use(
-      (response) => {
-        logger.info('TikTok API Response:', {
-          status: response.status,
-          url: response.config.url,
-        });
-        return response;
-      },
-      (error) => {
-        logger.error('TikTok API Response Error:', {
-          status: error.response?.status,
-          message: error.response?.data?.message,
-          url: error.config?.url,
-        });
-        return Promise.reject(error);
-      }
-    );
+    this.accessToken = process.env.TIKTOK_ACCESS_TOKEN || null;
   }
 
-  /**
-   * Get advertiser accounts
-   */
-  async getAdAccounts(): Promise<TikTokAdAccount[]> {
-    try {
-      const response = await this.client.get('/advertiser/info/');
-      
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
+  setAccessToken(token: string): void {
+    this.accessToken = token;
+  }
 
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok ad accounts:', error);
-      throw new Error(`Failed to get TikTok ad accounts: ${error.message}`);
+  private async makeRequest(endpoint: string, options: RequestInit = {}): Promise<any> {
+    if (!this.accessToken) {
+      throw new Error('TikTok access token not set');
     }
-  }
 
-  /**
-   * Get campaigns for an advertiser
-   */
-  async getCampaigns(advertiserId: string): Promise<TikTokCampaign[]> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = {
+      'Access-Token': this.accessToken,
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+
     try {
-      const response = await this.client.get('/campaign/get/', {
-        params: {
-          advertiser_id: advertiserId,
-          filtering: {
-            campaign_ids: [],
-            primary_status: 'STATUS_NOT_DELETE',
-          },
-        },
+      const response = await fetch(url, {
+        ...options,
+        headers
       });
 
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(`TikTok API error: ${response.status} - ${errorData.message || response.statusText}`);
       }
 
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok campaigns:', error);
-      throw new Error(`Failed to get TikTok campaigns: ${error.message}`);
+      const data = await response.json();
+      
+      if (data.code !== 0) {
+        throw new Error(`TikTok API error: ${data.message || 'Unknown error'}`);
+      }
+
+      return data.data;
+    } catch (error) {
+      logger.error('TikTok API request failed:', error);
+      throw error;
     }
   }
 
-  /**
-   * Create a new campaign
-   */
+  async getAdvertisers(): Promise<TikTokAdvertiser[]> {
+    try {
+      logger.info('Fetching TikTok advertisers');
+      const response = await this.makeRequest('/oauth2/advertiser/get/');
+      return response.list || [];
+    } catch (error) {
+      logger.error('Error fetching TikTok advertisers:', error);
+      throw new Error('Failed to fetch advertisers');
+    }
+  }
+
+  async getCampaigns(advertiserId: string): Promise<TikTokCampaign[]> {
+    try {
+      logger.info(`Fetching campaigns for advertiser ${advertiserId}`);
+      const response = await this.makeRequest('/campaign/get/', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      return response.list || [];
+    } catch (error) {
+      logger.error('Error fetching TikTok campaigns:', error);
+      throw new Error('Failed to fetch campaigns');
+    }
+  }
+
+  async getAdGroups(campaignId: string): Promise<TikTokAdGroup[]> {
+    try {
+      logger.info(`Fetching ad groups for campaign ${campaignId}`);
+      const response = await this.makeRequest('/adgroup/get/', {
+        method: 'GET'
+      });
+      return response.list || [];
+    } catch (error) {
+      logger.error('Error fetching TikTok ad groups:', error);
+      throw new Error('Failed to fetch ad groups');
+    }
+  }
+
+  async getAds(adGroupId: string): Promise<TikTokAd[]> {
+    try {
+      logger.info(`Fetching ads for ad group ${adGroupId}`);
+      const response = await this.makeRequest('/ad/get/', {
+        method: 'GET'
+      });
+      return response.list || [];
+    } catch (error) {
+      logger.error('Error fetching TikTok ads:', error);
+      throw new Error('Failed to fetch ads');
+    }
+  }
+
+  async getInsights(
+    advertiserId: string,
+    entityIds: string[],
+    entityType: 'CAMPAIGN' | 'ADGROUP' | 'AD',
+    startDate: string,
+    endDate: string
+  ): Promise<TikTokInsights[]> {
+    try {
+      logger.info(`Fetching insights for ${entityType}s`);
+      
+      const payload = {
+        advertiser_id: advertiserId,
+        data_level: entityType,
+        dimensions: [entityType + '_ID'],
+        metrics: [
+          'impressions',
+          'clicks',
+          'spend',
+          'ctr',
+          'cpm',
+          'cpc',
+          'conversions',
+          'conversion_rate',
+          'video_play_actions',
+          'video_watched_2s',
+          'video_watched_6s'
+        ],
+        start_date: startDate,
+        end_date: endDate,
+        filters: {
+          [`${entityType.toLowerCase()}_ids`]: entityIds
+        }
+      };
+
+      const response = await this.makeRequest('/report/integrated/get/', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      return (response.list || []).map((item: any) => ({
+        impressions: parseInt(item.metrics.impressions) || 0,
+        clicks: parseInt(item.metrics.clicks) || 0,
+        spend: parseFloat(item.metrics.spend) || 0,
+        ctr: parseFloat(item.metrics.ctr) || 0,
+        cpm: parseFloat(item.metrics.cpm) || 0,
+        cpc: parseFloat(item.metrics.cpc) || 0,
+        conversions: parseInt(item.metrics.conversions) || 0,
+        conversionRate: parseFloat(item.metrics.conversion_rate) || 0,
+        videoViews: parseInt(item.metrics.video_play_actions) || 0,
+        videoViewRate: item.metrics.impressions ? 
+          (parseInt(item.metrics.video_play_actions) / parseInt(item.metrics.impressions)) * 100 : 0
+      }));
+    } catch (error) {
+      logger.error('Error fetching TikTok insights:', error);
+      throw new Error('Failed to fetch insights');
+    }
+  }
+
   async createCampaign(
     advertiserId: string,
     campaignData: Partial<TikTokCampaign>
   ): Promise<TikTokCampaign> {
     try {
-      const response = await this.client.post('/campaign/create/', {
+      logger.info(`Creating campaign for advertiser ${advertiserId}`);
+      
+      const payload = {
         advertiser_id: advertiserId,
         campaign_name: campaignData.campaign_name,
-        objective_type: campaignData.objective_type,
-        budget: campaignData.budget,
+        objective_type: campaignData.objective_type || 'CONVERSIONS',
         budget_mode: campaignData.budget_mode || 'BUDGET_MODE_DAY',
-      });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data;
-    } catch (error: any) {
-      logger.error('Failed to create TikTok campaign:', error);
-      throw new Error(`Failed to create TikTok campaign: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get ad groups for a campaign
-   */
-  async getAdGroups(advertiserId: string, campaignId?: string): Promise<TikTokAdGroup[]> {
-    try {
-      const params: any = {
-        advertiser_id: advertiserId,
-        filtering: {
-          primary_status: 'STATUS_NOT_DELETE',
-        },
+        budget: campaignData.budget || 100,
+        schedule_type: campaignData.schedule_type || 'SCHEDULE_FROM_NOW',
+        schedule_start_time: campaignData.schedule_start_time,
+        schedule_end_time: campaignData.schedule_end_time
       };
 
-      if (campaignId) {
-        params.filtering.campaign_ids = [campaignId];
-      }
-
-      const response = await this.client.get('/adgroup/get/', { params });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok ad groups:', error);
-      throw new Error(`Failed to get TikTok ad groups: ${error.message}`);
-    }
-  }
-
-  /**
-   * Create a new ad group
-   */
-  async createAdGroup(
-    advertiserId: string,
-    adGroupData: Partial<TikTokAdGroup>
-  ): Promise<TikTokAdGroup> {
-    try {
-      const response = await this.client.post('/adgroup/create/', {
-        advertiser_id: advertiserId,
-        campaign_id: adGroupData.campaign_id,
-        adgroup_name: adGroupData.adgroup_name,
-        budget: adGroupData.budget,
-        bid_price: adGroupData.bid_price,
-        targeting: adGroupData.targeting,
-        placements: adGroupData.placements || ['PLACEMENT_TIKTOK'],
-        schedule_type: adGroupData.schedule_type || 'SCHEDULE_FROM_NOW',
+      const response = await this.makeRequest('/campaign/create/', {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
 
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data;
-    } catch (error: any) {
-      logger.error('Failed to create TikTok ad group:', error);
-      throw new Error(`Failed to create TikTok ad group: ${error.message}`);
+      return response.campaign_id ? {
+        campaign_id: response.campaign_id,
+        ...campaignData
+      } as TikTokCampaign : {};
+    } catch (error) {
+      logger.error('Error creating TikTok campaign:', error);
+      throw new Error('Failed to create campaign');
     }
   }
 
-  /**
-   * Get ads for an ad group
-   */
-  async getAds(advertiserId: string, adGroupId?: string): Promise<TikTokAd[]> {
-    try {
-      const params: any = {
-        advertiser_id: advertiserId,
-        filtering: {
-          primary_status: 'STATUS_NOT_DELETE',
-        },
-      };
-
-      if (adGroupId) {
-        params.filtering.adgroup_ids = [adGroupId];
-      }
-
-      const response = await this.client.get('/ad/get/', { params });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok ads:', error);
-      throw new Error(`Failed to get TikTok ads: ${error.message}`);
-    }
-  }
-
-  /**
-   * Create a new ad
-   */
-  async createAd(
+  async updateCampaign(
     advertiserId: string,
-    adData: Partial<TikTokAd>
-  ): Promise<TikTokAd> {
+    campaignId: string,
+    updates: Partial<TikTokCampaign>
+  ): Promise<TikTokCampaign> {
     try {
-      const response = await this.client.post('/ad/create/', {
-        advertiser_id: advertiserId,
-        adgroup_id: adData.adgroup_id,
-        ad_name: adData.ad_name,
-        ad_format: adData.ad_format,
-        creative_material_mode: adData.creative_material_mode || 'CUSTOM',
-        identity_type: adData.identity_type || 'AUTH_CODE',
-        identity_id: adData.identity_id,
-        call_to_action: adData.call_to_action,
-        landing_page_url: adData.landing_page_url,
-        display_name: adData.display_name,
-        profile_image: adData.profile_image,
-        video_id: adData.video_id,
-        image_ids: adData.image_ids,
-        ad_text: adData.ad_text,
-      });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data;
-    } catch (error: any) {
-      logger.error('Failed to create TikTok ad:', error);
-      throw new Error(`Failed to create TikTok ad: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get campaign insights/reports
-   */
-  async getInsights(
-    advertiserId: string,
-    level: 'AUCTION_CAMPAIGN' | 'AUCTION_ADGROUP' | 'AUCTION_AD',
-    startDate: string,
-    endDate: string,
-    entityIds?: string[]
-  ): Promise<TikTokInsights[]> {
-    try {
-      const params: any = {
-        advertiser_id: advertiserId,
-        report_type: level,
-        data_level: level,
-        dimensions: ['stat_time_day'],
-        metrics: [
-          'impressions',
-          'clicks',
-          'ctr',
-          'spend',
-          'cpc',
-          'cpm',
-          'conversions',
-          'conversion_rate',
-          'cost_per_conversion',
-          'video_play_actions',
-          'video_watched_2s',
-          'video_watched_6s',
-          'video_views_p25',
-          'video_views_p50',
-          'video_views_p75',
-          'video_views_p100',
-        ],
-        start_date: startDate,
-        end_date: endDate,
-        filtering: {},
-      };
-
-      if (entityIds && entityIds.length > 0) {
-        if (level === 'AUCTION_CAMPAIGN') {
-          params.filtering.campaign_ids = entityIds;
-        } else if (level === 'AUCTION_ADGROUP') {
-          params.filtering.adgroup_ids = entityIds;
-        } else if (level === 'AUCTION_AD') {
-          params.filtering.ad_ids = entityIds;
-        }
-      }
-
-      const response = await this.client.get('/report/integrated/get/', { params });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok insights:', error);
-      throw new Error(`Failed to get TikTok insights: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get audience insights
-   */
-  async getAudienceInsights(
-    advertiserId: string,
-    campaignIds: string[],
-    startDate: string,
-    endDate: string
-  ): Promise<TikTokAudienceInsight> {
-    try {
-      const response = await this.client.get('/report/audience/get/', {
-        params: {
-          advertiser_id: advertiserId,
-          campaign_ids: campaignIds,
-          start_date: startDate,
-          end_date: endDate,
-          dimensions: ['age', 'gender', 'country', 'interest_category', 'ac_subtype', 'playtime_detail'],
-        },
-      });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      const data = response.data.data.list || [];
+      logger.info(`Updating campaign ${campaignId}`);
       
-      // Process and structure the audience data
-      const audienceInsight: TikTokAudienceInsight = {
-        age_distribution: [],
-        gender_distribution: [],
-        location_distribution: [],
-        interest_distribution: [],
-        device_distribution: [],
-        playtime_distribution: [],
+      const payload = {
+        advertiser_id: advertiserId,
+        campaign_id: campaignId,
+        ...updates
       };
 
-      data.forEach((item: any) => {
-        if (item.dimension === 'age') {
-          audienceInsight.age_distribution.push({
-            age_group: item.dimension_value,
-            percentage: item.metrics.impressions_rate * 100,
-          });
-        } else if (item.dimension === 'gender') {
-          audienceInsight.gender_distribution.push({
-            gender: item.dimension_value,
-            percentage: item.metrics.impressions_rate * 100,
-          });
-        }
-        // Add more dimension processing as needed
+      const response = await this.makeRequest('/campaign/update/', {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
 
-      return audienceInsight;
-    } catch (error: any) {
-      logger.error('Failed to get TikTok audience insights:', error);
-      throw new Error(`Failed to get TikTok audience insights: ${error.message}`);
+      return response;
+    } catch (error) {
+      logger.error('Error updating TikTok campaign:', error);
+      throw new Error('Failed to update campaign');
     }
   }
 
-  /**
-   * Upload video creative
-   */
-  async uploadVideo(
-    advertiserId: string,
-    videoFile: Buffer,
-    fileName: string
-  ): Promise<string> {
+  async pauseCampaign(advertiserId: string, campaignId: string): Promise<void> {
     try {
-      const formData = new FormData();
-      formData.append('advertiser_id', advertiserId);
-      formData.append('upload_type', 'UPLOAD_BY_FILE');
-      formData.append('video_file', new Blob([videoFile]), fileName);
-
-      const response = await this.client.post('/file/video/ad/upload/', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.video_id;
-    } catch (error: any) {
-      logger.error('Failed to upload TikTok video:', error);
-      throw new Error(`Failed to upload TikTok video: ${error.message}`);
+      logger.info(`Pausing campaign ${campaignId}`);
+      await this.updateCampaign(advertiserId, campaignId, { status: 'CAMPAIGN_STATUS_DISABLE' });
+    } catch (error) {
+      logger.error('Error pausing TikTok campaign:', error);
+      throw new Error('Failed to pause campaign');
     }
   }
 
-  /**
-   * Upload image creative
-   */
-  async uploadImage(
-    advertiserId: string,
-    imageFile: Buffer,
-    fileName: string
-  ): Promise<string> {
+  async resumeCampaign(advertiserId: string, campaignId: string): Promise<void> {
     try {
+      logger.info(`Resuming campaign ${campaignId}`);
+      await this.updateCampaign(advertiserId, campaignId, { status: 'CAMPAIGN_STATUS_ENABLE' });
+    } catch (error) {
+      logger.error('Error resuming TikTok campaign:', error);
+      throw new Error('Failed to resume campaign');
+    }
+  }
+
+  async deleteCampaign(advertiserId: string, campaignId: string): Promise<void> {
+    try {
+      logger.info(`Deleting campaign ${campaignId}`);
+      
+      const payload = {
+        advertiser_id: advertiserId,
+        campaign_ids: [campaignId]
+      };
+
+      await this.makeRequest('/campaign/delete/', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      
+      logger.info('Campaign deleted successfully');
+    } catch (error) {
+      logger.error('Error deleting TikTok campaign:', error);
+      throw new Error('Failed to delete campaign');
+    }
+  }
+
+  async uploadImage(advertiserId: string, imageFile: Buffer, fileName: string): Promise<string> {
+    try {
+      logger.info(`Uploading image ${fileName} for advertiser ${advertiserId}`);
+      
       const formData = new FormData();
       formData.append('advertiser_id', advertiserId);
       formData.append('upload_type', 'UPLOAD_BY_FILE');
       formData.append('image_file', new Blob([imageFile]), fileName);
 
-      const response = await this.client.post('/file/image/ad/upload/', formData, {
+      const response = await this.makeRequest('/file/image/ad/upload/', {
+        method: 'POST',
+        body: formData,
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+          'Access-Token': this.accessToken!
+          // Don't set Content-Type, let browser set it with boundary
+        }
       });
 
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.image_id;
-    } catch (error: any) {
-      logger.error('Failed to upload TikTok image:', error);
-      throw new Error(`Failed to upload TikTok image: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get targeting options
-   */
-  async getTargetingOptions(advertiserId: string, type: 'INTEREST' | 'BEHAVIOR' | 'LOCATION'): Promise<any[]> {
-    try {
-      const response = await this.client.get('/tool/targeting/get/', {
-        params: {
-          advertiser_id: advertiserId,
-          type: type,
-        },
-      });
-
-      if (response.data.code !== 0) {
-        throw new Error(`TikTok API Error: ${response.data.message}`);
-      }
-
-      return response.data.data.list || [];
-    } catch (error: any) {
-      logger.error('Failed to get TikTok targeting options:', error);
-      throw new Error(`Failed to get TikTok targeting options: ${error.message}`);
-    }
-  }
-
-  /**
-   * Check service availability
-   */
-  async isAvailable(): Promise<boolean> {
-    try {
-      if (!this.accessToken) {
-        return false;
-      }
-
-      const response = await this.client.get('/advertiser/info/', {
-        timeout: 5000,
-      });
-
-      return response.status === 200 && response.data.code === 0;
+      return response.image_id || '';
     } catch (error) {
-      logger.error('TikTok Ads service unavailable:', error);
-      return false;
+      logger.error('Error uploading image to TikTok:', error);
+      throw new Error('Failed to upload image');
     }
   }
 
-  /**
-   * Get service status
-   */
-  getStatus(): { available: boolean; configured: boolean } {
-    return {
-      available: !!this.accessToken,
-      configured: !!config.tiktok?.accessToken,
-    };
+  async uploadVideo(advertiserId: string, videoFile: Buffer, fileName: string): Promise<string> {
+    try {
+      logger.info(`Uploading video ${fileName} for advertiser ${advertiserId}`);
+      
+      const formData = new FormData();
+      formData.append('advertiser_id', advertiserId);
+      formData.append('upload_type', 'UPLOAD_BY_FILE');
+      formData.append('video_file', new Blob([videoFile]), fileName);
+
+      const response = await this.makeRequest('/file/video/ad/upload/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Access-Token': this.accessToken!
+        }
+      });
+
+      return response.video_id || '';
+    } catch (error) {
+      logger.error('Error uploading video to TikTok:', error);
+      throw new Error('Failed to upload video');
+    }
   }
 }
 
 export const tikTokAdsService = new TikTokAdsService();
-export default tikTokAdsService;
+export default TikTokAdsService;

@@ -208,6 +208,22 @@ export const config = {
     apiVersion: process.env.META_API_VERSION || 'v18.0',
     webhookVerifyToken: process.env.META_WEBHOOK_VERIFY_TOKEN || '',
   },
+  googleAds: {
+    clientId: process.env.GOOGLE_ADS_CLIENT_ID || '',
+    clientSecret: process.env.GOOGLE_ADS_CLIENT_SECRET || '',
+    developerToken: process.env.GOOGLE_ADS_DEVELOPER_TOKEN || '',
+    refreshToken: process.env.GOOGLE_ADS_REFRESH_TOKEN || '',
+    customerId: process.env.GOOGLE_ADS_CUSTOMER_ID || '',
+    apiVersion: process.env.GOOGLE_ADS_API_VERSION || 'v15',
+    sandboxMode: process.env.GOOGLE_ADS_SANDBOX_MODE === 'true',
+  },
+  linkedinAds: {
+    clientId: process.env.LINKEDIN_ADS_CLIENT_ID || '',
+    clientSecret: process.env.LINKEDIN_ADS_CLIENT_SECRET || '',
+    redirectUri: process.env.LINKEDIN_ADS_REDIRECT_URI || '',
+    apiVersion: process.env.LINKEDIN_ADS_API_VERSION || '202312',
+    sandboxMode: process.env.LINKEDIN_ADS_SANDBOX_MODE === 'true',
+  },
   development: {
     debug: process.env.DEBUG || 'app:*',
     swaggerEnabled: process.env.SWAGGER_ENABLED === 'true',

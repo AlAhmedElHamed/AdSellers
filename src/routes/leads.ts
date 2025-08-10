@@ -1,7 +1,7 @@
 import { Router, Response, Request } from 'express';
 import { asyncHandler } from '../middleware/errorHandler';
 import { authenticate } from '../middleware/auth';
-import leadService from '../services/LeadService';
+import LeadService from '../services/LeadService';
 import { validateRequest } from '../utils/zodValidation';
 import { z } from 'zod';
 import { TypedRequestUser, isAuthenticated } from '../middleware/authTypes';
@@ -73,7 +73,7 @@ router.get('/', authenticate, asyncHandler(async (req: TypedRequestUser, res: Re
   if (req.query.startDate) filters.startDate = new Date(req.query.startDate as string);
   if (req.query.endDate) filters.endDate = new Date(req.query.endDate as string);
   
-  const result = await leadService.getAllLeads(filters, page, limit);
+  const result = await LeadService.getAllLeads(filters, page, limit);
   
   res.status(200).json({
     success: true,
@@ -94,7 +94,7 @@ router.post('/', authenticate, validateRequest(createLeadSchema), asyncHandler(a
     userId: req.user.id
   };
   
-  const lead = await leadService.createLead(leadData);
+  const lead = await LeadService.createLead(leadData);
   
   res.status(201).json({
     success: true,
@@ -105,7 +105,7 @@ router.post('/', authenticate, validateRequest(createLeadSchema), asyncHandler(a
 // Get lead by ID
 router.get('/:id', authenticate, asyncHandler(async (req: TypedRequestUser, res: Response) => {
   const { id } = req.params;
-  const lead = await leadService.getLeadById(id, req.user.id);
+  const lead = await LeadService.getLeadById(id, req.user.id);
   
   res.status(200).json({
     success: true,
@@ -116,7 +116,7 @@ router.get('/:id', authenticate, asyncHandler(async (req: TypedRequestUser, res:
 // Update lead
 router.put('/:id', authenticate, validateRequest(updateLeadSchema), asyncHandler(async (req: TypedRequestUser, res: Response) => {
   const { id } = req.params;
-  const lead = await leadService.updateLead(id, req.user.id, req.body);
+  const lead = await LeadService.updateLead(id, req.user.id, req.body);
   
   res.status(200).json({
     success: true,
@@ -129,7 +129,7 @@ router.post('/:id/score', authenticate, validateRequest(scoreLeadSchema), asyncH
   const { id } = req.params;
   const { score } = req.body;
   
-  const lead = await leadService.scoreLead(id, req.user.id, score);
+  const lead = await LeadService.scoreLead(id, req.user.id, score);
   
   res.status(200).json({
     success: true,
@@ -144,7 +144,7 @@ router.get('/forms', authenticate, asyncHandler(async (req: TypedRequestUser, re
   const limit = parseInt(req.query.limit as string) || 10;
   const teamId = req.query.teamId as string | undefined;
   
-  const result = await leadService.getAllLeadForms(req.user.id, teamId, page, limit);
+  const result = await LeadService.getAllLeadForms(req.user.id, teamId, page, limit);
   
   res.status(200).json({
     success: true,
@@ -165,7 +165,7 @@ router.post('/forms', authenticate, validateRequest(createLeadFormSchema), async
     userId: req.user.id
   };
   
-  const form = await leadService.createLeadForm(formData);
+  const form = await LeadService.createLeadForm(formData);
   
   res.status(201).json({
     success: true,

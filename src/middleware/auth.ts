@@ -312,27 +312,44 @@ export const requireTeamRole = (teamIdParam: string = 'teamId', ...roles: string
 /**
  * Rate limiting middleware for authentication endpoints
  */
-export const authRateLimit = (maxAttempts: number = 5, windowMs: number = 15 * 60 * 1000) => {
+export const authRateLimit = (maxAttempts?: number, windowMs?: number) => {
+  // Development vs Production settings
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const defaultMaxAttempts = isDevelopment ? 1000 : 5; // Very high limit for dev
+  const defaultWindowMs = isDevelopment ? 60 * 1000 : 15 * 60 * 1000; // 1 minute for dev, 15 minutes for prod
+  
+  const finalMaxAttempts = maxAttempts ?? defaultMaxAttempts;
+  const finalWindowMs = windowMs ?? defaultWindowMs;
+  
   const attempts = new Map<string, { count: number; resetTime: number }>();
 
   return (req: Request, res: Response, next: NextFunction): void => {
+    // Skip rate limiting entirely for localhost in development
+    if (isDevelopment && (req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1')) {
+      next();
+      return;
+    }
+    
     const key = req.ip + ':' + (req.body.email || 'unknown');
     const now = Date.now();
 
     const userAttempts = attempts.get(key);
     if (userAttempts && now < userAttempts.resetTime) {
-      if (userAttempts.count >= maxAttempts) {
+      if (userAttempts.count >= finalMaxAttempts) {
         logger.warn('Rate limit exceeded for authentication', {
           ip: req.ip,
           email: req.body.email,
-          attempts: userAttempts.count
+          attempts: userAttempts.count,
+          maxAttempts: finalMaxAttempts,
+          windowMs: finalWindowMs,
+          environment: process.env.NODE_ENV
         });
         next(new AppError('Too many authentication attempts. Please try again later.', 429));
         return;
       }
       userAttempts.count++;
     } else {
-      attempts.set(key, { count: 1, resetTime: now + windowMs });
+      attempts.set(key, { count: 1, resetTime: now + finalWindowMs });
     }
 
     // Clean up expired entries

@@ -1,415 +1,131 @@
 /**
  * Performance Optimization Service
- * Implements comprehensive performance optimizations for AdSellers
- * - API response caching with Redis
- * - Database query optimization
- * - AI service response caching
- * - Resource optimization
+ * Handles caching and performance optimization for API responses
  */
 
-import { PrismaClient } from '@prisma/client';
 import { logger } from '../utils/logger';
-import { cacheService } from '../config/redis';
-import { performance } from 'perf_hooks';
 
-// Performance metrics interface
-export interface PerformanceMetrics {
-  apiResponseTime: number;
-  databaseQueryTime: number;
-  aiServiceTime: number;
-  cacheHitRate: number;
-  memoryUsage: number;
-  cpuUsage: number;
+export interface CacheOptions {
+  ttl?: number;
+  compress?: boolean;
+  tags?: string[];
+  priority?: 'low' | 'medium' | 'high';
 }
 
-// Cache configuration
-export interface CacheConfig {
-  ttl: number; // Time to live in seconds
-  tags: string[];
-  compress: boolean;
-  priority: 'low' | 'medium' | 'high';
-}
-
-// Database optimization configuration
-export interface DatabaseOptimizationConfig {
-  enableQueryLogging: boolean;
-  slowQueryThreshold: number; // milliseconds
-  connectionPoolSize: number;
-  queryTimeout: number;
-}
-
-export class PerformanceOptimizationService {
-  private prisma: PrismaClient;
-  private metrics: PerformanceMetrics;
-  private cacheHits = 0;
-  private cacheMisses = 0;
-
-  constructor() {
-    this.prisma = new PrismaClient({
-      log: [
-        { emit: 'event', level: 'query' },
-        { emit: 'event', level: 'error' },
-        { emit: 'event', level: 'info' },
-        { emit: 'event', level: 'warn' },
-      ],
-    });
-
-    this.metrics = {
-      apiResponseTime: 0,
-      databaseQueryTime: 0,
-      aiServiceTime: 0,
-      cacheHitRate: 0,
-      memoryUsage: 0,
-      cpuUsage: 0,
-    };
-
-    this.setupDatabaseLogging();
-  }
-
-  /**
-   * Setup database query logging and optimization
-   */
-  private setupDatabaseLogging(): void {
-    this.prisma.$on('query', (e) => {
-      const duration = Number(e.duration);
-      this.metrics.databaseQueryTime = duration;
-
-      // Log slow queries
-      if (duration > 1000) { // 1 second threshold
-        logger.warn('Slow database query detected', {
-          query: e.query,
-          duration: `${duration}ms`,
-          params: e.params,
-        });
-      }
-
-      logger.debug('Database query executed', {
-        query: e.query.substring(0, 100) + '...',
-        duration: `${duration}ms`,
-      });
-    });
-  }
-
-  /**
-   * Cache API response with intelligent TTL
-   */
-  async cacheAPIResponse<T>(
-    key: string,
-    data: T,
-    config: Partial<CacheConfig> = {}
-  ): Promise<void> {
-    const defaultConfig: CacheConfig = {
-      ttl: 300, // 5 minutes
-      tags: [],
-      compress: true,
-      priority: 'medium',
-    };
-
-    const finalConfig = { ...defaultConfig, ...config };
-
-    try {
-      // Adjust TTL based on data type and priority
-      let adjustedTTL = finalConfig.ttl;
-      
-      if (finalConfig.priority === 'high') {
-        adjustedTTL *= 2; // Cache longer for high priority
-      } else if (finalConfig.priority === 'low') {
-        adjustedTTL *= 0.5; // Cache shorter for low priority
-      }
-
-      await cacheService.set(key, data, adjustedTTL);
-      
-      logger.debug('API response cached', {
-        key,
-        ttl: adjustedTTL,
-        priority: finalConfig.priority,
-        tags: finalConfig.tags,
-      });
-    } catch (error) {
-      logger.error('Failed to cache API response', { key, error });
-    }
-  }
+class PerformanceOptimizationService {
+  private cache = new Map<string, { data: any; expires: number }>();
 
   /**
    * Get cached API response
    */
-  async getCachedAPIResponse<T>(key: string): Promise<T | null> {
+  async getCachedAPIResponse(cacheKey: string): Promise<any | null> {
     try {
-      const cached = await cacheService.get(key);
+      const cached = this.cache.get(cacheKey);
       
-      if (cached) {
-        this.cacheHits++;
-        logger.debug('Cache hit', { key });
-        return cached as T;
-      } else {
-        this.cacheMisses++;
-        logger.debug('Cache miss', { key });
+      if (!cached) {
         return null;
       }
+
+      // Check if cache has expired
+      if (Date.now() > cached.expires) {
+        this.cache.delete(cacheKey);
+        return null;
+      }
+
+      return cached.data;
     } catch (error) {
-      logger.error('Failed to get cached response', { key, error });
-      this.cacheMisses++;
+      logger.error('Error getting cached response:', error);
       return null;
     }
   }
 
   /**
-   * Optimized database query with caching
+   * Cache API response
    */
-  async optimizedQuery<T>(
-    queryFn: () => Promise<T>,
+  async cacheAPIResponse(
     cacheKey: string,
-    ttl: number = 300
-  ): Promise<T> {
-    const startTime = performance.now();
-
+    data: any,
+    options: CacheOptions = {}
+  ): Promise<void> {
     try {
-      // Try to get from cache first
-      const cached = await this.getCachedAPIResponse<T>(cacheKey);
-      if (cached) {
-        const endTime = performance.now();
-        this.metrics.databaseQueryTime = endTime - startTime;
-        return cached;
-      }
+      const { ttl = 300 } = options; // Default 5 minutes
+      const expires = Date.now() + (ttl * 1000);
 
-      // Execute query
-      const result = await queryFn();
-      const endTime = performance.now();
-      this.metrics.databaseQueryTime = endTime - startTime;
+      this.cache.set(cacheKey, {
+        data,
+        expires
+      });
 
-      // Cache the result
-      await this.cacheAPIResponse(cacheKey, result, { ttl });
-
-      return result;
+      logger.debug('Cached API response', {
+        cacheKey,
+        ttl,
+        expires: new Date(expires).toISOString()
+      });
     } catch (error) {
-      const endTime = performance.now();
-      this.metrics.databaseQueryTime = endTime - startTime;
-      logger.error('Optimized query failed', { cacheKey, error });
-      throw error;
+      logger.error('Error caching response:', error);
     }
   }
 
   /**
-   * Cache AI service response
+   * Clear cache by pattern
    */
-  async cacheAIResponse(
-    serviceType: string,
-    input: any,
-    response: any,
-    ttl: number = 3600 // 1 hour default for AI responses
-  ): Promise<void> {
-    const cacheKey = `ai:${serviceType}:${this.generateInputHash(input)}`;
-    
-    await this.cacheAPIResponse(cacheKey, response, {
-      ttl,
-      tags: ['ai', serviceType],
-      priority: 'high',
-      compress: true,
-    });
-
-    logger.info('AI response cached', {
-      serviceType,
-      cacheKey,
-      ttl,
-    });
-  }
-
-  /**
-   * Get cached AI response
-   */
-  async getCachedAIResponse(
-    serviceType: string,
-    input: any
-  ): Promise<any | null> {
-    const cacheKey = `ai:${serviceType}:${this.generateInputHash(input)}`;
-    return await this.getCachedAPIResponse(cacheKey);
-  }
-
-  /**
-   * Generate hash for input to create cache key
-   */
-  private generateInputHash(input: any): string {
-    const crypto = require('crypto');
-    const inputString = JSON.stringify(input);
-    return crypto.createHash('md5').update(inputString).digest('hex');
-  }
-
-  /**
-   * Optimize database indexes
-   */
-  async optimizeIndexes(): Promise<void> {
+  async clearCache(pattern?: string): Promise<void> {
     try {
-      logger.info('Starting database index optimization');
+      if (!pattern) {
+        this.cache.clear();
+        logger.info('Cleared all cache');
+        return;
+      }
 
-      // Create indexes for frequently queried fields
-      const indexQueries = [
-        // User indexes
-        'CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);',
-        'CREATE INDEX IF NOT EXISTS idx_users_created_at ON users("createdAt");',
-        'CREATE INDEX IF NOT EXISTS idx_users_subscription ON users("currentPlan", "subscriptionEndsAt");',
-        
-        // Campaign indexes
-        'CREATE INDEX IF NOT EXISTS idx_campaigns_user_id ON campaigns("userId");',
-        'CREATE INDEX IF NOT EXISTS idx_campaigns_status ON campaigns(status);',
-        'CREATE INDEX IF NOT EXISTS idx_campaigns_platform ON campaigns(platform);',
-        'CREATE INDEX IF NOT EXISTS idx_campaigns_dates ON campaigns("startDate", "endDate");',
-        
-        // Lead indexes
-        'CREATE INDEX IF NOT EXISTS idx_leads_user_id ON leads("userId");',
-        'CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);',
-        'CREATE INDEX IF NOT EXISTS idx_leads_email ON leads(email);',
-        'CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads("createdAt");',
-        
-        // AI-related indexes
-        'CREATE INDEX IF NOT EXISTS idx_ai_website_analyses_user_id ON "AiWebsiteAnalysis"("userId");',
-        'CREATE INDEX IF NOT EXISTS idx_ai_recommendations_user_id ON "AiRecommendation"("userId");',
-        'CREATE INDEX IF NOT EXISTS idx_ai_recommendations_status ON "AiRecommendation"(status);',
-        
-        // Performance-critical composite indexes
-        'CREATE INDEX IF NOT EXISTS idx_campaigns_user_status ON campaigns("userId", status);',
-        'CREATE INDEX IF NOT EXISTS idx_leads_user_status ON leads("userId", status);',
-      ];
-
-      for (const query of indexQueries) {
-        try {
-          await this.prisma.$executeRawUnsafe(query);
-          logger.debug('Index created successfully', { query: query.substring(0, 50) + '...' });
-        } catch (error: any) {
-          // Ignore "already exists" errors
-          if (!error.message.includes('already exists')) {
-            logger.warn('Failed to create index', { query, error: error.message });
-          }
+      const keysToDelete: string[] = [];
+      for (const key of this.cache.keys()) {
+        if (key.includes(pattern)) {
+          keysToDelete.push(key);
         }
       }
 
-      logger.info('Database index optimization completed');
+      keysToDelete.forEach(key => this.cache.delete(key));
+      logger.info(`Cleared ${keysToDelete.length} cache entries matching pattern: ${pattern}`);
     } catch (error) {
-      logger.error('Database index optimization failed', { error });
-      throw error;
+      logger.error('Error clearing cache:', error);
     }
   }
 
   /**
-   * Clear cache by tags
+   * Get cache statistics
    */
-  async clearCacheByTags(tags: string[]): Promise<void> {
-    try {
-      for (const tag of tags) {
-        await cacheService.deletePattern(`*:${tag}:*`);
-      }
-      logger.info('Cache cleared by tags', { tags });
-    } catch (error) {
-      logger.error('Failed to clear cache by tags', { tags, error });
-    }
-  }
-
-  /**
-   * Get performance metrics
-   */
-  getMetrics(): PerformanceMetrics {
-    const totalRequests = this.cacheHits + this.cacheMisses;
-    this.metrics.cacheHitRate = totalRequests > 0 ? (this.cacheHits / totalRequests) * 100 : 0;
-    
-    // Get memory usage
-    const memUsage = process.memoryUsage();
-    this.metrics.memoryUsage = memUsage.heapUsed / 1024 / 1024; // MB
-
-    return { ...this.metrics };
-  }
-
-  /**
-   * Reset performance metrics
-   */
-  resetMetrics(): void {
-    this.cacheHits = 0;
-    this.cacheMisses = 0;
-    this.metrics = {
-      apiResponseTime: 0,
-      databaseQueryTime: 0,
-      aiServiceTime: 0,
-      cacheHitRate: 0,
-      memoryUsage: 0,
-      cpuUsage: 0,
+  getCacheStats(): { size: number; keys: string[] } {
+    return {
+      size: this.cache.size,
+      keys: Array.from(this.cache.keys())
     };
   }
 
   /**
-   * Warm up cache with frequently accessed data
+   * Clean expired cache entries
    */
-  async warmUpCache(): Promise<void> {
-    try {
-      logger.info('Starting cache warm-up');
+  cleanExpiredCache(): void {
+    const now = Date.now();
+    const expiredKeys: string[] = [];
 
-      // Warm up user data for active users
-      const activeUsers = await this.prisma.user.findMany({
-        where: {
-          updatedAt: {
-            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // Last 7 days
-          },
-        },
-        select: { id: true, email: true, name: true, currentPlan: true },
-        take: 100,
-      });
-
-      for (const user of activeUsers) {
-        await this.cacheAPIResponse(`user:${user.id}`, user, {
-          ttl: 1800, // 30 minutes
-          tags: ['user'],
-          priority: 'high',
-        });
+    for (const [key, value] of this.cache.entries()) {
+      if (now > value.expires) {
+        expiredKeys.push(key);
       }
-
-      // Warm up campaign data
-      const activeCampaigns = await this.prisma.campaign.findMany({
-        where: {
-          status: 'active',
-        },
-        include: {
-          user: { select: { id: true, name: true } },
-        },
-        take: 50,
-      });
-
-      for (const campaign of activeCampaigns) {
-        await this.cacheAPIResponse(`campaign:${campaign.id}`, campaign, {
-          ttl: 900, // 15 minutes
-          tags: ['campaign'],
-          priority: 'medium',
-        });
-      }
-
-      logger.info('Cache warm-up completed', {
-        usersWarmed: activeUsers.length,
-        campaignsWarmed: activeCampaigns.length,
-      });
-    } catch (error) {
-      logger.error('Cache warm-up failed', { error });
     }
-  }
 
-  /**
-   * Cleanup expired cache entries
-   */
-  async cleanupCache(): Promise<void> {
-    try {
-      logger.info('Starting cache cleanup');
-      
-      // This would typically be handled by Redis TTL,
-      // but we can implement additional cleanup logic here
-      
-      logger.info('Cache cleanup completed');
-    } catch (error) {
-      logger.error('Cache cleanup failed', { error });
+    expiredKeys.forEach(key => this.cache.delete(key));
+    
+    if (expiredKeys.length > 0) {
+      logger.debug(`Cleaned ${expiredKeys.length} expired cache entries`);
     }
-  }
-
-  /**
-   * Disconnect and cleanup
-   */
-  async disconnect(): Promise<void> {
-    await this.prisma.$disconnect();
   }
 }
 
 // Export singleton instance
 export const performanceOptimizationService = new PerformanceOptimizationService();
+
+// Clean expired cache every 5 minutes
+setInterval(() => {
+  performanceOptimizationService.cleanExpiredCache();
+}, 5 * 60 * 1000);

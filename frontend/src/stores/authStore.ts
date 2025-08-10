@@ -1,0 +1,216 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { User, AuthResponse, LoginCredentials, RegisterData, UserRoleType } from '../types/auth';
+import { AuthService } from '../services/AuthService';
+import { TokenStorage } from '../services/api';
+
+interface AuthState {
+  // State
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+  
+  // Actions
+  login: (credentials: LoginCredentials) => Promise<void>;
+  register: (data: RegisterData) => Promise<void>;
+  logout: () => void;
+  refreshToken: () => Promise<void>;
+  updateUser: (updates: Partial<User>) => void;
+  clearError: () => void;
+  
+  // Role-based helpers
+  hasRole: (role: UserRoleType) => boolean;
+  hasAnyRole: (roles: UserRoleType[]) => boolean;
+  canAccessDashboard: (dashboard: UserRoleType) => boolean;
+}
+
+const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      // Initial state
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+
+      // Login action
+      login: async (credentials: LoginCredentials) => {
+        set({ isLoading: true, error: null });
+        
+        try {
+          const response = await AuthService.login(credentials);
+          const { user, accessToken, refreshToken } = response;
+          
+          // Store tokens using TokenStorage
+          TokenStorage.setTokens(accessToken, refreshToken);
+          
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (error: any) {
+          const errorMessage = error.response?.data?.message || error.message || 'Login failed';
+          set({
+            isLoading: false,
+            error: errorMessage,
+            isAuthenticated: false,
+            user: null,
+          });
+          throw error;
+        }
+      },
+
+      // Register action
+      register: async (data: RegisterData) => {
+        set({ isLoading: true, error: null });
+        
+        try {
+          const response = await AuthService.register(data);
+          const { user, accessToken, refreshToken } = response;
+          
+          // Store tokens using TokenStorage
+          TokenStorage.setTokens(accessToken, refreshToken);
+          
+          set({
+            user,
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+        } catch (error: any) {
+          const errorMessage = error.response?.data?.message || error.message || 'Registration failed';
+          set({
+            isLoading: false,
+            error: errorMessage,
+            isAuthenticated: false,
+            user: null,
+          });
+          throw error;
+        }
+      },
+
+      // Logout action
+      logout: () => {
+        // Clear tokens using TokenStorage
+        TokenStorage.clearTokens();
+        
+        // Clear state
+        set({
+          user: null,
+          isAuthenticated: false,
+          isLoading: false,
+          error: null,
+        });
+        
+        // Optional: Call logout endpoint
+        AuthService.logout().catch(() => {
+          // Ignore errors on logout
+        });
+      },
+
+      // Refresh token action
+      refreshToken: async () => {
+        const refreshToken = TokenStorage.getRefreshToken();
+        if (!refreshToken) {
+          get().logout();
+          return;
+        }
+        
+        try {
+          const response = await AuthService.refreshToken(refreshToken);
+          const { user, accessToken, refreshToken: newRefreshToken } = response;
+          
+          // Update tokens using TokenStorage
+          TokenStorage.setTokens(accessToken, newRefreshToken);
+          
+          set({
+            user,
+            isAuthenticated: true,
+            error: null,
+          });
+        } catch (error) {
+          get().logout();
+          throw error;
+        }
+      },
+
+      // Update user action
+      updateUser: (updates: Partial<User>) => {
+        const { user } = get();
+        if (user) {
+          set({
+            user: { ...user, ...updates },
+          });
+        }
+      },
+
+      // Clear error action
+      clearError: () => {
+        set({ error: null });
+      },
+
+      // Role-based helper functions
+      hasRole: (role: UserRoleType) => {
+        const { user } = get();
+        return user?.role === role;
+      },
+
+      hasAnyRole: (roles: UserRoleType[]) => {
+        const { user } = get();
+        return user ? roles.includes(user.role as UserRoleType) : false;
+      },
+
+      canAccessDashboard: (dashboard: UserRoleType) => {
+        const { user } = get();
+        if (!user) return false;
+        
+        // Super admin can access all dashboards
+        if (user.role === 'super_admin') return true;
+        
+        // Admin can access admin and tech_support dashboards
+        if (user.role === 'admin') {
+          return ['admin', 'tech_support'].includes(dashboard);
+        }
+        
+        // Others can only access their own dashboard
+        return user.role === dashboard;
+      },
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
+    }
+  )
+);
+
+// Initialize auth state from stored token
+const initializeAuth = async () => {
+  const token = TokenStorage.getAccessToken();
+  if (token) {
+    try {
+      // Verify token and get user info
+      const user = await AuthService.getCurrentUser();
+      
+      useAuthStore.setState({
+        user,
+        isAuthenticated: true,
+      });
+    } catch (error) {
+      // Token is invalid, clear it
+      useAuthStore.getState().logout();
+    }
+  }
+};
+
+// Auto-initialize on app start
+if (typeof window !== 'undefined') {
+  initializeAuth();
+}
+
+export { useAuthStore, initializeAuth };

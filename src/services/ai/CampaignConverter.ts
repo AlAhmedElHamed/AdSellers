@@ -1,366 +1,420 @@
-import { logger } from '../../utils/logger';
-import { CampaignData, AdSetData, AdData } from './MetaAdsService';
+import { logger } from '../../utils/logger.js';
+import { MetaCampaign, MetaAdSet, MetaAd } from './MetaAdsService.js';
+import { TikTokCampaign, TikTokAdGroup, TikTokAd } from '../ads/TikTokAdsService.js';
+import { SnapchatCampaign, SnapchatAdSet, SnapchatAd } from '../ads/SnapchatAdsService.js';
 
-export interface AIRecommendation {
-  websiteUrl: string;
-  businessType: string;
-  targetAudience: {
-    demographics: {
-      ageRange: { min: number; max: number };
-      gender: string[];
-      location: string[];
-    };
-    interests: string[];
-    behaviors: string[];
-    psychographics: string[];
+export interface UniversalCampaign {
+  id: string;
+  name: string;
+  status: string;
+  objective: string;
+  budget: {
+    daily?: number;
+    lifetime?: number;
+    currency: string;
   };
-  campaigns: {
-    name: string;
-    objective: string;
-    budget: {
-      daily?: number;
-      lifetime?: number;
-      recommended: number;
-    };
-    targeting: {
-      primary: string[];
-      secondary: string[];
-      lookalike?: boolean;
-    };
-    creatives: {
-      headlines: string[];
-      descriptions: string[];
-      callToActions: string[];
-      visualStyle: string;
-      tone: string;
-    };
-    adSets: {
-      name: string;
-      budget: number;
-      targeting: any;
-      optimization: string;
-    }[];
-  }[];
-  keyMessages: string[];
-  competitiveAdvantages: string[];
-  brandVoice: string;
+  schedule: {
+    startTime?: string;
+    endTime?: string;
+  };
+  platform: 'meta' | 'tiktok' | 'snapchat' | 'google' | 'linkedin';
+  originalData: any;
 }
 
-export interface ConversionOptions {
-  currency: string;
-  timezone: string;
-  campaignStatus: 'ACTIVE' | 'PAUSED';
-  adSetStatus: 'ACTIVE' | 'PAUSED';
-  adStatus: 'ACTIVE' | 'PAUSED';
-  bidStrategy: 'LOWEST_COST_WITHOUT_CAP' | 'LOWEST_COST_WITH_BID_CAP' | 'TARGET_COST';
-  optimizationGoal: 'REACH' | 'IMPRESSIONS' | 'CLICKS' | 'CONVERSIONS' | 'LINK_CLICKS';
-  billingEvent: 'IMPRESSIONS' | 'CLICKS' | 'LINK_CLICKS';
+export interface UniversalAdSet {
+  id: string;
+  name: string;
+  campaignId: string;
+  status: string;
+  budget: {
+    daily?: number;
+    lifetime?: number;
+    currency: string;
+  };
+  bidding: {
+    strategy: string;
+    amount?: number;
+  };
+  targeting: any;
+  platform: 'meta' | 'tiktok' | 'snapchat' | 'google' | 'linkedin';
+  originalData: any;
 }
 
-export class CampaignConverter {
-  private static readonly DEFAULT_OPTIONS: ConversionOptions = {
-    currency: 'USD',
-    timezone: 'America/New_York',
-    campaignStatus: 'PAUSED',
-    adSetStatus: 'PAUSED',
-    adStatus: 'PAUSED',
-    bidStrategy: 'LOWEST_COST_WITHOUT_CAP',
-    optimizationGoal: 'LINK_CLICKS',
-    billingEvent: 'IMPRESSIONS'
+export interface UniversalAd {
+  id: string;
+  name: string;
+  adSetId: string;
+  status: string;
+  creative: {
+    id?: string;
+    type: string;
+    title?: string;
+    description?: string;
+    imageUrl?: string;
+    videoUrl?: string;
+  };
+  platform: 'meta' | 'tiktok' | 'snapchat' | 'google' | 'linkedin';
+  originalData: any;
+}
+
+export interface ConversionMapping {
+  sourceField: string;
+  targetField: string;
+  transform?: (value: any) => any;
+  defaultValue?: any;
+}
+
+export interface PlatformMapping {
+  campaigns: ConversionMapping[];
+  adSets: ConversionMapping[];
+  ads: ConversionMapping[];
+}
+
+class CampaignConverter {
+  private platformMappings: Record<string, PlatformMapping> = {
+    meta: {
+      campaigns: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeStatus },
+        { sourceField: 'objective', targetField: 'objective' },
+        { sourceField: 'daily_budget', targetField: 'budget.daily', transform: (v) => v ? parseFloat(v) / 100 : undefined },
+        { sourceField: 'lifetime_budget', targetField: 'budget.lifetime', transform: (v) => v ? parseFloat(v) / 100 : undefined },
+        { sourceField: 'start_time', targetField: 'schedule.startTime' },
+        { sourceField: 'stop_time', targetField: 'schedule.endTime' }
+      ],
+      adSets: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'campaign_id', targetField: 'campaignId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeStatus },
+        { sourceField: 'daily_budget', targetField: 'budget.daily', transform: (v) => v ? parseFloat(v) / 100 : undefined },
+        { sourceField: 'lifetime_budget', targetField: 'budget.lifetime', transform: (v) => v ? parseFloat(v) / 100 : undefined },
+        { sourceField: 'bid_amount', targetField: 'bidding.amount', transform: (v) => v ? parseFloat(v) / 100 : undefined },
+        { sourceField: 'targeting', targetField: 'targeting' }
+      ],
+      ads: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'adset_id', targetField: 'adSetId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeStatus },
+        { sourceField: 'creative', targetField: 'creative' }
+      ]
+    },
+    tiktok: {
+      campaigns: [
+        { sourceField: 'campaign_id', targetField: 'id' },
+        { sourceField: 'campaign_name', targetField: 'name' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeTikTokStatus },
+        { sourceField: 'objective_type', targetField: 'objective' },
+        { sourceField: 'budget', targetField: 'budget.daily' },
+        { sourceField: 'schedule_start_time', targetField: 'schedule.startTime' },
+        { sourceField: 'schedule_end_time', targetField: 'schedule.endTime' }
+      ],
+      adSets: [
+        { sourceField: 'adgroup_id', targetField: 'id' },
+        { sourceField: 'adgroup_name', targetField: 'name' },
+        { sourceField: 'campaign_id', targetField: 'campaignId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeTikTokStatus },
+        { sourceField: 'budget', targetField: 'budget.daily' },
+        { sourceField: 'bid_price', targetField: 'bidding.amount' },
+        { sourceField: 'targeting', targetField: 'targeting' }
+      ],
+      ads: [
+        { sourceField: 'ad_id', targetField: 'id' },
+        { sourceField: 'ad_name', targetField: 'name' },
+        { sourceField: 'adgroup_id', targetField: 'adSetId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeTikTokStatus }
+      ]
+    },
+    snapchat: {
+      campaigns: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeSnapchatStatus },
+        { sourceField: 'objective', targetField: 'objective' },
+        { sourceField: 'dailyBudget', targetField: 'budget.daily' },
+        { sourceField: 'totalBudget', targetField: 'budget.lifetime' },
+        { sourceField: 'startTime', targetField: 'schedule.startTime' },
+        { sourceField: 'endTime', targetField: 'schedule.endTime' }
+      ],
+      adSets: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'campaignId', targetField: 'campaignId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeSnapchatStatus },
+        { sourceField: 'dailyBudgetMicro', targetField: 'budget.daily', transform: (v) => v ? v / 1000000 : undefined },
+        { sourceField: 'bidMicro', targetField: 'bidding.amount', transform: (v) => v ? v / 1000000 : undefined },
+        { sourceField: 'targeting', targetField: 'targeting' }
+      ],
+      ads: [
+        { sourceField: 'id', targetField: 'id' },
+        { sourceField: 'name', targetField: 'name' },
+        { sourceField: 'adSetId', targetField: 'adSetId' },
+        { sourceField: 'status', targetField: 'status', transform: this.normalizeSnapchatStatus }
+      ]
+    }
   };
 
-  /**
-   * Convert AI recommendations to Meta Ads campaign format
-   */
-  static convertRecommendationsToCampaigns(
-    recommendations: AIRecommendation,
-    options: Partial<ConversionOptions> = {}
-  ): CampaignData[] {
-    const opts = { ...this.DEFAULT_OPTIONS, ...options };
+  private normalizeStatus(status: string): string {
+    const statusMap: Record<string, string> = {
+      'ACTIVE': 'active',
+      'PAUSED': 'paused',
+      'DELETED': 'deleted',
+      'ARCHIVED': 'archived',
+      'PENDING_REVIEW': 'pending',
+      'DISAPPROVED': 'rejected',
+      'PREAPPROVED': 'pending'
+    };
+    return statusMap[status?.toUpperCase()] || status?.toLowerCase() || 'unknown';
+  }
+
+  private normalizeTikTokStatus(status: string): string {
+    const statusMap: Record<string, string> = {
+      'CAMPAIGN_STATUS_ENABLE': 'active',
+      'CAMPAIGN_STATUS_DISABLE': 'paused',
+      'CAMPAIGN_STATUS_DELETE': 'deleted',
+      'ADGROUP_STATUS_ENABLE': 'active',
+      'ADGROUP_STATUS_DISABLE': 'paused',
+      'ADGROUP_STATUS_DELETE': 'deleted',
+      'AD_STATUS_ENABLE': 'active',
+      'AD_STATUS_DISABLE': 'paused',
+      'AD_STATUS_DELETE': 'deleted'
+    };
+    return statusMap[status] || status?.toLowerCase() || 'unknown';
+  }
+
+  private normalizeSnapchatStatus(status: string): string {
+    const statusMap: Record<string, string> = {
+      'ACTIVE': 'active',
+      'PAUSED': 'paused',
+      'PENDING': 'pending',
+      'SUSPENDED': 'paused',
+      'DELETED': 'deleted'
+    };
+    return statusMap[status?.toUpperCase()] || status?.toLowerCase() || 'unknown';
+  }
+
+  private applyMapping(data: any, mappings: ConversionMapping[]): any {
+    const result: any = {};
     
+    for (const mapping of mappings) {
+      const sourceValue = this.getNestedValue(data, mapping.sourceField);
+      let targetValue = sourceValue;
+      
+      if (mapping.transform && sourceValue !== undefined) {
+        targetValue = mapping.transform(sourceValue);
+      }
+      
+      if (targetValue === undefined && mapping.defaultValue !== undefined) {
+        targetValue = mapping.defaultValue;
+      }
+      
+      if (targetValue !== undefined) {
+        this.setNestedValue(result, mapping.targetField, targetValue);
+      }
+    }
+    
+    return result;
+  }
+
+  private getNestedValue(obj: any, path: string): any {
+    return path.split('.').reduce((current, key) => current?.[key], obj);
+  }
+
+  private setNestedValue(obj: any, path: string, value: any): void {
+    const keys = path.split('.');
+    const lastKey = keys.pop()!;
+    const target = keys.reduce((current, key) => {
+      if (!current[key]) current[key] = {};
+      return current[key];
+    }, obj);
+    target[lastKey] = value;
+  }
+
+  convertCampaignToUniversal(
+    campaign: MetaCampaign | TikTokCampaign | SnapchatCampaign,
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalCampaign {
     try {
-      const campaigns: CampaignData[] = [];
-
-      for (const aiCampaign of recommendations.campaigns) {
-        const campaign: CampaignData = {
-          name: aiCampaign.name,
-          objective: this.mapObjective(aiCampaign.objective),
-          status: opts.campaignStatus,
-          dailyBudget: aiCampaign.budget.daily,
-          lifetimeBudget: aiCampaign.budget.lifetime,
-          bidStrategy: opts.bidStrategy,
-          targeting: this.convertTargeting(recommendations.targetAudience),
-          adSets: this.convertAdSets(aiCampaign, recommendations, opts)
-        };
-
-        campaigns.push(campaign);
+      logger.info(`Converting ${platform} campaign to universal format`);
+      
+      const mapping = this.platformMappings[platform];
+      if (!mapping) {
+        throw new Error(`No mapping found for platform: ${platform}`);
       }
 
-      logger.info(`Converted ${campaigns.length} AI recommendations to Meta Ads campaigns`);
-      return campaigns;
+      const converted = this.applyMapping(campaign, mapping.campaigns);
+      
+      return {
+        ...converted,
+        budget: {
+          ...converted.budget,
+          currency: 'USD' // Default currency, should be extracted from platform data
+        },
+        platform,
+        originalData: campaign
+      };
     } catch (error) {
-      logger.error('Failed to convert recommendations to campaigns:', error);
-      throw error;
+      logger.error(`Error converting ${platform} campaign:`, error);
+      throw new Error(`Failed to convert ${platform} campaign`);
     }
   }
 
-  /**
-   * Convert AI ad sets to Meta Ads format
-   */
-  private static convertAdSets(
-    aiCampaign: any,
-    recommendations: AIRecommendation,
-    options: ConversionOptions
-  ): AdSetData[] {
-    const adSets: AdSetData[] = [];
+  convertAdSetToUniversal(
+    adSet: MetaAdSet | TikTokAdGroup | SnapchatAdSet,
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalAdSet {
+    try {
+      logger.info(`Converting ${platform} ad set to universal format`);
+      
+      const mapping = this.platformMappings[platform];
+      if (!mapping) {
+        throw new Error(`No mapping found for platform: ${platform}`);
+      }
 
-    for (const aiAdSet of aiCampaign.adSets) {
-      const adSet: AdSetData = {
-        name: aiAdSet.name,
-        dailyBudget: aiAdSet.budget,
-        optimizationGoal: options.optimizationGoal,
-        billingEvent: options.billingEvent,
-        targeting: this.convertDetailedTargeting(aiAdSet.targeting, recommendations.targetAudience),
-        ads: this.convertAds(aiCampaign, recommendations)
+      const converted = this.applyMapping(adSet, mapping.adSets);
+      
+      return {
+        ...converted,
+        budget: {
+          ...converted.budget,
+          currency: 'USD'
+        },
+        bidding: {
+          strategy: 'automatic',
+          ...converted.bidding
+        },
+        platform,
+        originalData: adSet
       };
-
-      adSets.push(adSet);
+    } catch (error) {
+      logger.error(`Error converting ${platform} ad set:`, error);
+      throw new Error(`Failed to convert ${platform} ad set`);
     }
-
-    return adSets;
   }
 
-  /**
-   * Convert AI creatives to Meta Ads format
-   */
-  private static convertAds(
-    aiCampaign: any,
-    recommendations: AIRecommendation
-  ): AdData[] {
-    const ads: AdData[] = [];
-    const creatives = aiCampaign.creatives;
+  convertAdToUniversal(
+    ad: MetaAd | TikTokAd | SnapchatAd,
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalAd {
+    try {
+      logger.info(`Converting ${platform} ad to universal format`);
+      
+      const mapping = this.platformMappings[platform];
+      if (!mapping) {
+        throw new Error(`No mapping found for platform: ${platform}`);
+      }
 
-    // Create multiple ad variations
-    for (let i = 0; i < Math.min(creatives.headlines.length, 3); i++) {
-      const ad: AdData = {
-        name: `${aiCampaign.name} - Ad ${i + 1}`,
+      const converted = this.applyMapping(ad, mapping.ads);
+      
+      return {
+        ...converted,
         creative: {
-          title: creatives.headlines[i] || creatives.headlines[0],
-          body: creatives.descriptions[i] || creatives.descriptions[0],
-          callToActionType: this.mapCallToAction(creatives.callToActions[i] || creatives.callToActions[0]),
-          linkUrl: recommendations.websiteUrl
-        }
+          type: 'unknown',
+          ...converted.creative
+        },
+        platform,
+        originalData: ad
       };
-
-      ads.push(ad);
+    } catch (error) {
+      logger.error(`Error converting ${platform} ad:`, error);
+      throw new Error(`Failed to convert ${platform} ad`);
     }
-
-    return ads;
   }
 
-  /**
-   * Convert AI targeting to Meta Ads targeting format
-   */
-  private static convertTargeting(targetAudience: any): any {
-    return {
-      ageMin: targetAudience.demographics.ageRange.min,
-      ageMax: targetAudience.demographics.ageRange.max,
-      genders: this.mapGenders(targetAudience.demographics.gender),
-      interests: targetAudience.interests,
-      behaviors: targetAudience.behaviors,
-      locations: targetAudience.demographics.location
-    };
+  convertUniversalToPlatform(
+    universal: UniversalCampaign | UniversalAdSet | UniversalAd,
+    targetPlatform: 'meta' | 'tiktok' | 'snapchat'
+  ): any {
+    try {
+      logger.info(`Converting universal format to ${targetPlatform}`);
+      
+      // This is a reverse mapping - would need to implement reverse mappings
+      // For now, return the original data if it matches the target platform
+      if (universal.platform === targetPlatform) {
+        return universal.originalData;
+      }
+      
+      // TODO: Implement cross-platform conversion
+      throw new Error(`Cross-platform conversion from ${universal.platform} to ${targetPlatform} not yet implemented`);
+    } catch (error) {
+      logger.error(`Error converting to ${targetPlatform}:`, error);
+      throw new Error(`Failed to convert to ${targetPlatform}`);
+    }
   }
 
-  /**
-   * Convert detailed targeting for ad sets
-   */
-  private static convertDetailedTargeting(aiTargeting: any, baseTargeting: any): any {
-    const targeting = this.convertTargeting(baseTargeting);
-
-    // Add specific targeting from AI recommendations
-    if (aiTargeting.primary) {
-      targeting.interests = [...(targeting.interests || []), ...aiTargeting.primary];
+  batchConvertCampaigns(
+    campaigns: (MetaCampaign | TikTokCampaign | SnapchatCampaign)[],
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalCampaign[] {
+    try {
+      logger.info(`Batch converting ${campaigns.length} ${platform} campaigns`);
+      
+      return campaigns.map(campaign => 
+        this.convertCampaignToUniversal(campaign, platform)
+      );
+    } catch (error) {
+      logger.error(`Error in batch campaign conversion:`, error);
+      throw new Error('Failed to batch convert campaigns');
     }
-
-    if (aiTargeting.secondary) {
-      targeting.behaviors = [...(targeting.behaviors || []), ...aiTargeting.secondary];
-    }
-
-    // Remove duplicates
-    targeting.interests = [...new Set(targeting.interests)];
-    targeting.behaviors = [...new Set(targeting.behaviors)];
-
-    return targeting;
   }
 
-  /**
-   * Map AI campaign objectives to Meta Ads objectives
-   */
-  private static mapObjective(aiObjective: string): string {
-    const objectiveMap: { [key: string]: string } = {
-      'awareness': 'REACH',
-      'traffic': 'LINK_CLICKS',
-      'engagement': 'ENGAGEMENT',
-      'leads': 'LEAD_GENERATION',
-      'conversions': 'CONVERSIONS',
-      'sales': 'CONVERSIONS',
-      'app_installs': 'APP_INSTALLS',
-      'video_views': 'VIDEO_VIEWS',
-      'brand_awareness': 'BRAND_AWARENESS',
-      'reach': 'REACH'
-    };
-
-    const normalized = aiObjective.toLowerCase().replace(/[\s_-]/g, '_');
-    return objectiveMap[normalized] || 'LINK_CLICKS';
+  batchConvertAdSets(
+    adSets: (MetaAdSet | TikTokAdGroup | SnapchatAdSet)[],
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalAdSet[] {
+    try {
+      logger.info(`Batch converting ${adSets.length} ${platform} ad sets`);
+      
+      return adSets.map(adSet => 
+        this.convertAdSetToUniversal(adSet, platform)
+      );
+    } catch (error) {
+      logger.error(`Error in batch ad set conversion:`, error);
+      throw new Error('Failed to batch convert ad sets');
+    }
   }
 
-  /**
-   * Map AI call-to-actions to Meta Ads format
-   */
-  private static mapCallToAction(aiCta: string): string {
-    const ctaMap: { [key: string]: string } = {
-      'learn_more': 'LEARN_MORE',
-      'shop_now': 'SHOP_NOW',
-      'sign_up': 'SIGN_UP',
-      'download': 'DOWNLOAD',
-      'get_quote': 'GET_QUOTE',
-      'contact_us': 'CONTACT_US',
-      'apply_now': 'APPLY_NOW',
-      'book_travel': 'BOOK_TRAVEL',
-      'listen_music': 'LISTEN_MUSIC',
-      'watch_video': 'WATCH_VIDEO',
-      'get_offer': 'GET_OFFER',
-      'subscribe': 'SUBSCRIBE',
-      'start_order': 'ORDER_NOW',
-      'call_now': 'CALL_NOW'
-    };
-
-    const normalized = aiCta.toLowerCase().replace(/[\s-]/g, '_');
-    return ctaMap[normalized] || 'LEARN_MORE';
+  batchConvertAds(
+    ads: (MetaAd | TikTokAd | SnapchatAd)[],
+    platform: 'meta' | 'tiktok' | 'snapchat'
+  ): UniversalAd[] {
+    try {
+      logger.info(`Batch converting ${ads.length} ${platform} ads`);
+      
+      return ads.map(ad => 
+        this.convertAdToUniversal(ad, platform)
+      );
+    } catch (error) {
+      logger.error(`Error in batch ad conversion:`, error);
+      throw new Error('Failed to batch convert ads');
+    }
   }
 
-  /**
-   * Map AI gender targeting to Meta Ads format
-   */
-  private static mapGenders(aiGenders: string[]): number[] {
-    const genderMap: { [key: string]: number } = {
-      'male': 1,
-      'female': 2,
-      'all': 0
-    };
-
-    if (!aiGenders || aiGenders.length === 0) {
-      return [0]; // All genders
-    }
-
-    const metaGenders = aiGenders
-      .map(gender => genderMap[gender.toLowerCase()])
-      .filter(g => g !== undefined);
-
-    return metaGenders.length > 0 ? metaGenders : [0];
+  getSupportedPlatforms(): string[] {
+    return Object.keys(this.platformMappings);
   }
 
-  /**
-   * Validate converted campaign data
-   */
-  static validateCampaignData(campaign: CampaignData): { isValid: boolean; errors: string[] } {
-    const errors: string[] = [];
-
-    // Required fields validation
-    if (!campaign.name || campaign.name.trim().length === 0) {
-      errors.push('Campaign name is required');
-    }
-
-    if (!campaign.objective) {
-      errors.push('Campaign objective is required');
-    }
-
-    if (!campaign.dailyBudget && !campaign.lifetimeBudget) {
-      errors.push('Either daily budget or lifetime budget is required');
-    }
-
-    if (campaign.dailyBudget && campaign.dailyBudget < 1) {
-      errors.push('Daily budget must be at least $1');
-    }
-
-    if (campaign.lifetimeBudget && campaign.lifetimeBudget < 1) {
-      errors.push('Lifetime budget must be at least $1');
-    }
-
-    // Validate ad sets
-    if (!campaign.adSets || campaign.adSets.length === 0) {
-      errors.push('At least one ad set is required');
-    } else {
-      campaign.adSets.forEach((adSet, index) => {
-        if (!adSet.name || adSet.name.trim().length === 0) {
-          errors.push(`Ad set ${index + 1}: Name is required`);
+  validateConversion(original: any, converted: any, platform: string): boolean {
+    try {
+      // Basic validation - check if essential fields are present
+      const requiredFields = ['id', 'name', 'status'];
+      
+      for (const field of requiredFields) {
+        if (!converted[field]) {
+          logger.warn(`Missing required field '${field}' in converted data`);
+          return false;
         }
-
-        if (!adSet.dailyBudget && !adSet.lifetimeBudget) {
-          errors.push(`Ad set ${index + 1}: Budget is required`);
-        }
-
-        if (!adSet.targeting) {
-          errors.push(`Ad set ${index + 1}: Targeting is required`);
-        }
-
-        // Validate ads
-        if (!adSet.ads || adSet.ads.length === 0) {
-          errors.push(`Ad set ${index + 1}: At least one ad is required`);
-        } else {
-          adSet.ads.forEach((ad, adIndex) => {
-            if (!ad.name || ad.name.trim().length === 0) {
-              errors.push(`Ad set ${index + 1}, Ad ${adIndex + 1}: Name is required`);
-            }
-
-            if (!ad.creative.title || ad.creative.title.trim().length === 0) {
-              errors.push(`Ad set ${index + 1}, Ad ${adIndex + 1}: Title is required`);
-            }
-
-            if (!ad.creative.body || ad.creative.body.trim().length === 0) {
-              errors.push(`Ad set ${index + 1}, Ad ${adIndex + 1}: Body text is required`);
-            }
-          });
-        }
-      });
+      }
+      
+      return true;
+    } catch (error) {
+      logger.error('Error validating conversion:', error);
+      return false;
     }
-
-    return {
-      isValid: errors.length === 0,
-      errors
-    };
-  }
-
-  /**
-   * Generate campaign preview for user review
-   */
-  static generateCampaignPreview(campaign: CampaignData): any {
-    return {
-      name: campaign.name,
-      objective: campaign.objective,
-      budget: {
-        daily: campaign.dailyBudget,
-        lifetime: campaign.lifetimeBudget
-      },
-      targeting: {
-        ageRange: `${campaign.targeting?.ageMin || 18}-${campaign.targeting?.ageMax || 65}`,
-        genders: campaign.targeting?.genders?.map(g => g === 1 ? 'Male' : g === 2 ? 'Female' : 'All').join(', ') || 'All',
-        locations: campaign.targeting?.locations?.join(', ') || 'Not specified',
-        interests: campaign.targeting?.interests?.slice(0, 5).join(', ') + (campaign.targeting?.interests?.length > 5 ? '...' : '') || 'Not specified'
-      },
-      adSets: campaign.adSets?.map(adSet => ({
-        name: adSet.name,
-        budget: adSet.dailyBudget || adSet.lifetimeBudget,
-        ads: adSet.ads?.map(ad => ({
-          name: ad.name,
-          title: ad.creative.title,
-          description: ad.creative.body,
-          callToAction: ad.creative.callToActionType
-        }))
-      })) || []
-    };
   }
 }
 
+export const campaignConverter = new CampaignConverter();
 export default CampaignConverter;

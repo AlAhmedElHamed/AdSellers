@@ -1,8 +1,188 @@
-2025-08-06 10:40:47:4047 [31merror[39m: [31muncaughtException: listen EADDRINUSE: address already in use :::5000[39m
-[31mError: listen EADDRINUSE: address already in use :::5000[39m
-[31m    at Server.setupListenHandle [as _listen2] (node:net:1904:16)[39m
-[31m    at listenInCluster (node:net:1961:12)[39m
-[31m    at Server.listen (node:net:2063:7)[39m
-[31m    at Function.listen (C:\Users\alahm\Desktop\AdSellers\node_modules\express\lib\application.js:635:24)[39m
-[31m    at startServer (C:\Users\alahm\Desktop\AdSellers\src\server.ts:364:24)[39m
-[31m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
+2025-08-08 15:40:38:4038 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:41:24:4124 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:41:34:4134 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:41:41:4141 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:41:49:4149 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:42:07:427 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:42:19:4219 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:42:28:4228 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:43:17:4317 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:43:35:4335 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:44:14:4414 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:44:46:4446 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:45:33:4533 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:47:00:470 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:47:44:4744 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:48:30:4830 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:49:11:4911 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:49:34:4934 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:49:52:4952 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:50:13:5013 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)[39m
+[31m    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)[39m
+[31m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)[39m
+2025-08-08 15:50:52:5052 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at Object.<anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:352:33)[39m
+[31m    at Module._compile (node:internal/modules/cjs/loader:1469:14)[39m
+[31m    at Object.transformer (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\tsx\dist\register-D46fvsV_.cjs:3:1104)[39m
+[31m    at Module.load (node:internal/modules/cjs/loader:1288:32)[39m
+[31m    at Module._load (node:internal/modules/cjs/loader:1104:12)[39m
+[31m    at Module.require (node:internal/modules/cjs/loader:1311:19)[39m
+[31m    at require (node:internal/modules/helpers:179:18)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\routes\auth.ts:3:45)[39m
+2025-08-08 15:51:02:512 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at Object.<anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:352:33)[39m
+[31m    at Module._compile (node:internal/modules/cjs/loader:1469:14)[39m
+[31m    at Object.transformer (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\tsx\dist\register-D46fvsV_.cjs:3:1104)[39m
+[31m    at Module.load (node:internal/modules/cjs/loader:1288:32)[39m
+[31m    at Module._load (node:internal/modules/cjs/loader:1104:12)[39m
+[31m    at Module.require (node:internal/modules/cjs/loader:1311:19)[39m
+[31m    at require (node:internal/modules/helpers:179:18)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\routes\auth.ts:3:45)[39m
+2025-08-08 15:53:40:5340 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at Object.<anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:352:33)[39m
+[31m    at Module._compile (node:internal/modules/cjs/loader:1469:14)[39m
+[31m    at Object.transformer (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\tsx\dist\register-D46fvsV_.cjs:3:1104)[39m
+[31m    at Module.load (node:internal/modules/cjs/loader:1288:32)[39m
+[31m    at Module._load (node:internal/modules/cjs/loader:1104:12)[39m
+[31m    at Module.require (node:internal/modules/cjs/loader:1311:19)[39m
+[31m    at require (node:internal/modules/helpers:179:18)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\routes\auth.ts:3:45)[39m
+2025-08-08 15:54:04:544 [31merror[39m: [31muncaughtException: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31mError: @prisma/client did not initialize yet. Please run "prisma generate" and try to import it again.[39m
+[31m    at new PrismaClient (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\.prisma\client\default.js:43:11)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:9:16)[39m
+[31m    at Object.<anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\middleware\auth.ts:352:33)[39m
+[31m    at Module._compile (node:internal/modules/cjs/loader:1469:14)[39m
+[31m    at Object.transformer (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\tsx\dist\register-D46fvsV_.cjs:3:1104)[39m
+[31m    at Module.load (node:internal/modules/cjs/loader:1288:32)[39m
+[31m    at Module._load (node:internal/modules/cjs/loader:1104:12)[39m
+[31m    at Module.require (node:internal/modules/cjs/loader:1311:19)[39m
+[31m    at require (node:internal/modules/helpers:179:18)[39m
+[31m    at <anonymous> (C:\Users\alahm\Desktop\Github\AdSellers\src\routes\auth.ts:3:45)[39m

@@ -1,644 +1,266 @@
-import axios, { AxiosInstance } from 'axios';
-import { config } from '../../config/index';
-import { logger } from '../../utils/logger';
+import { logger } from '../../utils/logger.js';
 
-// Snapchat Ads API interfaces
 export interface SnapchatAdAccount {
   id: string;
   name: string;
-  type: string;
   status: string;
   currency: string;
   timezone: string;
-  advertiser_id: string;
-  funding_source_ids: string[];
-  created_at: string;
-  updated_at: string;
 }
 
 export interface SnapchatCampaign {
   id: string;
   name: string;
-  ad_account_id: string;
   status: string;
   objective: string;
-  daily_budget_micro: number;
-  lifetime_budget_micro: number;
-  start_time: string;
-  end_time?: string;
-  created_at: string;
-  updated_at: string;
+  dailyBudget: number;
+  totalBudget?: number;
+  startTime: string;
+  endTime?: string;
 }
 
-export interface SnapchatAdSquad {
+export interface SnapchatAdSet {
   id: string;
   name: string;
-  campaign_id: string;
+  campaignId: string;
   status: string;
-  type: string;
-  placement_v2: {
-    config: string;
-    platforms: string[];
-  };
-  billing_event: string;
-  bid_micro: number;
-  daily_budget_micro: number;
-  lifetime_budget_micro: number;
-  start_time: string;
-  end_time?: string;
-  targeting: SnapchatTargeting;
-  created_at: string;
-  updated_at: string;
+  bidMicro: number;
+  dailyBudgetMicro: number;
+  targeting: any;
 }
 
 export interface SnapchatAd {
   id: string;
   name: string;
-  ad_squad_id: string;
+  adSetId: string;
   status: string;
+  creativeId: string;
   type: string;
-  creative: {
-    id: string;
-    type: string;
-    headline?: string;
-    brand_name?: string;
-    call_to_action?: string;
-    top_snap_media_id?: string;
-    top_snap_crop_position?: string;
-  };
-  created_at: string;
-  updated_at: string;
-}
-
-export interface SnapchatTargeting {
-  geos?: {
-    country_codes?: string[];
-    metro_ids?: string[];
-    postal_codes?: string[];
-  };
-  demographics?: {
-    age_groups?: string[];
-    gender?: string[];
-    languages?: string[];
-  };
-  interests?: {
-    interest_categories?: string[];
-  };
-  behaviors?: {
-    behavior_categories?: string[];
-  };
-  device_targeting?: {
-    operating_systems?: string[];
-    device_makes?: string[];
-    connection_types?: string[];
-  };
-  audience_segments?: {
-    segment_ids?: string[];
-  };
-}
-
-export interface SnapchatCreative {
-  id: string;
-  name: string;
-  ad_account_id: string;
-  type: string;
-  packaging_status: string;
-  review_status: string;
-  shareable: boolean;
-  media?: {
-    media_id: string;
-    media_url: string;
-  };
-  headline?: string;
-  brand_name?: string;
-  call_to_action?: string;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface SnapchatInsights {
-  id: string;
-  type: string;
-  granularity: string;
-  start_time: string;
-  end_time: string;
-  finalized_data_end_time: string;
-  timeseries_stats: {
-    timeseries_stat: {
-      start_time: string;
-      end_time: string;
-      stats: SnapchatStats;
-    }[];
-  }[];
-  total_stats: SnapchatStats[];
+  impressions: number;
+  clicks: number;
+  spend: number;
+  ctr: number;
+  cpm: number;
+  cpc: number;
+  conversions: number;
+  conversionRate: number;
 }
 
-export interface SnapchatStats {
-  impressions?: number;
-  swipes?: number;
-  spend?: number;
-  quartile_1?: number;
-  quartile_2?: number;
-  quartile_3?: number;
-  view_completion?: number;
-  screen_time_millis?: number;
-  conversion_purchases?: number;
-  conversion_purchases_value?: number;
-  conversion_save?: number;
-  conversion_start_checkout?: number;
-  conversion_add_cart?: number;
-  conversion_view_content?: number;
-  conversion_add_billing?: number;
-  conversion_sign_ups?: number;
-  conversion_searches?: number;
-  conversion_level_completes?: number;
-  conversion_app_opens?: number;
-  conversion_page_views?: number;
-}
-
-export interface SnapchatAudienceInsights {
-  request_id: string;
-  audience_insights: {
-    audience_size_minimum: number;
-    audience_size_maximum: number;
-    demographics: {
-      age_groups: {
-        age_group: string;
-        percentage: number;
-      }[];
-      genders: {
-        gender: string;
-        percentage: number;
-      }[];
-    };
-    interests: {
-      interest: string;
-      affinity_score: number;
-    }[];
-    behaviors: {
-      behavior: string;
-      index: number;
-    }[];
-  };
-}
-
-export class SnapchatAdsService {
-  private client: AxiosInstance;
-  private baseURL = 'https://adsapi.snapchat.com/v1';
+class SnapchatAdsService {
+  private accessToken: string | null = null;
+  private readonly baseUrl = 'https://adsapi.snapchat.com/v1';
 
   constructor() {
-    this.client = axios.create({
-      baseURL: this.baseURL,
-      headers: {
-        'Authorization': `Bearer ${config.snapchatAds.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      timeout: 30000,
-    });
-
-    // Request interceptor for logging
-    this.client.interceptors.request.use(
-      (config) => {
-        logger.info('Snapchat Ads API Request', {
-          method: config.method,
-          url: config.url,
-          params: config.params,
-        });
-        return config;
-      },
-      (error) => {
-        logger.error('Snapchat Ads API Request Error', error);
-        return Promise.reject(error);
-      }
-    );
-
-    // Response interceptor for logging
-    this.client.interceptors.response.use(
-      (response) => {
-        logger.info('Snapchat Ads API Response', {
-          status: response.status,
-          url: response.config.url,
-        });
-        return response;
-      },
-      (error) => {
-        logger.error('Snapchat Ads API Response Error', {
-          status: error.response?.status,
-          message: error.response?.data?.request_status?.message || error.message,
-          url: error.config?.url,
-        });
-        return Promise.reject(error);
-      }
-    );
+    this.accessToken = process.env.SNAPCHAT_ACCESS_TOKEN || null;
   }
 
-  /**
-   * Get all ad accounts
-   */
+  setAccessToken(token: string): void {
+    this.accessToken = token;
+  }
+
+  private async makeRequest(endpoint: string, options: RequestInit = {}): Promise<any> {
+    if (!this.accessToken) {
+      throw new Error('Snapchat access token not set');
+    }
+
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = {
+      'Authorization': `Bearer ${this.accessToken}`,
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(`Snapchat API error: ${response.status} - ${errorData.message || response.statusText}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      logger.error('Snapchat API request failed:', error);
+      throw error;
+    }
+  }
+
   async getAdAccounts(): Promise<SnapchatAdAccount[]> {
     try {
-      const response = await this.client.get('/me/adaccounts');
-      return response.data.adaccounts || [];
+      logger.info('Fetching Snapchat ad accounts');
+      const response = await this.makeRequest('/me/adaccounts');
+      return response.adaccounts || [];
     } catch (error) {
-      logger.error('Failed to get Snapchat ad accounts', error);
-      throw new Error('Failed to retrieve Snapchat ad accounts');
+      logger.error('Error fetching Snapchat ad accounts:', error);
+      throw new Error('Failed to fetch ad accounts');
     }
   }
 
-  /**
-   * Get campaigns for an ad account
-   */
   async getCampaigns(adAccountId: string): Promise<SnapchatCampaign[]> {
     try {
-      const response = await this.client.get(`/adaccounts/${adAccountId}/campaigns`);
-      return response.data.campaigns || [];
+      logger.info(`Fetching campaigns for ad account ${adAccountId}`);
+      const response = await this.makeRequest(`/adaccounts/${adAccountId}/campaigns`);
+      return response.campaigns || [];
     } catch (error) {
-      logger.error('Failed to get Snapchat campaigns', error);
-      throw new Error('Failed to retrieve Snapchat campaigns');
+      logger.error('Error fetching Snapchat campaigns:', error);
+      throw new Error('Failed to fetch campaigns');
     }
   }
 
-  /**
-   * Create a new campaign
-   */
+  async getAdSets(campaignId: string): Promise<SnapchatAdSet[]> {
+    try {
+      logger.info(`Fetching ad sets for campaign ${campaignId}`);
+      const response = await this.makeRequest(`/campaigns/${campaignId}/adsquads`);
+      return response.adsquads || [];
+    } catch (error) {
+      logger.error('Error fetching Snapchat ad sets:', error);
+      throw new Error('Failed to fetch ad sets');
+    }
+  }
+
+  async getAds(adSetId: string): Promise<SnapchatAd[]> {
+    try {
+      logger.info(`Fetching ads for ad set ${adSetId}`);
+      const response = await this.makeRequest(`/adsquads/${adSetId}/ads`);
+      return response.ads || [];
+    } catch (error) {
+      logger.error('Error fetching Snapchat ads:', error);
+      throw new Error('Failed to fetch ads');
+    }
+  }
+
+  async getInsights(
+    entityId: string,
+    entityType: 'campaign' | 'adsquad' | 'ad',
+    startDate: string,
+    endDate: string
+  ): Promise<SnapchatInsights> {
+    try {
+      logger.info(`Fetching insights for ${entityType} ${entityId}`);
+      
+      const endpoint = `/${entityType}s/${entityId}/stats`;
+      const params = new URLSearchParams({
+        granularity: 'TOTAL',
+        start_time: startDate,
+        end_time: endDate,
+        fields: 'impressions,swipes,spend,quartile_1,quartile_2,quartile_3,view_completion,video_views'
+      });
+
+      const response = await this.makeRequest(`${endpoint}?${params}`);
+      const stats = response.total_stats?.[0] || {};
+
+      return {
+        impressions: stats.impressions || 0,
+        clicks: stats.swipes || 0,
+        spend: (stats.spend || 0) / 1000000, // Convert from micro currency
+        ctr: stats.impressions ? (stats.swipes / stats.impressions) * 100 : 0,
+        cpm: stats.impressions ? ((stats.spend || 0) / 1000000) / (stats.impressions / 1000) : 0,
+        cpc: stats.swipes ? ((stats.spend || 0) / 1000000) / stats.swipes : 0,
+        conversions: 0, // Snapchat doesn't provide conversion data in basic stats
+        conversionRate: 0
+      };
+    } catch (error) {
+      logger.error('Error fetching Snapchat insights:', error);
+      throw new Error('Failed to fetch insights');
+    }
+  }
+
   async createCampaign(
     adAccountId: string,
     campaignData: Partial<SnapchatCampaign>
   ): Promise<SnapchatCampaign> {
     try {
-      const response = await this.client.post(`/adaccounts/${adAccountId}/campaigns`, {
-        campaigns: [campaignData],
-      });
-      return response.data.campaigns[0];
-    } catch (error) {
-      logger.error('Failed to create Snapchat campaign', error);
-      throw new Error('Failed to create Snapchat campaign');
-    }
-  }
-
-  /**
-   * Get ad squads for an ad account
-   */
-  async getAdSquads(adAccountId: string, campaignId?: string): Promise<SnapchatAdSquad[]> {
-    try {
-      let url = `/adaccounts/${adAccountId}/adsquads`;
-      const params: any = {};
+      logger.info(`Creating campaign in ad account ${adAccountId}`);
       
-      if (campaignId) {
-        params.campaign_id = campaignId;
-      }
+      const payload = {
+        campaigns: [{
+          name: campaignData.name,
+          status: campaignData.status || 'PAUSED',
+          objective: campaignData.objective || 'WEBSITE_CONVERSIONS',
+          daily_budget_micro: (campaignData.dailyBudget || 0) * 1000000,
+          start_time: campaignData.startTime,
+          end_time: campaignData.endTime
+        }]
+      };
 
-      const response = await this.client.get(url, { params });
-      return response.data.adsquads || [];
-    } catch (error) {
-      logger.error('Failed to get Snapchat ad squads', error);
-      throw new Error('Failed to retrieve Snapchat ad squads');
-    }
-  }
-
-  /**
-   * Create a new ad squad
-   */
-  async createAdSquad(
-    adAccountId: string,
-    adSquadData: Partial<SnapchatAdSquad>
-  ): Promise<SnapchatAdSquad> {
-    try {
-      const response = await this.client.post(`/adaccounts/${adAccountId}/adsquads`, {
-        adsquads: [adSquadData],
+      const response = await this.makeRequest(`/adaccounts/${adAccountId}/campaigns`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
-      return response.data.adsquads[0];
+
+      return response.campaigns?.[0] || {};
     } catch (error) {
-      logger.error('Failed to create Snapchat ad squad', error);
-      throw new Error('Failed to create Snapchat ad squad');
+      logger.error('Error creating Snapchat campaign:', error);
+      throw new Error('Failed to create campaign');
     }
   }
 
-  /**
-   * Get ads for an ad account
-   */
-  async getAds(adAccountId: string, adSquadId?: string): Promise<SnapchatAd[]> {
+  async updateCampaign(
+    campaignId: string,
+    updates: Partial<SnapchatCampaign>
+  ): Promise<SnapchatCampaign> {
     try {
-      let url = `/adaccounts/${adAccountId}/ads`;
-      const params: any = {};
+      logger.info(`Updating campaign ${campaignId}`);
       
-      if (adSquadId) {
-        params.ad_squad_id = adSquadId;
-      }
+      const payload = {
+        campaigns: [{
+          id: campaignId,
+          ...updates,
+          daily_budget_micro: updates.dailyBudget ? updates.dailyBudget * 1000000 : undefined
+        }]
+      };
 
-      const response = await this.client.get(url, { params });
-      return response.data.ads || [];
-    } catch (error) {
-      logger.error('Failed to get Snapchat ads', error);
-      throw new Error('Failed to retrieve Snapchat ads');
-    }
-  }
-
-  /**
-   * Create a new ad
-   */
-  async createAd(
-    adAccountId: string,
-    adData: Partial<SnapchatAd>
-  ): Promise<SnapchatAd> {
-    try {
-      const response = await this.client.post(`/adaccounts/${adAccountId}/ads`, {
-        ads: [adData],
+      const response = await this.makeRequest(`/campaigns`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
       });
-      return response.data.ads[0];
+
+      return response.campaigns?.[0] || {};
     } catch (error) {
-      logger.error('Failed to create Snapchat ad', error);
-      throw new Error('Failed to create Snapchat ad');
+      logger.error('Error updating Snapchat campaign:', error);
+      throw new Error('Failed to update campaign');
     }
   }
 
-  /**
-   * Get insights/reports
-   */
-  async getInsights(
-    adAccountId: string,
-    level: 'CAMPAIGN' | 'ADSQUAD' | 'AD',
-    startDate: string,
-    endDate: string,
-    entityIds?: string[]
-  ): Promise<SnapchatInsights> {
+  async deleteCampaign(campaignId: string): Promise<void> {
     try {
-      const params: any = {
-        granularity: 'DAY',
-        fields: [
-          'impressions',
-          'swipes',
-          'spend',
-          'quartile_1',
-          'quartile_2',
-          'quartile_3',
-          'view_completion',
-          'screen_time_millis',
-          'conversion_purchases',
-          'conversion_purchases_value',
-          'conversion_save',
-          'conversion_start_checkout',
-          'conversion_add_cart',
-          'conversion_view_content',
-          'conversion_add_billing',
-          'conversion_sign_ups',
-          'conversion_searches',
-          'conversion_level_completes',
-          'conversion_app_opens',
-          'conversion_page_views'
-        ].join(','),
-        start_time: startDate,
-        end_time: endDate,
-      };
-
-      if (entityIds && entityIds.length > 0) {
-        params[level.toLowerCase() + '_ids'] = entityIds.join(',');
-      }
-
-      let endpoint = '';
-      switch (level) {
-        case 'CAMPAIGN':
-          endpoint = `/adaccounts/${adAccountId}/campaigns/stats`;
-          break;
-        case 'ADSQUAD':
-          endpoint = `/adaccounts/${adAccountId}/adsquads/stats`;
-          break;
-        case 'AD':
-          endpoint = `/adaccounts/${adAccountId}/ads/stats`;
-          break;
-      }
-
-      const response = await this.client.get(endpoint, { params });
-      return response.data;
-    } catch (error) {
-      logger.error('Failed to get Snapchat insights', error);
-      throw new Error('Failed to retrieve Snapchat insights');
-    }
-  }
-
-  /**
-   * Get audience insights
-   */
-  async getAudienceInsights(
-    adAccountId: string,
-    campaignIds: string[],
-    startDate: string,
-    endDate: string
-  ): Promise<SnapchatAudienceInsights> {
-    try {
-      const params = {
-        campaign_ids: campaignIds.join(','),
-        start_time: startDate,
-        end_time: endDate,
-      };
-
-      const response = await this.client.get(
-        `/adaccounts/${adAccountId}/audience_insights`,
-        { params }
-      );
-      return response.data;
-    } catch (error) {
-      logger.error('Failed to get Snapchat audience insights', error);
-      throw new Error('Failed to retrieve Snapchat audience insights');
-    }
-  }
-
-  /**
-   * Upload media (image/video)
-   */
-  async uploadMedia(
-    adAccountId: string,
-    mediaFile: Buffer,
-    mediaType: 'IMAGE' | 'VIDEO',
-    fileName: string
-  ): Promise<{ media_id: string; media_url: string }> {
-    try {
-      const formData = new FormData();
-      formData.append('media', new Blob([mediaFile]), fileName);
-      formData.append('type', mediaType);
-
-      const response = await this.client.post(
-        `/adaccounts/${adAccountId}/media`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
-
-      return {
-        media_id: response.data.media[0].id,
-        media_url: response.data.media[0].download_link,
-      };
-    } catch (error) {
-      logger.error('Failed to upload Snapchat media', error);
-      throw new Error('Failed to upload media to Snapchat');
-    }
-  }
-
-  /**
-   * Get targeting options
-   */
-  async getTargetingOptions(
-    adAccountId: string,
-    type: 'INTEREST' | 'BEHAVIOR' | 'LOCATION' | 'DEMOGRAPHIC'
-  ): Promise<any[]> {
-    try {
-      let endpoint = '';
-      switch (type) {
-        case 'INTEREST':
-          endpoint = `/adaccounts/${adAccountId}/targeting/interests`;
-          break;
-        case 'BEHAVIOR':
-          endpoint = `/adaccounts/${adAccountId}/targeting/behaviors`;
-          break;
-        case 'LOCATION':
-          endpoint = `/adaccounts/${adAccountId}/targeting/geos`;
-          break;
-        case 'DEMOGRAPHIC':
-          endpoint = `/adaccounts/${adAccountId}/targeting/demographics`;
-          break;
-      }
-
-      const response = await this.client.get(endpoint);
-      return response.data.targeting_dimensions || [];
-    } catch (error) {
-      logger.error('Failed to get Snapchat targeting options', error);
-      throw new Error('Failed to retrieve Snapchat targeting options');
-    }
-  }
-
-  /**
-   * Check if service is available
-   */
-  async isAvailable(): Promise<boolean> {
-    try {
-      await this.client.get('/me');
-      return true;
-    } catch (error) {
-      logger.error('Snapchat Ads service is not available', error);
-      return false;
-    }
-  }
-
-  /**
-   * Get service status
-   */
-  async getServiceStatus(): Promise<{
-    available: boolean;
-    authenticated: boolean;
-    rateLimit?: {
-      remaining: number;
-      resetTime: string;
-    };
-  }> {
-    try {
-      const response = await this.client.get('/me');
-      return {
-        available: true,
-        authenticated: !!response.data.me,
-        rateLimit: {
-          remaining: parseInt(response.headers['x-ratelimit-remaining'] || '0'),
-          resetTime: response.headers['x-ratelimit-reset'] || '',
-        },
-      };
-    } catch (error) {
-      return {
-        available: false,
-        authenticated: false,
-      };
-    }
-  }
-
-  /**
-   * Estimate cost for campaign
-   */
-  estimateCost(
-    impressions: number,
-    cpm: number = 5.0 // Default CPM for Snapchat
-  ): number {
-    return (impressions / 1000) * cpm;
-  }
-
-  /**
-   * Generate AI-powered campaign recommendations
-   */
-  async generateCampaignRecommendations(params: {
-    businessType: string;
-    targetAudience: string[];
-    budget: number;
-    objective: 'awareness' | 'traffic' | 'conversions' | 'engagement';
-  }): Promise<{
-    recommendedCampaigns: any[];
-    targetingRecommendations: SnapchatTargeting;
-    budgetAllocation: { [key: string]: number };
-    estimatedPerformance: {
-      estimatedReach: number;
-      estimatedImpressions: number;
-      estimatedSwipes: number;
-      estimatedCost: number;
-    };
-  }> {
-    try {
-      // This would integrate with AI service for recommendations
-      // For now, return mock recommendations based on business logic
+      logger.info(`Deleting campaign ${campaignId}`);
       
-      const baseTargeting: SnapchatTargeting = {
-        demographics: {
-          age_groups: ['18-24', '25-34'],
-          gender: ['MALE', 'FEMALE'],
-        },
-        geos: {
-          country_codes: ['US'],
-        },
-      };
-
-      // Adjust targeting based on business type
-      if (params.businessType.toLowerCase().includes('fashion')) {
-        baseTargeting.interests = {
-          interest_categories: ['FASHION', 'BEAUTY', 'LIFESTYLE'],
-        };
-        baseTargeting.demographics!.age_groups = ['18-24', '25-34', '35-44'];
-      } else if (params.businessType.toLowerCase().includes('tech')) {
-        baseTargeting.interests = {
-          interest_categories: ['TECHNOLOGY', 'GAMING', 'BUSINESS'],
-        };
-        baseTargeting.demographics!.age_groups = ['25-34', '35-44', '45-54'];
-      }
-
-      const estimatedReach = Math.floor(params.budget * 100); // Rough estimate
-      const estimatedImpressions = estimatedReach * 3;
-      const estimatedSwipes = Math.floor(estimatedImpressions * 0.02); // 2% swipe rate
-      const estimatedCost = params.budget;
-
-      return {
-        recommendedCampaigns: [
-          {
-            name: `${params.businessType} - ${params.objective} Campaign`,
-            objective: params.objective.toUpperCase(),
-            daily_budget_micro: (params.budget / 30) * 1000000, // Convert to micro currency
-            targeting: baseTargeting,
-          },
-        ],
-        targetingRecommendations: baseTargeting,
-        budgetAllocation: {
-          campaign: params.budget * 0.8,
-          creative: params.budget * 0.15,
-          testing: params.budget * 0.05,
-        },
-        estimatedPerformance: {
-          estimatedReach,
-          estimatedImpressions,
-          estimatedSwipes,
-          estimatedCost,
-        },
-      };
+      await this.updateCampaign(campaignId, { status: 'DELETED' });
+      
+      logger.info('Campaign deleted successfully');
     } catch (error) {
-      logger.error('Failed to generate Snapchat campaign recommendations', error);
-      throw new Error('Failed to generate campaign recommendations');
+      logger.error('Error deleting Snapchat campaign:', error);
+      throw new Error('Failed to delete campaign');
+    }
+  }
+
+  async pauseCampaign(campaignId: string): Promise<void> {
+    try {
+      logger.info(`Pausing campaign ${campaignId}`);
+      await this.updateCampaign(campaignId, { status: 'PAUSED' });
+    } catch (error) {
+      logger.error('Error pausing Snapchat campaign:', error);
+      throw new Error('Failed to pause campaign');
+    }
+  }
+
+  async resumeCampaign(campaignId: string): Promise<void> {
+    try {
+      logger.info(`Resuming campaign ${campaignId}`);
+      await this.updateCampaign(campaignId, { status: 'ACTIVE' });
+    } catch (error) {
+      logger.error('Error resuming Snapchat campaign:', error);
+      throw new Error('Failed to resume campaign');
     }
   }
 }
 
 export const snapchatAdsService = new SnapchatAdsService();
+export default SnapchatAdsService;

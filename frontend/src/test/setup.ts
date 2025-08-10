@@ -1,8 +1,14 @@
-import { vi } from 'vitest'
-import { config } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach, beforeAll, afterAll } from 'vitest';
 
-// Mock global objects
+// Cleanup after each test case
+afterEach(() => {
+  cleanup();
+});
+
+// Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation(query => ({
@@ -15,109 +21,71 @@ Object.defineProperty(window, 'matchMedia', {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })),
-})
+});
 
 // Mock ResizeObserver
 global.ResizeObserver = vi.fn().mockImplementation(() => ({
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}))
+}));
 
 // Mock IntersectionObserver
 global.IntersectionObserver = vi.fn().mockImplementation(() => ({
   observe: vi.fn(),
   unobserve: vi.fn(),
   disconnect: vi.fn(),
-}))
-
-// Mock WebSocket
-global.WebSocket = vi.fn().mockImplementation(() => ({
-  close: vi.fn(),
-  send: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-  readyState: WebSocket.CONNECTING,
-  CONNECTING: 0,
-  OPEN: 1,
-  CLOSING: 2,
-  CLOSED: 3,
-}))
+}));
 
 // Mock localStorage
-const localStorageMock = (() => {
-  let store = {};
-  return {
-    getItem: vi.fn((key) => store[key] || null),
-    setItem: vi.fn((key, value) => {
-      store[key] = value.toString();
-    }),
-    removeItem: vi.fn((key) => {
-      delete store[key];
-    }),
-    clear: vi.fn(() => {
-      store = {};
-    }),
-  };
-})();
-global.localStorage = localStorageMock
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
 
 // Mock sessionStorage
-const sessionStorageMock = (() => {
-  let store = {};
-  return {
-    getItem: vi.fn((key) => store[key] || null),
-    setItem: vi.fn((key, value) => {
-      store[key] = value.toString();
-    }),
-    removeItem: vi.fn((key) => {
-      delete store[key];
-    }),
-    clear: vi.fn(() => {
-      store = {};
-    }),
-  };
-})();
-global.sessionStorage = sessionStorageMock
+const sessionStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+};
+Object.defineProperty(window, 'sessionStorage', {
+  value: sessionStorageMock,
+});
 
 // Mock fetch
-global.fetch = vi.fn()
+global.fetch = vi.fn();
 
-// Configure Vue Test Utils
-config.global.plugins = [createPinia()]
-
-// Mock router
-const mockRouter = {
-  push: vi.fn(),
-  replace: vi.fn(),
-  go: vi.fn(),
-  back: vi.fn(),
-  forward: vi.fn(),
-  currentRoute: {
-    value: {
-      path: '/',
-      name: 'Dashboard',
-      params: {},
-      query: {},
-      meta: {}
-    }
-  }
-}
-
-config.global.mocks = {
-  $router: mockRouter,
-  $route: mockRouter.currentRoute.value
-}
+// Mock console methods to reduce noise in tests
+global.console = {
+  ...console,
+  log: vi.fn(),
+  debug: vi.fn(),
+  info: vi.fn(),
+  warn: vi.fn(),
+  error: vi.fn(),
+};
 
 // Mock environment variables
-vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:5000/api')
-vi.stubEnv('NODE_ENV', 'test')
+vi.mock('import.meta', () => ({
+  env: {
+    VITE_API_URL: 'http://localhost:5000',
+    VITE_APP_NAME: 'AdSellers Test',
+    MODE: 'test',
+  },
+}));
 
 // Setup global test utilities
-beforeEach(() => {
-  vi.clearAllMocks()
-  localStorageMock.clear()
-  sessionStorageMock.clear()
-})
+beforeAll(() => {
+  // Global setup
+});
 
-
+afterAll(() => {
+  // Global cleanup
+});

@@ -1,481 +1,377 @@
-import * as bizSdk from 'facebook-nodejs-business-sdk';
-import { logger } from '../../utils/logger';
-import { config } from '../../config/index';
+import { logger } from '../../utils/logger.js';
 
-// Handle different import structures
-const sdk = bizSdk.default || bizSdk;
-const {
-  AdAccount,
-  Campaign,
-  AdSet,
-  Ad,
-  AdCreative,
-  User,
-  FacebookAdsApi
-} = sdk || {};
-
-export interface MetaAdsConfig {
-  appId: string;
-  appSecret: string;
-  accessToken?: string;
-  adAccountId?: string;
+export interface MetaAdAccount {
+  id: string;
+  name: string;
+  account_status: number;
+  currency: string;
+  timezone_name: string;
+  business?: {
+    id: string;
+    name: string;
+  };
 }
 
-export interface CampaignData {
+export interface MetaCampaign {
+  id: string;
   name: string;
-  objective: string;
   status: string;
-  dailyBudget?: number;
-  lifetimeBudget?: number;
-  bidStrategy?: string;
-  targeting?: {
-    ageMin?: number;
-    ageMax?: number;
-    genders?: number[];
-    interests?: string[];
-    behaviors?: string[];
-    locations?: string[];
-    customAudiences?: string[];
-  };
-  adSets?: AdSetData[];
+  objective: string;
+  daily_budget?: string;
+  lifetime_budget?: string;
+  start_time?: string;
+  stop_time?: string;
+  created_time: string;
+  updated_time: string;
 }
 
-export interface AdSetData {
+export interface MetaAdSet {
+  id: string;
   name: string;
-  dailyBudget?: number;
-  lifetimeBudget?: number;
-  bidAmount?: number;
-  optimizationGoal: string;
-  billingEvent: string;
-  targeting: {
-    ageMin?: number;
-    ageMax?: number;
-    genders?: number[];
-    interests?: string[];
-    behaviors?: string[];
-    locations?: string[];
-  };
-  ads?: AdData[];
+  campaign_id: string;
+  status: string;
+  daily_budget?: string;
+  lifetime_budget?: string;
+  bid_amount?: number;
+  targeting?: any;
+  optimization_goal: string;
+  billing_event: string;
 }
 
-export interface AdData {
+export interface MetaAd {
+  id: string;
   name: string;
-  creative: {
-    title: string;
-    body: string;
-    imageUrl?: string;
-    videoUrl?: string;
-    callToActionType?: string;
-    linkUrl?: string;
+  adset_id: string;
+  status: string;
+  creative?: {
+    id: string;
+    name: string;
   };
+  created_time: string;
+  updated_time: string;
 }
 
-export interface CampaignPerformance {
-  campaignId: string;
+export interface MetaInsights {
   impressions: number;
   clicks: number;
   spend: number;
   ctr: number;
-  cpc: number;
   cpm: number;
-  conversions?: number;
-  conversionRate?: number;
-  roas?: number;
+  cpc: number;
+  conversions: number;
+  conversionRate: number;
+  reach: number;
+  frequency: number;
 }
 
-export class MetaAdsService {
-  private api: typeof FacebookAdsApi;
-  private config: MetaAdsConfig;
-  private isInitialized: boolean = false;
+class MetaAdsService {
+  private accessToken: string | null = null;
+  private readonly baseUrl = 'https://graph.facebook.com/v18.0';
 
-  constructor(config: MetaAdsConfig) {
-    this.config = config;
-    this.api = FacebookAdsApi;
+  constructor() {
+    this.accessToken = process.env.META_ACCESS_TOKEN || null;
   }
 
-  /**
-   * Initialize the Meta Ads API with credentials
-   */
-  async initialize(): Promise<void> {
-    try {
-      if (!this.config.appId || !this.config.appSecret) {
-        throw new Error('Meta Ads API credentials are required');
-      }
+  setAccessToken(token: string): void {
+    this.accessToken = token;
+  }
 
-      this.api.init(this.config.appId, this.config.appSecret, this.config.accessToken);
-      this.isInitialized = true;
-      
-      logger.info('Meta Ads API initialized successfully');
-    } catch (error) {
-      logger.error('Failed to initialize Meta Ads API:', error);
-      throw error;
+  private async makeRequest(endpoint: string, options: RequestInit = {}): Promise<any> {
+    if (!this.accessToken) {
+      throw new Error('Meta access token not set');
     }
-  }
 
-  /**
-   * Generate OAuth URL for user authorization
-   */
-  generateOAuthUrl(redirectUri: string, scopes: string[] = ['ads_management', 'ads_read']): string {
-    const baseUrl = 'https://www.facebook.com/v18.0/dialog/oauth';
-    const params = new URLSearchParams({
-      client_id: this.config.appId,
-      redirect_uri: redirectUri,
-      scope: scopes.join(','),
-      response_type: 'code',
-      state: this.generateState()
-    });
+    const url = `${this.baseUrl}${endpoint}`;
+    const separator = endpoint.includes('?') ? '&' : '?';
+    const urlWithToken = `${url}${separator}access_token=${this.accessToken}`;
 
-    return `${baseUrl}?${params.toString()}`;
-  }
-
-  /**
-   * Exchange authorization code for access token
-   */
-  async exchangeCodeForToken(code: string, redirectUri: string): Promise<string> {
     try {
-      const response = await fetch('https://graph.facebook.com/v18.0/oauth/access_token', {
-        method: 'POST',
+      const response = await fetch(urlWithToken, {
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': 'application/json',
+          ...options.headers
         },
-        body: new URLSearchParams({
-          client_id: this.config.appId,
-          client_secret: this.config.appSecret,
-          redirect_uri: redirectUri,
-          code: code
-        })
+        ...options
       });
 
-      const data = await response.json();
-      
-      if (data.error) {
-        throw new Error(`OAuth error: ${data.error.message}`);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(`Meta API error: ${response.status} - ${errorData.error?.message || response.statusText}`);
       }
 
-      this.config.accessToken = data.access_token;
-      await this.initialize();
-      
-      return data.access_token;
+      return await response.json();
     } catch (error) {
-      logger.error('Failed to exchange code for token:', error);
+      logger.error('Meta API request failed:', error);
       throw error;
     }
   }
 
-  /**
-   * Get user's ad accounts
-   */
-  async getAdAccounts(): Promise<any[]> {
-    this.ensureInitialized();
-    
+  async getAdAccounts(): Promise<MetaAdAccount[]> {
     try {
-      const user = new User('me');
-      const accounts = await user.getAdAccounts([
-        'id',
-        'name',
-        'account_status',
-        'currency',
-        'timezone_name',
-        'amount_spent',
-        'balance'
-      ]);
-
-      return accounts;
+      logger.info('Fetching Meta ad accounts');
+      const response = await this.makeRequest('/me/adaccounts?fields=id,name,account_status,currency,timezone_name,business');
+      return response.data || [];
     } catch (error) {
-      logger.error('Failed to get ad accounts:', error);
-      throw error;
+      logger.error('Error fetching Meta ad accounts:', error);
+      throw new Error('Failed to fetch ad accounts');
     }
   }
 
-  /**
-   * Set the active ad account
-   */
-  setAdAccount(adAccountId: string): void {
-    this.config.adAccountId = adAccountId;
+  async getCampaigns(adAccountId: string): Promise<MetaCampaign[]> {
+    try {
+      logger.info(`Fetching campaigns for ad account ${adAccountId}`);
+      const response = await this.makeRequest(
+        `/${adAccountId}/campaigns?fields=id,name,status,objective,daily_budget,lifetime_budget,start_time,stop_time,created_time,updated_time`
+      );
+      return response.data || [];
+    } catch (error) {
+      logger.error('Error fetching Meta campaigns:', error);
+      throw new Error('Failed to fetch campaigns');
+    }
   }
 
-  /**
-   * Create a new campaign
-   */
-  async createCampaign(campaignData: CampaignData): Promise<string> {
-    this.ensureInitialized();
-    this.ensureAdAccount();
-
+  async getAdSets(campaignId: string): Promise<MetaAdSet[]> {
     try {
-      const adAccount = new AdAccount(this.config.adAccountId!);
+      logger.info(`Fetching ad sets for campaign ${campaignId}`);
+      const response = await this.makeRequest(
+        `/${campaignId}/adsets?fields=id,name,campaign_id,status,daily_budget,lifetime_budget,bid_amount,targeting,optimization_goal,billing_event`
+      );
+      return response.data || [];
+    } catch (error) {
+      logger.error('Error fetching Meta ad sets:', error);
+      throw new Error('Failed to fetch ad sets');
+    }
+  }
+
+  async getAds(adSetId: string): Promise<MetaAd[]> {
+    try {
+      logger.info(`Fetching ads for ad set ${adSetId}`);
+      const response = await this.makeRequest(
+        `/${adSetId}/ads?fields=id,name,adset_id,status,creative,created_time,updated_time`
+      );
+      return response.data || [];
+    } catch (error) {
+      logger.error('Error fetching Meta ads:', error);
+      throw new Error('Failed to fetch ads');
+    }
+  }
+
+  async getInsights(
+    entityId: string,
+    level: 'account' | 'campaign' | 'adset' | 'ad',
+    startDate: string,
+    endDate: string
+  ): Promise<MetaInsights> {
+    try {
+      logger.info(`Fetching insights for ${level} ${entityId}`);
       
-      const campaignParams = {
+      const fields = [
+        'impressions',
+        'clicks',
+        'spend',
+        'ctr',
+        'cpm',
+        'cpc',
+        'conversions',
+        'conversion_rate',
+        'reach',
+        'frequency'
+      ].join(',');
+
+      const response = await this.makeRequest(
+        `/${entityId}/insights?fields=${fields}&time_range={"since":"${startDate}","until":"${endDate}"}&level=${level}`
+      );
+
+      const data = response.data?.[0] || {};
+
+      return {
+        impressions: parseInt(data.impressions) || 0,
+        clicks: parseInt(data.clicks) || 0,
+        spend: parseFloat(data.spend) || 0,
+        ctr: parseFloat(data.ctr) || 0,
+        cpm: parseFloat(data.cpm) || 0,
+        cpc: parseFloat(data.cpc) || 0,
+        conversions: parseInt(data.conversions) || 0,
+        conversionRate: parseFloat(data.conversion_rate) || 0,
+        reach: parseInt(data.reach) || 0,
+        frequency: parseFloat(data.frequency) || 0
+      };
+    } catch (error) {
+      logger.error('Error fetching Meta insights:', error);
+      throw new Error('Failed to fetch insights');
+    }
+  }
+
+  async createCampaign(
+    adAccountId: string,
+    campaignData: Partial<MetaCampaign>
+  ): Promise<MetaCampaign> {
+    try {
+      logger.info(`Creating campaign in ad account ${adAccountId}`);
+      
+      const payload = {
         name: campaignData.name,
-        objective: campaignData.objective,
+        objective: campaignData.objective || 'CONVERSIONS',
         status: campaignData.status || 'PAUSED',
-        special_ad_categories: []
+        daily_budget: campaignData.daily_budget,
+        lifetime_budget: campaignData.lifetime_budget,
+        start_time: campaignData.start_time,
+        stop_time: campaignData.stop_time
       };
 
-      if (campaignData.dailyBudget) {
-        campaignParams['daily_budget'] = campaignData.dailyBudget * 100; // Convert to cents
-      }
+      // Remove undefined values
+      Object.keys(payload).forEach(key => {
+        if (payload[key as keyof typeof payload] === undefined) {
+          delete payload[key as keyof typeof payload];
+        }
+      });
 
-      if (campaignData.lifetimeBudget) {
-        campaignParams['lifetime_budget'] = campaignData.lifetimeBudget * 100; // Convert to cents
-      }
+      const response = await this.makeRequest(`/${adAccountId}/campaigns`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
 
-      const campaign = await adAccount.createCampaign([], campaignParams);
-      
-      logger.info(`Campaign created successfully: ${campaign.id}`);
-      return campaign.id;
+      return {
+        id: response.id,
+        ...campaignData,
+        created_time: new Date().toISOString(),
+        updated_time: new Date().toISOString()
+      } as MetaCampaign;
     } catch (error) {
-      logger.error('Failed to create campaign:', error);
-      throw error;
+      logger.error('Error creating Meta campaign:', error);
+      throw new Error('Failed to create campaign');
     }
   }
 
-  /**
-   * Create ad sets for a campaign
-   */
-  async createAdSet(campaignId: string, adSetData: AdSetData): Promise<string> {
-    this.ensureInitialized();
-    this.ensureAdAccount();
-
+  async updateCampaign(
+    campaignId: string,
+    updates: Partial<MetaCampaign>
+  ): Promise<MetaCampaign> {
     try {
-      const adAccount = new AdAccount(this.config.adAccountId!);
+      logger.info(`Updating campaign ${campaignId}`);
       
-      const adSetParams = {
+      const payload = { ...updates };
+      delete payload.id;
+      delete payload.created_time;
+      delete payload.updated_time;
+
+      // Remove undefined values
+      Object.keys(payload).forEach(key => {
+        if (payload[key as keyof typeof payload] === undefined) {
+          delete payload[key as keyof typeof payload];
+        }
+      });
+
+      const response = await this.makeRequest(`/${campaignId}`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      return {
+        id: campaignId,
+        ...updates,
+        updated_time: new Date().toISOString()
+      } as MetaCampaign;
+    } catch (error) {
+      logger.error('Error updating Meta campaign:', error);
+      throw new Error('Failed to update campaign');
+    }
+  }
+
+  async deleteCampaign(campaignId: string): Promise<void> {
+    try {
+      logger.info(`Deleting campaign ${campaignId}`);
+      
+      await this.makeRequest(`/${campaignId}`, {
+        method: 'DELETE'
+      });
+      
+      logger.info('Campaign deleted successfully');
+    } catch (error) {
+      logger.error('Error deleting Meta campaign:', error);
+      throw new Error('Failed to delete campaign');
+    }
+  }
+
+  async pauseCampaign(campaignId: string): Promise<void> {
+    try {
+      logger.info(`Pausing campaign ${campaignId}`);
+      await this.updateCampaign(campaignId, { status: 'PAUSED' });
+    } catch (error) {
+      logger.error('Error pausing Meta campaign:', error);
+      throw new Error('Failed to pause campaign');
+    }
+  }
+
+  async resumeCampaign(campaignId: string): Promise<void> {
+    try {
+      logger.info(`Resuming campaign ${campaignId}`);
+      await this.updateCampaign(campaignId, { status: 'ACTIVE' });
+    } catch (error) {
+      logger.error('Error resuming Meta campaign:', error);
+      throw new Error('Failed to resume campaign');
+    }
+  }
+
+  async createAdSet(
+    campaignId: string,
+    adSetData: Partial<MetaAdSet>
+  ): Promise<MetaAdSet> {
+    try {
+      logger.info(`Creating ad set for campaign ${campaignId}`);
+      
+      const payload = {
         name: adSetData.name,
         campaign_id: campaignId,
-        optimization_goal: adSetData.optimizationGoal,
-        billing_event: adSetData.billingEvent,
-        bid_amount: adSetData.bidAmount ? adSetData.bidAmount * 100 : undefined,
-        status: 'PAUSED',
-        targeting: this.formatTargeting(adSetData.targeting)
+        status: adSetData.status || 'PAUSED',
+        daily_budget: adSetData.daily_budget,
+        lifetime_budget: adSetData.lifetime_budget,
+        bid_amount: adSetData.bid_amount,
+        targeting: adSetData.targeting,
+        optimization_goal: adSetData.optimization_goal || 'CONVERSIONS',
+        billing_event: adSetData.billing_event || 'IMPRESSIONS'
       };
 
-      if (adSetData.dailyBudget) {
-        adSetParams['daily_budget'] = adSetData.dailyBudget * 100;
-      }
-
-      if (adSetData.lifetimeBudget) {
-        adSetParams['lifetime_budget'] = adSetData.lifetimeBudget * 100;
-      }
-
-      const adSet = await adAccount.createAdSet([], adSetParams);
-      
-      logger.info(`Ad set created successfully: ${adSet.id}`);
-      return adSet.id;
-    } catch (error) {
-      logger.error('Failed to create ad set:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Create an ad creative
-   */
-  async createAdCreative(adData: AdData): Promise<string> {
-    this.ensureInitialized();
-    this.ensureAdAccount();
-
-    try {
-      const adAccount = new AdAccount(this.config.adAccountId!);
-      
-      const creativeParams = {
-        name: `${adData.name} Creative`,
-        object_story_spec: {
-          page_id: this.config.appId, // This should be the page ID
-          link_data: {
-            message: adData.creative.body,
-            name: adData.creative.title,
-            link: adData.creative.linkUrl,
-            call_to_action: {
-              type: adData.creative.callToActionType || 'LEARN_MORE'
-            }
-          }
+      // Remove undefined values
+      Object.keys(payload).forEach(key => {
+        if (payload[key as keyof typeof payload] === undefined) {
+          delete payload[key as keyof typeof payload];
         }
-      };
+      });
 
-      if (adData.creative.imageUrl) {
-        creativeParams.object_story_spec.link_data['image_hash'] = adData.creative.imageUrl;
-      }
+      const response = await this.makeRequest(`/act_${campaignId.replace('act_', '')}/adsets`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
 
-      const creative = await adAccount.createAdCreative([], creativeParams);
-      
-      logger.info(`Ad creative created successfully: ${creative.id}`);
-      return creative.id;
-    } catch (error) {
-      logger.error('Failed to create ad creative:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Create an ad
-   */
-  async createAd(adSetId: string, creativeId: string, adName: string): Promise<string> {
-    this.ensureInitialized();
-    this.ensureAdAccount();
-
-    try {
-      const adAccount = new AdAccount(this.config.adAccountId!);
-      
-      const adParams = {
-        name: adName,
-        adset_id: adSetId,
-        creative: { creative_id: creativeId },
-        status: 'PAUSED'
-      };
-
-      const ad = await adAccount.createAd([], adParams);
-      
-      logger.info(`Ad created successfully: ${ad.id}`);
-      return ad.id;
-    } catch (error) {
-      logger.error('Failed to create ad:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get campaign performance data
-   */
-  async getCampaignPerformance(campaignId: string, dateRange?: { since: string; until: string }): Promise<CampaignPerformance> {
-    this.ensureInitialized();
-
-    try {
-      const campaign = new Campaign(campaignId);
-      
-      const params = {
-        fields: [
-          'impressions',
-          'clicks',
-          'spend',
-          'ctr',
-          'cpc',
-          'cpm',
-          'conversions',
-          'conversion_rate_ranking'
-        ],
-        time_range: dateRange || {
-          since: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          until: new Date().toISOString().split('T')[0]
-        }
-      };
-
-      const insights = await campaign.getInsights([], params);
-      
-      if (insights.length === 0) {
-        throw new Error('No performance data available');
-      }
-
-      const data = insights[0];
-      
       return {
-        campaignId,
-        impressions: parseInt(data.impressions || '0'),
-        clicks: parseInt(data.clicks || '0'),
-        spend: parseFloat(data.spend || '0'),
-        ctr: parseFloat(data.ctr || '0'),
-        cpc: parseFloat(data.cpc || '0'),
-        cpm: parseFloat(data.cpm || '0'),
-        conversions: parseInt(data.conversions || '0'),
-        conversionRate: parseFloat(data.conversion_rate_ranking || '0')
-      };
+        id: response.id,
+        ...adSetData,
+        campaign_id: campaignId
+      } as MetaAdSet;
     } catch (error) {
-      logger.error('Failed to get campaign performance:', error);
-      throw error;
+      logger.error('Error creating Meta ad set:', error);
+      throw new Error('Failed to create ad set');
     }
   }
 
-  /**
-   * Deploy a complete campaign with ad sets and ads
-   */
-  async deployCampaign(campaignData: CampaignData): Promise<{ campaignId: string; adSetIds: string[]; adIds: string[] }> {
+  async getTargetingOptions(type: string, query?: string): Promise<any[]> {
     try {
-      // Create campaign
-      const campaignId = await this.createCampaign(campaignData);
+      logger.info(`Fetching targeting options for type: ${type}`);
       
-      const adSetIds: string[] = [];
-      const adIds: string[] = [];
-
-      // Create ad sets and ads
-      if (campaignData.adSets) {
-        for (const adSetData of campaignData.adSets) {
-          const adSetId = await this.createAdSet(campaignId, adSetData);
-          adSetIds.push(adSetId);
-
-          // Create ads for this ad set
-          if (adSetData.ads) {
-            for (const adData of adSetData.ads) {
-              const creativeId = await this.createAdCreative(adData);
-              const adId = await this.createAd(adSetId, creativeId, adData.name);
-              adIds.push(adId);
-            }
-          }
-        }
+      let endpoint = `/search?type=adTargetingCategory&class=${type}`;
+      if (query) {
+        endpoint += `&q=${encodeURIComponent(query)}`;
       }
 
-      logger.info(`Campaign deployed successfully: ${campaignId}`);
-      
-      return {
-        campaignId,
-        adSetIds,
-        adIds
-      };
+      const response = await this.makeRequest(endpoint);
+      return response.data || [];
     } catch (error) {
-      logger.error('Failed to deploy campaign:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Format targeting parameters for Meta Ads API
-   */
-  private formatTargeting(targeting: any): any {
-    const formatted: any = {};
-
-    if (targeting.ageMin) formatted.age_min = targeting.ageMin;
-    if (targeting.ageMax) formatted.age_max = targeting.ageMax;
-    if (targeting.genders) formatted.genders = targeting.genders;
-    
-    if (targeting.interests && targeting.interests.length > 0) {
-      formatted.interests = targeting.interests.map((interest: string) => ({ name: interest }));
-    }
-    
-    if (targeting.behaviors && targeting.behaviors.length > 0) {
-      formatted.behaviors = targeting.behaviors.map((behavior: string) => ({ name: behavior }));
-    }
-    
-    if (targeting.locations && targeting.locations.length > 0) {
-      formatted.geo_locations = {
-        countries: targeting.locations
-      };
-    }
-
-    return formatted;
-  }
-
-  /**
-   * Generate a random state for OAuth
-   */
-  private generateState(): string {
-    return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-  }
-
-  /**
-   * Ensure the service is initialized
-   */
-  private ensureInitialized(): void {
-    if (!this.isInitialized) {
-      throw new Error('Meta Ads service is not initialized. Call initialize() first.');
-    }
-  }
-
-  /**
-   * Ensure an ad account is set
-   */
-  private ensureAdAccount(): void {
-    if (!this.config.adAccountId) {
-      throw new Error('No ad account selected. Call setAdAccount() first.');
+      logger.error('Error fetching targeting options:', error);
+      throw new Error('Failed to fetch targeting options');
     }
   }
 }
 
+export const metaAdsService = new MetaAdsService();
 export default MetaAdsService;
