@@ -3,13 +3,36 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { CssBaseline } from "@mui/material";
+import { CacheProvider } from "@emotion/react";
+import createCache from "@emotion/cache";
 import { ThemeProvider } from "./providers/ThemeProvider";
+import { ThemeContextProvider } from "./contexts/ThemeContext";
 import App from "./App";
 import "./index.css";
 import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
+
+// Initialize i18n
+import './i18n';
+import { getDirection } from './i18n';
+
+// Set initial document direction based on stored language
+const storedLanguage = localStorage.getItem('i18nextLng') || 'en';
+const direction = getDirection(storedLanguage);
+document.documentElement.dir = direction;
+document.documentElement.lang = storedLanguage;
+if (direction === 'rtl') {
+  document.body.classList.add('rtl');
+}
+
+// Create emotion cache with proper insertion point
+const insertionPoint = document.querySelector('meta[name="emotion-insertion-point"]');
+const cache = createCache({
+  key: 'css',
+  ...(insertionPoint && { insertionPoint: insertionPoint as HTMLElement }),
+});
 
 // Create a client
 const queryClient = new QueryClient({
@@ -39,12 +62,16 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <CssBaseline />
-        <App />
-        <ReactQueryDevtools initialIsOpen={false} />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <CacheProvider value={cache}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeContextProvider>
+          <ThemeProvider>
+            <CssBaseline />
+            <App />
+            <ReactQueryDevtools initialIsOpen={false} />
+          </ThemeProvider>
+        </ThemeContextProvider>
+      </QueryClientProvider>
+    </CacheProvider>
   </StrictMode>
 );

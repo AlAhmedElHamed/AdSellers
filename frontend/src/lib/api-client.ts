@@ -96,57 +96,57 @@ class ApiClient {
   campaigns = {
     list: async (filters?: CampaignFilters): Promise<Campaign[]> => {
       const queryString = filters ? this.buildQueryString(filters) : '';
-      const endpoint = `/campaigns${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/campaigns${queryString ? `?${queryString}` : ''}`;
       return this.request<Campaign[]>(endpoint);
     },
 
     get: async (id: string): Promise<Campaign> => {
-      return this.request<Campaign>(`/campaigns/${id}`);
+      return this.request<Campaign>(`/v1/campaigns/${id}`);
     },
 
     create: async (data: CampaignCreateData): Promise<Campaign> => {
-      return this.request<Campaign>('/campaigns', {
+      return this.request<Campaign>('/v1/campaigns', {
         method: 'POST',
         body: JSON.stringify(data),
       });
     },
 
     update: async (id: string, data: CampaignUpdateData): Promise<Campaign> => {
-      return this.request<Campaign>(`/campaigns/${id}`, {
+      return this.request<Campaign>(`/v1/campaigns/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       });
     },
 
     delete: async (id: string): Promise<void> => {
-      return this.request<void>(`/campaigns/${id}`, {
+      return this.request<void>(`/v1/campaigns/${id}`, {
         method: 'DELETE',
       });
     },
 
     bulkStatusChange: async (ids: string[], status: CampaignStatus): Promise<void> => {
-      return this.request<void>('/campaigns/bulk/status', {
+      return this.request<void>('/v1/campaigns/bulk/status', {
         method: 'PATCH',
         body: JSON.stringify({ ids, status }),
       });
     },
 
     bulkDelete: async (ids: string[]): Promise<void> => {
-      return this.request<void>('/campaigns/bulk/delete', {
+      return this.request<void>('/v1/campaigns/bulk/delete', {
         method: 'DELETE',
         body: JSON.stringify({ ids }),
       });
     },
 
     bulkDuplicate: async (ids: string[]): Promise<Campaign[]> => {
-      return this.request<Campaign[]>('/campaigns/bulk/duplicate', {
+      return this.request<Campaign[]>('/v1/campaigns/bulk/duplicate', {
         method: 'POST',
         body: JSON.stringify({ ids }),
       });
     },
 
     bulkEdit: async (ids: string[], updates: Partial<Campaign>): Promise<void> => {
-      return this.request<void>('/campaigns/bulk/edit', {
+      return this.request<void>('/v1/campaigns/bulk/edit', {
         method: 'PATCH',
         body: JSON.stringify({ ids, updates }),
       });
@@ -161,7 +161,7 @@ class ApiClient {
         teams: string[];
         users: string[];
         tags: string[];
-      }>('/campaigns/metadata');
+      }>('/v1/campaigns/metadata');
     },
 
     getPerformance: async (id: string, dateRange?: { from: Date; to: Date }) => {
@@ -169,7 +169,7 @@ class ApiClient {
         from: dateRange.from,
         to: dateRange.to,
       }) : '';
-      const endpoint = `/campaigns/${id}/performance${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/campaigns/${id}/performance${queryString ? `?${queryString}` : ''}`;
       return this.request(endpoint);
     },
   };
@@ -178,19 +178,19 @@ class ApiClient {
   analytics = {
     getDashboard: async (filters?: any) => {
       const queryString = filters ? this.buildQueryString(filters) : '';
-      const endpoint = `/analytics/dashboard${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/analytics/dashboard${queryString ? `?${queryString}` : ''}`;
       return this.request(endpoint);
     },
 
     getCampaignAnalytics: async (campaignId: string, filters?: any) => {
       const queryString = filters ? this.buildQueryString(filters) : '';
-      const endpoint = `/analytics/campaigns/${campaignId}${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/analytics/campaigns/${campaignId}${queryString ? `?${queryString}` : ''}`;
       return this.request(endpoint);
     },
 
     getPerformanceMetrics: async (filters?: any) => {
       const queryString = filters ? this.buildQueryString(filters) : '';
-      const endpoint = `/analytics/performance${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/analytics/performance${queryString ? `?${queryString}` : ''}`;
       return this.request(endpoint);
     },
   };
@@ -199,20 +199,20 @@ class ApiClient {
   ai = {
     getRecommendations: async (campaignId?: string) => {
       const endpoint = campaignId 
-        ? `/ai/recommendations/${campaignId}`
-        : '/ai/recommendations';
+        ? `/v1/ai/recommendations/${campaignId}`
+        : '/v1/ai/recommendations';
       return this.request(endpoint);
     },
 
     generateCreative: async (data: any) => {
-      return this.request('/ai/creative/generate', {
+      return this.request('/v1/ai/creative/generate', {
         method: 'POST',
         body: JSON.stringify(data),
       });
     },
 
     optimizeBudget: async (campaignId: string, data: any) => {
-      return this.request(`/ai/optimize/budget/${campaignId}`, {
+      return this.request(`/v1/ai/optimize/budget/${campaignId}`, {
         method: 'POST',
         body: JSON.stringify(data),
       });
@@ -222,26 +222,26 @@ class ApiClient {
   // Auth endpoints
   auth = {
     login: async (credentials: { email: string; password: string }) => {
-      return this.request('/auth/login', {
+      return this.request('/v1/auth/login', {
         method: 'POST',
         body: JSON.stringify(credentials),
       });
     },
 
     logout: async () => {
-      return this.request('/auth/logout', {
+      return this.request('/v1/auth/logout', {
         method: 'POST',
       });
     },
 
     refresh: async () => {
-      return this.request('/auth/refresh', {
+      return this.request('/v1/auth/refresh', {
         method: 'POST',
       });
     },
 
     me: async () => {
-      return this.request('/auth/me');
+      return this.request('/v1/auth/me');
     },
   };
 
@@ -249,16 +249,16 @@ class ApiClient {
   users = {
     list: async (filters?: any) => {
       const queryString = filters ? this.buildQueryString(filters) : '';
-      const endpoint = `/users${queryString ? `?${queryString}` : ''}`;
+      const endpoint = `/v1/users${queryString ? `?${queryString}` : ''}`;
       return this.request(endpoint);
     },
 
     get: async (id: string) => {
-      return this.request(`/users/${id}`);
+      return this.request(`/v1/users/${id}`);
     },
 
     update: async (id: string, data: any) => {
-      return this.request(`/users/${id}`, {
+      return this.request(`/v1/users/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       });
@@ -267,30 +267,32 @@ class ApiClient {
 
   // Team endpoints
   teams = {
-    list: async () => {
-      return this.request('/teams');
+    list: async (filters?: any) => {
+      const queryString = filters ? this.buildQueryString(filters) : '';
+      const endpoint = `/v1/teams${queryString ? `?${queryString}` : ''}`;
+      return this.request(endpoint);
     },
 
     get: async (id: string) => {
-      return this.request(`/teams/${id}`);
+      return this.request(`/v1/teams/${id}`);
     },
 
     create: async (data: any) => {
-      return this.request('/teams', {
+      return this.request('/v1/teams', {
         method: 'POST',
         body: JSON.stringify(data),
       });
     },
 
     update: async (id: string, data: any) => {
-      return this.request(`/teams/${id}`, {
+      return this.request(`/v1/teams/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data),
       });
     },
 
     delete: async (id: string) => {
-      return this.request(`/teams/${id}`, {
+      return this.request(`/v1/teams/${id}`, {
         method: 'DELETE',
       });
     },

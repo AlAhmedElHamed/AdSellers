@@ -22,6 +22,7 @@ import {
   LinearProgress,
   Grid,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   Business,
   Campaign,
@@ -105,6 +106,7 @@ interface Client {
 }
 
 const AgencyDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [currentTab, setCurrentTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -169,11 +171,11 @@ const AgencyDashboard: React.FC = () => {
 
   const getStatusChip = (status: string) => {
     const config = {
-      active: { color: 'success' as const, label: 'Active' },
-      paused: { color: 'warning' as const, label: 'Paused' },
-      completed: { color: 'info' as const, label: 'Completed' },
-      draft: { color: 'default' as const, label: 'Draft' },
-      inactive: { color: 'default' as const, label: 'Inactive' },
+      active: { color: 'success' as const, label: t('dashboard.common.active') },
+      paused: { color: 'warning' as const, label: t('dashboard.common.paused') },
+      completed: { color: 'info' as const, label: t('dashboard.common.completed') },
+      draft: { color: 'default' as const, label: t('dashboard.common.draft') },
+      inactive: { color: 'default' as const, label: t('dashboard.common.inactive') },
     };
     const { color, label } = config[status as keyof typeof config] || config.draft;
     return <Chip size="small" color={color} label={label} />;
@@ -181,10 +183,10 @@ const AgencyDashboard: React.FC = () => {
 
   const getPerformanceChip = (performance: string) => {
     const config = {
-      excellent: { color: 'success' as const, label: 'Excellent' },
-      good: { color: 'info' as const, label: 'Good' },
-      average: { color: 'warning' as const, label: 'Average' },
-      poor: { color: 'error' as const, label: 'Poor' },
+      excellent: { color: 'success' as const, label: t('dashboard.common.excellent') },
+      good: { color: 'info' as const, label: t('dashboard.common.good') },
+      average: { color: 'warning' as const, label: t('dashboard.common.average') },
+      poor: { color: 'error' as const, label: t('dashboard.common.poor') },
     };
     const { color, label } = config[performance as keyof typeof config] || config.average;
     return <Chip size="small" color={color} label={label} />;
@@ -219,26 +221,26 @@ const AgencyDashboard: React.FC = () => {
   const campaignColumns = [
     {
       id: 'campaign',
-      label: 'Campaign',
+      label: t('dashboard.agency.campaign'),
       render: (row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
             {row.name}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Client: {row.client}
+            {t('dashboard.agency.client')}: {row.client}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: Campaign) => getStatusChip(row.status),
     },
     {
       id: 'budget',
-      label: 'Budget',
+      label: t('dashboard.agency.budget'),
       render: (row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
@@ -250,26 +252,26 @@ const AgencyDashboard: React.FC = () => {
             sx={{ mt: 0.5, height: 4 }}
           />
           <Typography variant="caption" color="text.secondary">
-            ${row.spent.toLocaleString()} spent
+            ${row.spent.toLocaleString()} {t('dashboard.agency.spent')}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'performance',
-      label: 'Performance',
+      label: t('dashboard.common.performance'),
       render: (row: Campaign) => (
         <Box>
           {getPerformanceChip(row.performance)}
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-            CTR: {row.ctr}% • CPC: ${row.cpc}
+            {t('dashboard.agency.ctr')}: {row.ctr}% • {t('dashboard.agency.cpc')}: ${row.cpc}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'team',
-      label: 'Team',
+      label: t('dashboard.agency.team'),
       render: (row: Campaign) => (
         <AvatarGroup max={3} sx={{ justifyContent: 'flex-start' }}>
           {row.assignedTo.map((member, index) => (
@@ -282,7 +284,7 @@ const AgencyDashboard: React.FC = () => {
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('dashboard.common.actions'),
       render: (row: Campaign) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           {getCampaignActions(row)}
@@ -294,7 +296,7 @@ const AgencyDashboard: React.FC = () => {
   const teamColumns = [
     {
       id: 'member',
-      label: 'Team Member',
+      label: t('dashboard.agency.teamMember'),
       render: (row: TeamMember) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
@@ -313,21 +315,21 @@ const AgencyDashboard: React.FC = () => {
     },
     {
       id: 'role',
-      label: 'Role',
+      label: t('dashboard.common.role'),
       render: (row: TeamMember) => (
         <Chip size="small" label={row.role} variant="outlined" />
       ),
     },
     {
       id: 'campaigns',
-      label: 'Active Campaigns',
+      label: t('dashboard.agency.activeCampaigns'),
       render: (row: TeamMember) => (
         <Typography variant="body2">{row.activeCampaigns}</Typography>
       ),
     },
     {
       id: 'performance',
-      label: 'Performance',
+      label: t('dashboard.common.performance'),
       render: (row: TeamMember) => (
         <Box sx={{ width: 100 }}>
           <LinearProgress
@@ -343,13 +345,13 @@ const AgencyDashboard: React.FC = () => {
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: TeamMember) => getStatusChip(row.status),
     },
   ];
 
   if (statsLoading) {
-    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+    return <LoadingSpinner variant="circular" size="large" message={t('dashboard.common.loadingDashboard')} />;
   }
 
   return (
@@ -358,10 +360,10 @@ const AgencyDashboard: React.FC = () => {
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" gutterBottom>
-            Agency Dashboard
+            {t('dashboard.agency.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage your campaigns, team, and client relationships.
+            {t('dashboard.agency.subtitle')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -370,10 +372,10 @@ const AgencyDashboard: React.FC = () => {
             startIcon={<Refresh />}
             onClick={() => refetchStats()}
           >
-            Refresh
+            {t('dashboard.common.refresh')}
           </Button>
           <Button variant="contained" startIcon={<Add />}>
-            New Campaign
+            {t('dashboard.agency.newCampaign')}
           </Button>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />
@@ -384,13 +386,13 @@ const AgencyDashboard: React.FC = () => {
             onClose={handleMenuClose}
           >
             <MenuItem onClick={handleMenuClose}>
-              <PersonAdd sx={{ mr: 1 }} /> Invite Team Member
+              <PersonAdd sx={{ mr: 1 }} /> {t('dashboard.agency.inviteTeamMember')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Business sx={{ mr: 1 }} /> Agency Settings
+              <Business sx={{ mr: 1 }} /> {t('dashboard.agency.agencySettings')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <FilterList sx={{ mr: 1 }} /> Advanced Filters
+              <FilterList sx={{ mr: 1 }} /> {t('dashboard.common.advancedFilters')}
             </MenuItem>
           </Menu>
         </Box>
@@ -400,45 +402,45 @@ const AgencyDashboard: React.FC = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Campaigns"
+            title={t('dashboard.agency.totalCampaigns')}
             value={stats?.totalCampaigns || 0}
             icon={<Campaign />}
             trend={{
               value: stats?.trends.campaigns || 0,
-              label: 'vs last month',
+              label: t('dashboard.common.vsLastMonth'),
             }}
             color="primary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Active Campaigns"
+            title={t('dashboard.agency.activeCampaigns')}
             value={stats?.activeCampaigns || 0}
             icon={<PlayArrow />}
-            subtitle="Currently running"
+            subtitle={t('dashboard.agency.currentlyRunning')}
             color="success"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Spend"
+            title={t('dashboard.agency.totalSpend')}
             value={`$${(stats?.totalSpend || 0).toLocaleString()}`}
             icon={<AttachMoney />}
             trend={{
               value: stats?.trends.spend || 0,
-              label: 'vs last month',
+              label: t('dashboard.common.vsLastMonth'),
             }}
             color="warning"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Revenue"
+            title={t('dashboard.agency.revenue')}
             value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
             icon={<TrendingUp />}
             trend={{
               value: stats?.trends.revenue || 0,
-              label: 'vs last month',
+              label: t('dashboard.common.vsLastMonth'),
             }}
             color="success"
             variant="gradient"
@@ -453,13 +455,13 @@ const AgencyDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <People color="primary" />
-                <Typography variant="h6">Team Overview</Typography>
+                <Typography variant="h6">{t('dashboard.agency.teamOverview')}</Typography>
               </Box>
               <Typography variant="h4" color="primary">
                 {stats?.teamMembers || 0}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Active team members
+                {t('dashboard.agency.activeTeamMembers')}
               </Typography>
               <Box sx={{ mt: 2 }}>
                 <AvatarGroup max={5}>
@@ -478,16 +480,16 @@ const AgencyDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <Business color="secondary" />
-                <Typography variant="h6">Client Portfolio</Typography>
+                <Typography variant="h6">{t('dashboard.agency.clientPortfolio')}</Typography>
               </Box>
               <Typography variant="h4" color="secondary">
                 {stats?.clientCount || 0}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Active clients
+                {t('dashboard.agency.activeClients')}
               </Typography>
               <Typography variant="body2" color="success.main" sx={{ mt: 1 }}>
-                +{stats?.trends.members || 0}% growth this month
+                +{stats?.trends.members || 0}% {t('dashboard.agency.growthThisMonth')}
               </Typography>
             </CardContent>
           </Card>
@@ -497,10 +499,10 @@ const AgencyDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <Assignment color="info" />
-                <Typography variant="h6">Campaign Performance</Typography>
+                <Typography variant="h6">{t('dashboard.agency.campaignPerformance')}</Typography>
               </Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>
-                Average CTR: 2.4% • Average CPC: $1.25
+                {t('dashboard.agency.averageCtr')}: 2.4% • {t('dashboard.agency.averageCpc')}: $1.25
               </Typography>
               <LinearProgress
                 variant="determinate"
@@ -509,7 +511,7 @@ const AgencyDashboard: React.FC = () => {
                 sx={{ height: 8, borderRadius: 1 }}
               />
               <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-                75% of campaigns meeting targets
+                75% {t('dashboard.agency.campaignsMeetingTargets')}
               </Typography>
             </CardContent>
           </Card>
@@ -520,10 +522,10 @@ const AgencyDashboard: React.FC = () => {
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentTab} onChange={handleTabChange}>
-            <Tab label="Campaigns" />
-            <Tab label="Team" />
-            <Tab label="Clients" />
-            <Tab label="Reports" />
+            <Tab label={t('dashboard.agency.campaigns')} />
+            <Tab label={t('dashboard.agency.team')} />
+            <Tab label={t('dashboard.agency.clients')} />
+            <Tab label={t('dashboard.agency.reports')} />
           </Tabs>
         </Box>
 
@@ -531,11 +533,11 @@ const AgencyDashboard: React.FC = () => {
           {currentTab === 0 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Campaign Management</Typography>
+                <Typography variant="h6">{t('dashboard.agency.campaignManagement')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search campaigns..."
+                  placeholder={t('dashboard.agency.searchCampaigns')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -559,9 +561,9 @@ const AgencyDashboard: React.FC = () => {
           {currentTab === 1 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Team Management</Typography>
+                <Typography variant="h6">{t('dashboard.agency.teamManagement')}</Typography>
                 <Button variant="contained" startIcon={<PersonAdd />}>
-                  Invite Member
+                  {t('dashboard.agency.inviteMember')}
                 </Button>
               </Box>
               <DataTable
@@ -582,11 +584,11 @@ const AgencyDashboard: React.FC = () => {
           {currentTab === 2 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Client Management</Typography>
+                <Typography variant="h6">{t('dashboard.agency.clientManagement')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search clients..."
+                  placeholder={t('dashboard.agency.searchClients')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -610,10 +612,10 @@ const AgencyDashboard: React.FC = () => {
                         </Box>
                         <Box sx={{ mb: 2 }}>
                           <Typography variant="body2" color="text.secondary">
-                            Active Campaigns: {client.activeCampaigns}
+                            {t('dashboard.agency.activeCampaigns')}: {client.activeCampaigns}
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
-                            Total Spend: ${client.totalSpend.toLocaleString()}
+                            {t('dashboard.agency.totalSpend')}: ${client.totalSpend.toLocaleString()}
                           </Typography>
                         </Box>
                         <LinearProgress
@@ -623,7 +625,7 @@ const AgencyDashboard: React.FC = () => {
                           sx={{ mb: 1 }}
                         />
                         <Typography variant="caption" color="text.secondary">
-                          Satisfaction: {client.satisfaction}%
+                          {t('dashboard.agency.satisfaction')}: {client.satisfaction}%
                         </Typography>
                       </CardContent>
                     </Card>
@@ -636,10 +638,10 @@ const AgencyDashboard: React.FC = () => {
           {currentTab === 3 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Reports & Analytics
+                {t('dashboard.agency.reportsAnalytics')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Detailed campaign reports and performance analytics will be available here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}

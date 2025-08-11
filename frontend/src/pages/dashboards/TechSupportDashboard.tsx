@@ -22,6 +22,7 @@ import {
   Alert,
   Grid,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   Support,
   BugReport,
@@ -95,6 +96,7 @@ interface KnowledgeBaseArticle {
 }
 
 const TechSupportDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [currentTab, setCurrentTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,10 +159,10 @@ const TechSupportDashboard: React.FC = () => {
 
   const getPriorityChip = (priority: string) => {
     const config = {
-      low: { color: 'info' as const, label: 'Low', variant: 'outlined' as const },
-      medium: { color: 'warning' as const, label: 'Medium', variant: 'outlined' as const },
-      high: { color: 'error' as const, label: 'High', variant: 'outlined' as const },
-      critical: { color: 'error' as const, label: 'Critical', variant: 'filled' as const },
+      low: { color: 'info' as const, label: t('dashboard.common.low'), variant: 'outlined' as const },
+      medium: { color: 'warning' as const, label: t('dashboard.common.medium'), variant: 'outlined' as const },
+      high: { color: 'error' as const, label: t('dashboard.common.high'), variant: 'outlined' as const },
+      critical: { color: 'error' as const, label: t('dashboard.common.critical'), variant: 'filled' as const },
     };
     const { color, label, variant } = config[priority as keyof typeof config] || config.low;
     return <Chip size="small" color={color} label={label} variant={variant} />;
@@ -168,10 +170,10 @@ const TechSupportDashboard: React.FC = () => {
 
   const getStatusChip = (status: string) => {
     const config = {
-      open: { color: 'error' as const, label: 'Open', variant: 'outlined' as const },
-      in_progress: { color: 'warning' as const, label: 'In Progress', variant: 'outlined' as const },
-      resolved: { color: 'success' as const, label: 'Resolved', variant: 'outlined' as const },
-      closed: { color: 'default' as const, label: 'Closed', variant: 'outlined' as const },
+      open: { color: 'error' as const, label: t('dashboard.common.open'), variant: 'outlined' as const },
+      in_progress: { color: 'warning' as const, label: t('dashboard.common.inProgress'), variant: 'outlined' as const },
+      resolved: { color: 'success' as const, label: t('dashboard.common.resolved'), variant: 'outlined' as const },
+      closed: { color: 'default' as const, label: t('dashboard.common.closed'), variant: 'outlined' as const },
     };
     const { color, label, variant } = config[status as keyof typeof config] || config.open;
     return <Chip size="small" color={color} label={label} variant={variant} />;
@@ -202,7 +204,7 @@ const TechSupportDashboard: React.FC = () => {
   const ticketColumns = [
     {
       id: 'ticket',
-      label: 'Ticket',
+      label: t('dashboard.techSupport.ticket'),
       render: (row: SupportTicket) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {getCategoryIcon(row.category)}
@@ -219,26 +221,26 @@ const TechSupportDashboard: React.FC = () => {
     },
     {
       id: 'priority',
-      label: 'Priority',
+      label: t('dashboard.common.priority'),
       render: (row: SupportTicket) => getPriorityChip(row.priority),
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: SupportTicket) => getStatusChip(row.status),
     },
     {
       id: 'assignedTo',
-      label: 'Assigned To',
+      label: t('dashboard.techSupport.assignedTo'),
       render: (row: SupportTicket) => (
         <Typography variant="body2">
-          {row.assignedTo || 'Unassigned'}
+          {row.assignedTo || t('dashboard.common.unassigned')}
         </Typography>
       ),
     },
     {
       id: 'createdAt',
-      label: 'Created',
+      label: t('dashboard.common.created'),
       render: (row: SupportTicket) => (
         <Typography variant="body2" color="text.secondary">
           {new Date(row.createdAt).toLocaleDateString()}
@@ -247,7 +249,7 @@ const TechSupportDashboard: React.FC = () => {
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('dashboard.common.actions'),
       render: (row: SupportTicket) => (
         <Box sx={{ display: 'flex', gap: 1 }}>
           <IconButton size="small">
@@ -262,7 +264,7 @@ const TechSupportDashboard: React.FC = () => {
   ];
 
   if (statsLoading) {
-    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+    return <LoadingSpinner variant="circular" size="large" message={t('dashboard.common.loadingDashboard')} />;
   }
 
   return (
@@ -271,10 +273,10 @@ const TechSupportDashboard: React.FC = () => {
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" gutterBottom>
-            Tech Support Dashboard
+            {t('dashboard.techSupport.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage support tickets, monitor system health, and assist users.
+            {t('dashboard.techSupport.subtitle')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -283,10 +285,10 @@ const TechSupportDashboard: React.FC = () => {
             startIcon={<Refresh />}
             onClick={() => refetchStats()}
           >
-            Refresh
+            {t('dashboard.common.refresh')}
           </Button>
           <Button variant="contained" startIcon={<Add />}>
-            New Ticket
+            {t('dashboard.techSupport.newTicket')}
           </Button>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />
@@ -297,13 +299,13 @@ const TechSupportDashboard: React.FC = () => {
             onClose={handleMenuClose}
           >
             <MenuItem onClick={handleMenuClose}>
-              <FilterList sx={{ mr: 1 }} /> Advanced Filters
+              <FilterList sx={{ mr: 1 }} /> {t('dashboard.common.advancedFilters')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Phone sx={{ mr: 1 }} /> Call Center
+              <Phone sx={{ mr: 1 }} /> {t('dashboard.techSupport.callCenter')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Email sx={{ mr: 1 }} /> Email Templates
+              <Email sx={{ mr: 1 }} /> {t('dashboard.techSupport.emailTemplates')}
             </MenuItem>
           </Menu>
         </Box>
@@ -312,9 +314,9 @@ const TechSupportDashboard: React.FC = () => {
       {/* Critical Alerts */}
       {metrics && metrics.some(m => m.status === 'critical') && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          <Typography variant="subtitle2">Critical System Issues Detected</Typography>
+          <Typography variant="subtitle2">{t('dashboard.techSupport.criticalIssuesDetected')}</Typography>
           <Typography variant="body2">
-            {metrics.filter(m => m.status === 'critical').length} critical metrics require immediate attention.
+            {t('dashboard.techSupport.criticalMetricsAttention', { count: metrics.filter(m => m.status === 'critical').length })}
           </Typography>
         </Alert>
       )}
@@ -323,45 +325,45 @@ const TechSupportDashboard: React.FC = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Tickets"
+            title={t('dashboard.techSupport.totalTickets')}
             value={stats?.totalTickets || 0}
             icon={<Support />}
             trend={{
               value: stats?.trends.tickets || 0,
-              label: 'vs last week',
+              label: t('dashboard.common.vsLastWeek'),
             }}
             color="primary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Open Tickets"
+            title={t('dashboard.techSupport.openTickets')}
             value={stats?.openTickets || 0}
             icon={<PriorityHigh />}
-            subtitle="Needs attention"
+            subtitle={t('dashboard.techSupport.needsAttention')}
             color="error"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Resolved Today"
+            title={t('dashboard.techSupport.resolvedToday')}
             value={stats?.resolvedToday || 0}
             icon={<CheckCircle />}
             trend={{
               value: stats?.trends.resolution || 0,
-              label: 'vs yesterday',
+              label: t('dashboard.common.vsYesterday'),
             }}
             color="success"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Avg Response Time"
+            title={t('dashboard.techSupport.avgResponseTime')}
             value={`${stats?.avgResponseTime || 0}h`}
             icon={<Schedule />}
             trend={{
               value: stats?.trends.responseTime || 0,
-              label: 'vs last week',
+              label: t('dashboard.common.vsLastWeek'),
             }}
             color="info"
             variant="gradient"
@@ -375,7 +377,7 @@ const TechSupportDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                System Health
+                {t('dashboard.techSupport.systemHealth')}
               </Typography>
               {metrics?.slice(0, 4).map((metric) => {
                 const status = getMetricStatus(metric);
@@ -403,19 +405,19 @@ const TechSupportDashboard: React.FC = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                System Uptime
+                {t('dashboard.techSupport.systemUptime')}
               </Typography>
               <Box sx={{ textAlign: 'center', py: 2 }}>
                 <Typography variant="h3" color="success.main">
                   {stats?.systemUptime || 99.9}%
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Last 30 days
+                  {t('dashboard.techSupport.last30Days')}
                 </Typography>
               </Box>
               <Divider sx={{ my: 2 }} />
               <Typography variant="body2" color="text.secondary">
-                All systems operational. Last incident: 3 days ago
+                {t('dashboard.techSupport.allSystemsOperational')}
               </Typography>
             </CardContent>
           </Card>
@@ -426,9 +428,9 @@ const TechSupportDashboard: React.FC = () => {
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentTab} onChange={handleTabChange}>
-            <Tab label="Support Tickets" />
-            <Tab label="Knowledge Base" />
-            <Tab label="System Monitoring" />
+            <Tab label={t('dashboard.techSupport.supportTickets')} />
+            <Tab label={t('dashboard.techSupport.knowledgeBase')} />
+            <Tab label={t('dashboard.techSupport.systemMonitoring')} />
           </Tabs>
         </Box>
 
@@ -436,11 +438,11 @@ const TechSupportDashboard: React.FC = () => {
           {currentTab === 0 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Support Tickets</Typography>
+                <Typography variant="h6">{t('dashboard.techSupport.supportTickets')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search tickets..."
+                  placeholder={t('dashboard.techSupport.searchTickets')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -464,9 +466,9 @@ const TechSupportDashboard: React.FC = () => {
           {currentTab === 1 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Knowledge Base</Typography>
+                <Typography variant="h6">{t('dashboard.techSupport.knowledgeBase')}</Typography>
                 <Button variant="contained" startIcon={<Add />}>
-                  Add Article
+                  {t('dashboard.techSupport.addArticle')}
                 </Button>
               </Box>
               <Grid container spacing={2}>
@@ -480,10 +482,10 @@ const TechSupportDashboard: React.FC = () => {
                         <Chip size="small" label={article.category} sx={{ mb: 1 }} />
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
                           <Typography variant="caption" color="text.secondary">
-                            {article.views} views • {article.helpful} helpful
+                            {t('dashboard.techSupport.articleViews', { views: article.views, helpful: article.helpful })}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            Updated {new Date(article.lastUpdated).toLocaleDateString()}
+                            {t('dashboard.techSupport.updated')} {new Date(article.lastUpdated).toLocaleDateString()}
                           </Typography>
                         </Box>
                       </CardContent>
@@ -497,7 +499,7 @@ const TechSupportDashboard: React.FC = () => {
           {currentTab === 2 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                System Monitoring
+                {t('dashboard.techSupport.systemMonitoring')}
               </Typography>
               <Grid container spacing={3}>
                 {metrics?.map((metric) => {

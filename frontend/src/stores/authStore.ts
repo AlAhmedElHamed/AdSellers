@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { User, AuthResponse, LoginCredentials, RegisterData, UserRoleType } from '../types/auth';
-import { AuthService } from '../services/AuthService';
+import { User, LoginCredentials, RegisterData, UserRoleType } from '../types/auth';
+import { AuthService } from '../services/authService';
 import { TokenStorage } from '../services/api';
 
 interface AuthState {
@@ -44,6 +44,13 @@ const useAuthStore = create<AuthState>()(
           
           // Store tokens using TokenStorage
           TokenStorage.setTokens(accessToken, refreshToken);
+          
+          // Debug: Verify tokens are stored
+          console.log('Tokens stored:', {
+            accessToken: TokenStorage.getAccessToken()?.substring(0, 20) + '...',
+            refreshToken: TokenStorage.getRefreshToken()?.substring(0, 20) + '...',
+            user: user.email
+          });
           
           set({
             user,
@@ -201,9 +208,19 @@ const initializeAuth = async () => {
         user,
         isAuthenticated: true,
       });
-    } catch (error) {
-      // Token is invalid, clear it
-      useAuthStore.getState().logout();
+    } catch (error: any) {
+      // Only clear tokens if it's a 401 (unauthorized) error
+      // Don't clear on network errors or server errors
+      if (error?.response?.status === 401) {
+        console.log('Token expired or invalid, clearing auth state');
+        useAuthStore.getState().logout();
+      } else {
+        console.warn('Failed to verify token on init, but keeping auth state:', error?.message);
+        // Keep the token and set authenticated state based on token presence
+        useAuthStore.setState({
+          isAuthenticated: true,
+        });
+      }
     }
   }
 };

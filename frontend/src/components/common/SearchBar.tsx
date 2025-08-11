@@ -51,13 +51,16 @@ export interface SearchBarProps {
   autoFocus?: boolean;
 }
 
+const defaultFilters: SearchFilter[] = [];
+const defaultSuggestions: SearchSuggestion[] = [];
+
 const SearchBar: React.FC<SearchBarProps> = ({
   value = '',
   placeholder = 'Search...',
   onSearch,
   onFilterChange,
-  suggestions = [],
-  filters = [],
+  suggestions = defaultSuggestions,
+  filters = defaultFilters,
   showFilters = false,
   debounceMs = 300,
   size = 'medium',
@@ -118,13 +121,17 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
   // Update internal state when external value changes
   useEffect(() => {
-    setSearchValue(value);
-  }, [value]);
+    if (value !== searchValue) {
+      setSearchValue(value);
+    }
+  }, [value, searchValue]);
 
   // Update internal filters when external filters change
   useEffect(() => {
-    setActiveFilters(filters);
-  }, [filters]);
+    if (JSON.stringify(filters) !== JSON.stringify(activeFilters)) {
+      setActiveFilters(filters);
+    }
+  }, [filters, activeFilters]);
 
   // Group suggestions by category
   const groupedSuggestions = suggestions.reduce((acc, suggestion) => {

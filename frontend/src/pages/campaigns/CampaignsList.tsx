@@ -105,6 +105,8 @@ const CampaignsList: React.FC = () => {
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(20);
 
   // Fetch campaigns
   const { data: campaigns, isLoading, refetch } = useQuery({
@@ -543,10 +545,14 @@ const CampaignsList: React.FC = () => {
           data={campaigns || []}
           columns={columns}
           loading={isLoading}
-          pagination
-          pageSize={20}
+          pagination={{
+            page,
+            rowsPerPage,
+            total: campaigns?.length || 0,
+            onPageChange: setPage,
+            onRowsPerPageChange: setRowsPerPage,
+          }}
           selectable
-          selectedRows={selectedCampaigns}
           onSelectionChange={setSelectedCampaigns}
         />
       </Card>

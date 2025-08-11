@@ -61,8 +61,10 @@ export class PerformanceMonitoringService {
   private metrics: Map<string, PerformanceMetric[]> = new Map();
   private alerts: PerformanceAlert[] = [];
   private observers: Map<string, PerformanceObserver> = new Map();
+  private lastAlertTime: Map<string, number> = new Map();
   private isMonitoring = false;
   private reportingInterval?: number;
+  private readonly ALERT_THROTTLE_MS = 5000; // 5 seconds between same alert types
 
   // Thresholds for different metrics (in milliseconds unless specified)
   private readonly thresholds = {
@@ -112,6 +114,11 @@ export class PerformanceMonitoringService {
     }
 
     console.log('⏹️ Performance monitoring stopped');
+  }
+
+  // Check if monitoring is active
+  isMonitoringActive(): boolean {
+    return this.isMonitoring;
   }
 
   // Record custom metric
@@ -170,9 +177,25 @@ export class PerformanceMonitoringService {
     const alert = this.alerts.find(a => a.id === alertId);
     if (alert) {
       alert.acknowledged = true;
-      alert.resolvedAt = new Date();
     }
   }
+
+  // Get current Web Vitals
+  getWebVitals(): WebVitals {
+    const fcpMetrics = this.getMetrics(MetricCategory.LOADING).filter(m => m.name === 'FCP');
+    const lcpMetrics = this.getMetrics(MetricCategory.LOADING).filter(m => m.name === 'LCP');
+    const fidMetrics = this.getMetrics(MetricCategory.USER_INTERACTION).filter(m => m.name === 'FID');
+    const clsMetrics = this.getMetrics(MetricCategory.RENDERING).filter(m => m.name === 'CLS');
+    const ttfbMetrics = this.getMetrics(MetricCategory.NETWORK).filter(m => m.name === 'TTFB');
+
+    return {
+       fcp: fcpMetrics.length > 0 ? fcpMetrics[fcpMetrics.length - 1].value : 0,
+       lcp: lcpMetrics.length > 0 ? lcpMetrics[lcpMetrics.length - 1].value : 0,
+       fid: fidMetrics.length > 0 ? fidMetrics[fidMetrics.length - 1].value : 0,
+       cls: clsMetrics.length > 0 ? clsMetrics[clsMetrics.length - 1].value : 0,
+       ttfb: ttfbMetrics.length > 0 ? ttfbMetrics[ttfbMetrics.length - 1].value : 0,
+     };
+   }
 
   // Generate performance report
   generatePerformanceReport(period?: { start: Date; end: Date }): PerformanceReport {
@@ -254,12 +277,14 @@ export class PerformanceMonitoringService {
         if (entry.entryType === 'longtask') {
           this.recordMetric('LONG_TASK', entry.duration, MetricCategory.RENDERING);
           
-          // Create alert for long tasks
-          this.createAlert(
-            'long-task',
-            'critical',
-            `Long task detected: ${entry.duration.toFixed(2)}ms`
-          );
+          // Create alert for long tasks (throttled to prevent feedback loops)
+          if (entry.duration > 100) { // Only alert for tasks > 100ms
+            this.createAlert(
+              'long-task',
+              'critical',
+              `Long task detected: ${entry.duration.toFixed(2)}ms`
+            );
+          }
         }
       });
     });
@@ -379,6 +404,16 @@ export class PerformanceMonitoringService {
 
   // Create alert
   private createAlert(metricId: string, level: 'warning' | 'critical', message: string): void {
+    const now = Date.now();
+    const lastAlert = this.lastAlertTime.get(metricId);
+    
+    // Throttle alerts to prevent performance feedback loops
+    if (lastAlert && (now - lastAlert) < this.ALERT_THROTTLE_MS) {
+      return;
+    }
+    
+    this.lastAlertTime.set(metricId, now);
+    
     const alert: PerformanceAlert = {
       id: crypto.randomUUID(),
       metricId,
@@ -390,16 +425,8 @@ export class PerformanceMonitoringService {
 
     this.alerts.push(alert);
 
-    // Log alert
-    const error = ErrorFactory.createError(
-      message,
-      ErrorType.CLIENT,
-      level === 'critical' ? ErrorSeverity.HIGH : ErrorSeverity.MEDIUM,
-      { context: { alert, metricId } }
-    );
-    errorLogger.log(error);
-
-    console.warn(`⚠️ Performance Alert (${level}): ${message}`);
+    // Log alert (simplified to reduce performance impact)
+    console.warn(`⚠️ Performance Alert [${level.toUpperCase()}]: ${message}`);
   }
 
   // Calculate performance score

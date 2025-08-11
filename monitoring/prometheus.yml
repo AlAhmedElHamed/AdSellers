@@ -42,7 +42,7 @@ scrape_configs:
   # AdSellers Backend (Node.js metrics)
   - job_name: 'adsellers-backend'
     static_configs:
-      - targets: ['backend:5000']
+      - targets: ['backend:3000']
     metrics_path: /metrics
     scrape_interval: 10s
     scrape_timeout: 5s
@@ -98,7 +98,7 @@ scrape_configs:
   # Custom application metrics
   - job_name: 'adsellers-custom-metrics'
     static_configs:
-      - targets: ['backend:5000']
+      - targets: ['backend:3000']
     metrics_path: /api/metrics
     scrape_interval: 30s
     scrape_timeout: 10s

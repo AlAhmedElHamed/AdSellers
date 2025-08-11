@@ -15,28 +15,6 @@ echo.
 echo [INFO] Welcome to AdSellers Platform Setup!
 echo [INFO] This script will prepare your system for development.
 echo.
-echo [OPTION] Choose setup method:
-echo   1. Node.js Universal Setup (Recommended)
-echo   2. Windows Native Setup
-echo.
-set /p "choice=Enter your choice (1 or 2): "
-echo.
-
-if "%choice%"=="1" (
-    echo [INFO] Launching Node.js Universal Setup...
-    node ../setup-simple.js
-    if errorlevel 1 (
-        echo [ERROR] Node.js setup failed, falling back to Windows setup
-        echo.
-    ) else (
-        echo [SUCCESS] Setup completed successfully!
-        pause
-        exit /b 0
-    )
-)
-
-echo [INFO] Using Windows Native Setup...
-echo.
 
 :: Set project root directory
 set "PROJECT_ROOT=%~dp0..\.."
@@ -125,6 +103,16 @@ if errorlevel 1 (
 echo [SUCCESS] Backend dependencies installed
 echo.
 
+:: Build backend TypeScript
+echo [BUILD] Building backend TypeScript...
+npm run build
+if errorlevel 1 (
+    echo [WARNING] Backend build failed, but continuing...
+) else (
+    echo [SUCCESS] Backend built successfully
+)
+echo.
+
 :: Install frontend dependencies
 echo [INSTALL] Installing frontend dependencies...
 echo [INFO] This may take a few minutes...
@@ -186,14 +174,14 @@ start /min "Test Backend" cmd /c "npm run dev > nul 2>&1"
 timeout /t 5 /nobreak >nul
 
 :: Check if backend started
-netstat -an | findstr ":5000" >nul
+netstat -an | findstr ":3000" >nul
 if errorlevel 1 (
     echo [WARNING] Backend test startup failed
     echo [WARNING] This might be normal - some configurations need manual setup
 ) else (
     echo [SUCCESS] Backend test startup successful
     :: Kill the test process
-    for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":5000"') do (
+    for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":3000"') do (
         taskkill /f /pid %%a >nul 2>&1
     )
 )
@@ -216,8 +204,8 @@ echo   cd "%RUN_DIR%\win"
 echo   start-adsellers.bat
 echo.
 echo [ACCESS] Once started, access your platform at:
-echo   - Frontend: http://localhost:3000
-echo   - Backend:  http://localhost:5000
+echo   - Backend:  http://localhost:3000
+echo   - Frontend: http://localhost:5173
 echo.
 echo [DOCS] For more information, see:
 echo   - %RUN_DIR%\README.md

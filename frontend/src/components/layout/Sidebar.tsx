@@ -12,6 +12,7 @@ import {
   Chip,
   Collapse,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   Dashboard,
   Campaign,
@@ -56,6 +57,7 @@ interface NavigationItem {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthStore();
@@ -99,43 +101,58 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
     return location.pathname === path || location.pathname.startsWith(path + '/');
   };
 
+  const getRoleBasedPath = (basePath: string): string => {
+    if (!user?.role) return basePath;
+    
+    const rolePathMap: Record<UserRoleType, string> = {
+      'super_admin': '/superadmin',
+      'admin': '/admin',
+      'tech_support': '/support',
+      'agency': '/agency',
+      'media_buyer': '/mediabuyer'
+    };
+    
+    const rolePrefix = rolePathMap[user.role as UserRoleType] || '';
+    return `${rolePrefix}${basePath}`;
+  };
+
   const navigationItems: NavigationItem[] = [
     {
       id: 'dashboard',
-      label: 'Dashboard',
+      label: t('navigation.dashboard'),
       icon: <Dashboard />,
       children: [
         {
           id: 'super-admin-dashboard',
-          label: 'Super Admin',
+          label: t('dashboard.superAdmin.title'),
           icon: <AdminPanelSettings />,
           path: '/superadmin/overview',
           roles: ['super_admin'],
         },
         {
           id: 'admin-dashboard',
-          label: 'Admin',
+          label: t('dashboard.admin.title'),
           icon: <Settings />,
           path: '/admin/overview',
           roles: ['admin'],
         },
         {
           id: 'tech-support-dashboard',
-          label: 'Tech Support',
+          label: t('dashboard.techSupport.title'),
           icon: <Support />,
           path: '/support/overview',
           roles: ['tech_support'],
         },
         {
           id: 'agency-dashboard',
-          label: 'Agency',
+          label: t('dashboard.agency.title'),
           icon: <Business />,
           path: '/agency/overview',
           roles: ['agency'],
         },
         {
           id: 'media-buyer-dashboard',
-          label: 'Media Buyer',
+          label: t('dashboard.mediaBuyer.title'),
           icon: <TrendingUp />,
           path: '/mediabuyer/campaigns',
           roles: ['media_buyer'],
@@ -144,122 +161,122 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
     },
     {
       id: 'campaigns',
-      label: 'Campaigns',
+      label: t('navigation.campaigns'),
       icon: <Campaign />,
-      path: '/campaigns',
+      path: getRoleBasedPath('/campaigns'),
       roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-      permissions: ['campaigns.view'],
+      permissions: ['campaign:read'],
     },
     {
       id: 'analytics',
-      label: 'Analytics',
+      label: t('navigation.analytics'),
       icon: <Analytics />,
-      path: '/analytics',
+      path: getRoleBasedPath('/analytics'),
       roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-      permissions: ['analytics.view'],
+      permissions: ['analytics:read'],
     },
     {
       id: 'ai-assistant',
-      label: 'AI Assistant',
+      label: t('navigation.aiAssistant'),
       icon: <SmartToy />,
-      path: '/ai-assistant',
+      path: getRoleBasedPath('/ai-assistant'),
       roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-      permissions: ['ai.access'],
     },
     {
       id: 'users',
-      label: 'User Management',
+      label: t('navigation.userManagement'),
       icon: <People />,
-      path: '/users',
-      roles: ['super_admin', 'admin'],
-      permissions: ['users.view'],
+      path: getRoleBasedPath('/users'),
+      roles: ['super_admin', 'admin', 'tech_support', 'media_buyer'],
+      permissions: ['user:read'],
     },
     {
       id: 'teams',
-      label: 'Team Management',
+      label: t('navigation.teamManagement'),
       icon: <Group />,
-      path: '/teams',
-      roles: ['super_admin', 'admin', 'agency'],
-      permissions: ['teams.view'],
+      path: getRoleBasedPath('/teams'),
+      roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
+      permissions: ['team:read'],
     },
     {
       id: 'billing',
-      label: 'Billing',
+      label: t('navigation.billing'),
       icon: <Payment />,
-      path: '/billing',
+      path: getRoleBasedPath('/billing'),
       roles: ['super_admin', 'admin', 'agency'],
-      permissions: ['billing.view'],
+      permissions: ['billing:read'],
     },
     {
       id: 'reports',
-      label: 'Reports',
+      label: t('navigation.reports'),
       icon: <Assessment />,
-      path: '/reports',
-      roles: ['super_admin', 'admin', 'agency'],
-      permissions: ['reports.view'],
+      path: getRoleBasedPath('/reports'),
+      roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
     },
     {
       id: 'system',
-      label: 'System',
+      label: t('navigation.system'),
       icon: <Storage />,
       children: [
         {
           id: 'system-health',
-          label: 'System Health',
+          label: t('navigation.systemHealth'),
           icon: <Security />,
-          path: '/system/health',
-          roles: ['super_admin', 'tech_support'],
-          permissions: ['system.monitor'],
+          path: getRoleBasedPath('/system/health'),
+          roles: ['super_admin', 'tech_support', 'agency', 'media_buyer'],
+          permissions: ['system:read'],
         },
         {
           id: 'performance-monitoring',
-          label: 'Performance Monitor',
+          label: t('navigation.performanceMonitor'),
           icon: <Speed />,
-          path: '/system/performance',
-          roles: ['super_admin', 'admin', 'tech_support'],
-          permissions: ['system.monitor'],
+          path: getRoleBasedPath('/system/performance'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
+          permissions: ['system:read'],
         },
         {
           id: 'audit-logs',
-          label: 'Audit Logs',
+          label: t('navigation.auditLogs'),
           icon: <Security />,
-          path: '/system/audit',
-          roles: ['super_admin', 'admin'],
-          permissions: ['system.audit'],
+          path: getRoleBasedPath('/system/audit'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
+          permissions: ['audit:read'],
         },
         {
           id: 'notifications',
-          label: 'Notifications',
+          label: t('navigation.notifications'),
           icon: <Notifications />,
-          path: '/system/notifications',
-          roles: ['super_admin', 'admin'],
-          permissions: ['system.notifications'],
+          path: getRoleBasedPath('/system/notifications'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
+          permissions: ['system:read'],
         },
       ],
     },
     {
       id: 'support',
-      label: 'Support',
+      label: t('navigation.support'),
       icon: <Help />,
       children: [
         {
           id: 'help-center',
-          label: 'Help Center',
+          label: t('navigation.helpCenter'),
           icon: <Help />,
-          path: '/support/help',
+          path: getRoleBasedPath('/help'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
         },
         {
           id: 'contact-support',
-          label: 'Contact Support',
+          label: t('navigation.contactSupport'),
           icon: <Support />,
-          path: '/support/contact',
+          path: getRoleBasedPath('/contact'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
         },
         {
           id: 'bug-reports',
-          label: 'Bug Reports',
+          label: t('navigation.bugReports'),
           icon: <BugReport />,
-          path: '/support/bugs',
-          roles: ['super_admin', 'admin', 'tech_support'],
+          path: getRoleBasedPath('/bugs'),
+          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
         },
       ],
     },
@@ -279,6 +296,10 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
           <ListItemButton
             onClick={() => handleItemClick(item)}
             selected={isActive}
+            component={item.path ? 'button' : 'div'}
+            role={item.path ? 'menuitem' : 'button'}
+            aria-expanded={hasChildren ? isExpanded : undefined}
+            aria-haspopup={hasChildren ? 'true' : undefined}
             sx={{
               pl: 2 + level * 2,
               borderRadius: 1,
@@ -327,9 +348,9 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
         
         {hasChildren && hasVisibleChildren && (
           <Collapse in={isExpanded} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
+            <Box component="div" sx={{ pl: 0 }}>
               {item.children?.map(child => renderNavigationItem(child, level + 1))}
-            </List>
+            </Box>
           </Collapse>
         )}
       </React.Fragment>
@@ -338,11 +359,11 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
 
   const getRoleDisplayName = (role: string) => {
     const roleMap: Record<string, string> = {
-      super_admin: 'Super Admin',
-      admin: 'Admin',
-      tech_support: 'Tech Support',
-      agency: 'Agency',
-      media_buyer: 'Media Buyer',
+      super_admin: t('dashboard.superAdmin.title'),
+      admin: t('dashboard.admin.title'),
+      tech_support: t('dashboard.techSupport.title'),
+      agency: t('dashboard.agency.title'),
+      media_buyer: t('dashboard.mediaBuyer.title'),
     };
     return roleMap[role] || role;
   };
@@ -382,7 +403,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
       <Divider />
       
       <Box sx={{ flexGrow: 1, overflow: 'auto', py: 1 }}>
-        <List>
+        <List component="nav" aria-label="main navigation">
           {navigationItems.map(item => renderNavigationItem(item))}
         </List>
       </Box>
@@ -391,7 +412,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
       
       <Box sx={{ p: 2 }}>
         <Typography variant="caption" color="text.secondary">
-          Version 1.0.0
+          {t('common.version')} 1.0.8
         </Typography>
       </Box>
     </Box>

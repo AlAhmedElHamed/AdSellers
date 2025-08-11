@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../stores/authStore';
-import { AuthService } from '../services/AuthService';
+import { AuthService } from '../services/authService';
 import { LoginCredentials, RegisterData, User, UserRoleType } from '../types/auth';
 import { queryKeys } from '../services/queryClient';
 import { TokenStorage } from '../services/api';
@@ -44,13 +44,17 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: async (credentials: LoginCredentials) => {
       await storeLogin(credentials);
-      return AuthService.getCurrentUser();
+      // Get the user from the store after successful login
+      const { user } = useAuthStore.getState();
+      return user;
     },
     onSuccess: (user) => {
-      // Update React Query cache with user data
-      queryClient.setQueryData(queryKeys.userProfile(), user);
-      // Invalidate and refetch user-related queries
-      queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      if (user) {
+        // Update React Query cache with user data
+        queryClient.setQueryData(queryKeys.userProfile(), user);
+        // Invalidate and refetch user-related queries
+        queryClient.invalidateQueries({ queryKey: queryKeys.users });
+      }
     },
     onError: (error) => {
       console.error('Login failed:', error);
@@ -173,7 +177,7 @@ export const useAuth = () => {
     // User state
     user,
     isAuthenticated: authStore.isAuthenticated,
-    isLoading: authStore.isLoading || isUserLoading,
+    isAuthLoading: authStore.isLoading || isUserLoading,
     error: authStore.error || userError,
     
     // Permissions

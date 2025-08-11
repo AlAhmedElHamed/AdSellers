@@ -9,8 +9,10 @@ echo   AdSellers Platform Shutdown Script
 echo ========================================
 echo.
 
-:: Set project root directory
-set "PROJECT_ROOT=C:\Users\alahm\Desktop\AdSellers"
+:: Get the directory where this script is located
+set "SCRIPT_DIR=%~dp0"
+:: Go up two levels to get to project root (from run/win to project root)
+set "PROJECT_ROOT=%SCRIPT_DIR%../.."
 set "LOG_DIR=%PROJECT_ROOT%\run\logs"
 
 :: Generate timestamp for log entry
@@ -55,24 +57,24 @@ if errorlevel 1 (
     echo Frontend server stopped at %time% >> "%SHUTDOWN_LOG%"
 )
 
-:: Also kill any Node.js processes running on ports 3000 and 5000
-echo Checking for processes on ports 3000 and 5000...
+:: Also kill any Node.js processes running on ports 3000 and 5173
+echo Checking for processes on ports 3000 and 5173...
 echo Checking for port processes at %time% >> "%SHUTDOWN_LOG%"
 
-:: Find and kill processes on port 5000 (backend)
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":5000"') do (
-    if not "%%a"=="" (
-        echo Killing process %%a on port 5000
-        echo Killing process %%a on port 5000 at %time% >> "%SHUTDOWN_LOG%"
-        taskkill /f /pid %%a >nul 2>&1
-    )
-)
-
-:: Find and kill processes on port 3000 (frontend)
+:: Find and kill processes on port 3000 (backend)
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":3000"') do (
     if not "%%a"=="" (
         echo Killing process %%a on port 3000
         echo Killing process %%a on port 3000 at %time% >> "%SHUTDOWN_LOG%"
+        taskkill /f /pid %%a >nul 2>&1
+    )
+)
+
+:: Find and kill processes on port 5173 (frontend Vite dev server)
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":5173"') do (
+    if not "%%a"=="" (
+        echo Killing process %%a on port 5173
+        echo Killing process %%a on port 5173 at %time% >> "%SHUTDOWN_LOG%"
         taskkill /f /pid %%a >nul 2>&1
     )
 )
@@ -82,15 +84,6 @@ timeout /t 2 /nobreak >nul
 
 echo.
 echo Verifying shutdown...
-netstat -an | findstr ":5000" >nul
-if errorlevel 1 (
-    echo ✓ Port 5000 is now free
-    echo Port 5000 freed at %time% >> "%SHUTDOWN_LOG%"
-) else (
-    echo WARNING: Port 5000 may still be in use
-    echo WARNING: Port 5000 still in use at %time% >> "%SHUTDOWN_LOG%"
-)
-
 netstat -an | findstr ":3000" >nul
 if errorlevel 1 (
     echo ✓ Port 3000 is now free
@@ -98,6 +91,15 @@ if errorlevel 1 (
 ) else (
     echo WARNING: Port 3000 may still be in use
     echo WARNING: Port 3000 still in use at %time% >> "%SHUTDOWN_LOG%"
+)
+
+netstat -an | findstr ":5173" >nul
+if errorlevel 1 (
+    echo ✓ Port 5173 is now free
+    echo Port 5173 freed at %time% >> "%SHUTDOWN_LOG%"
+) else (
+    echo WARNING: Port 5173 may still be in use
+    echo WARNING: Port 5173 still in use at %time% >> "%SHUTDOWN_LOG%"
 )
 
 echo.

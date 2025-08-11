@@ -12,3 +12,66 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* RTL Support */
+[dir="rtl"] {
+  font-family: "Cairo", "Segoe UI", "Tahoma", "Arial", "Helvetica Neue", sans-serif;
+}
+
+/* RTL specific styles */
+.rtl {
+  direction: rtl;
+}
+
+.rtl .MuiDrawer-paper {
+  right: 0;
+  left: auto;
+}
+
+.rtl .MuiAppBar-root {
+  padding-left: 0;
+  padding-right: 24px;
+}
+
+.rtl .MuiListItemIcon-root {
+  margin-left: 16px;
+  margin-right: 0;
+}
+
+.rtl .MuiListItemText-root {
+  text-align: right;
+}
+
+.rtl .MuiChip-root {
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+.rtl .MuiButton-startIcon {
+  margin-left: 8px;
+  margin-right: -4px;
+}
+
+.rtl .MuiButton-endIcon {
+  margin-left: -4px;
+  margin-right: 8px;
+}
+
+.rtl .MuiInputAdornment-positionStart {
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+.rtl .MuiInputAdornment-positionEnd {
+  margin-left: 0;
+  margin-right: 8px;
+}
+
+/* Custom RTL utilities */
+.rtl-flip {
+  transform: scaleX(-1);
+}
+
+.rtl .rtl-flip {
+  transform: scaleX(1);
+}

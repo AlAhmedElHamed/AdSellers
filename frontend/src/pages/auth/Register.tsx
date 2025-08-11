@@ -24,13 +24,18 @@ import {
   Lock,
   Person,
   PersonAdd,
+  Brightness4,
+  Brightness7,
 } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { UserRoleType } from '../../types/auth';
+import { useThemeContext } from '../../contexts/ThemeContext';
+import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -49,12 +54,29 @@ const registerSchema = z.object({
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 const Register: React.FC = () => {
+  const { t } = useTranslation();
+  const { mode, toggleMode } = useThemeContext();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { register: registerUser, isLoading, error, clearError } = useAuthStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const invitationToken = searchParams.get('token');
+  
+  // Update schema with translations
+  const registerSchema = z.object({
+    name: z.string().min(2, t('auth.register.firstName')),
+    email: z.string().email(t('auth.register.email')),
+    password: z.string().min(8, t('auth.register.password'))
+      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, t('auth.register.password')),
+    confirmPassword: z.string(),
+    role: z.enum(['agency', 'media_buyer'] as const, {
+      errorMap: () => ({ message: 'Please select a role' }),
+    }),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: t('auth.register.confirmPassword'),
+    path: ['confirmPassword'],
+  });
 
   const {
     control,
@@ -104,10 +126,40 @@ const Register: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        background: (theme) => 
+          theme.palette.mode === 'light'
+            ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            : 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
         padding: 2,
+        position: 'relative',
       }}
     >
+      {/* Language and Theme Switchers */}
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          display: 'flex',
+          gap: 1,
+          zIndex: 1000,
+        }}
+      >
+        <LanguageSwitcher variant="icon" size="medium" color="inherit" />
+        <IconButton
+          onClick={toggleMode}
+          color="inherit"
+          sx={{
+            color: 'white',
+            '&:hover': {
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            },
+          }}
+        >
+          {mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
+        </IconButton>
+      </Box>
+      
       <Card
         sx={{
           maxWidth: 450,
@@ -119,16 +171,16 @@ const Register: React.FC = () => {
           <Box sx={{ textAlign: 'center', mb: 3 }}>
             <PersonAdd sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
             <Typography variant="h4" component="h1" gutterBottom>
-              Create Account
+              {t('auth.register.title')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Join AdSellers and start managing your campaigns
+              {t('auth.register.subtitle')}
             </Typography>
           </Box>
 
           {invitationToken && (
             <Alert severity="info" sx={{ mb: 2 }}>
-              You've been invited to join AdSellers. Complete your registration below.
+              {t('auth.register.invitationMessage')}
             </Alert>
           )}
 
@@ -152,7 +204,7 @@ const Register: React.FC = () => {
                 <TextField
                   {...field}
                   fullWidth
-                  label="Full Name"
+                  label={t('auth.register.fullName')}
                   type="text"
                   autoComplete="name"
                   autoFocus
@@ -177,7 +229,7 @@ const Register: React.FC = () => {
                 <TextField
                   {...field}
                   fullWidth
-                  label="Email Address"
+                  label={t('auth.register.email')}
                   type="email"
                   autoComplete="email"
                   error={!!errors.email}
@@ -199,13 +251,13 @@ const Register: React.FC = () => {
               control={control}
               render={({ field }) => (
                 <FormControl fullWidth sx={{ mb: 2 }} error={!!errors.role}>
-                  <InputLabel>Role</InputLabel>
+                  <InputLabel>{t('auth.register.role')}</InputLabel>
                   <Select
                     {...field}
-                    label="Role"
+                    label={t('auth.register.role')}
                   >
-                    <MenuItem value="agency">Agency Owner</MenuItem>
-                    <MenuItem value="media_buyer">Media Buyer</MenuItem>
+                    <MenuItem value="agency">{t('auth.register.agencyOwner')}</MenuItem>
+                    <MenuItem value="media_buyer">{t('auth.register.mediaBuyer')}</MenuItem>
                   </Select>
                   {errors.role && (
                     <Typography variant="caption" color="error" sx={{ mt: 0.5, ml: 2 }}>
@@ -223,7 +275,7 @@ const Register: React.FC = () => {
                 <TextField
                   {...field}
                   fullWidth
-                  label="Password"
+                  label={t('auth.register.password')}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   error={!!errors.password}
@@ -258,7 +310,7 @@ const Register: React.FC = () => {
                 <TextField
                   {...field}
                   fullWidth
-                  label="Confirm Password"
+                  label={t('auth.register.confirmPassword')}
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   error={!!errors.confirmPassword}
@@ -303,7 +355,7 @@ const Register: React.FC = () => {
               {isLoading ? (
                 <CircularProgress size={24} color="inherit" />
               ) : (
-                'Create Account'
+                t('auth.register.createAccount')
               )}
             </Button>
 
@@ -311,13 +363,13 @@ const Register: React.FC = () => {
 
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="body2" color="text.secondary">
-                Already have an account?{' '}
+                {t('auth.register.alreadyHaveAccount')}{' '}
                 <Link
                   component={RouterLink}
                   to="/auth/login"
                   sx={{ textDecoration: 'none' }}
                 >
-                  Sign in
+                  {t('auth.register.signIn')}
                 </Link>
               </Typography>
             </Box>

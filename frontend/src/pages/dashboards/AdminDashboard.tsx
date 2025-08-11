@@ -21,6 +21,7 @@ import {
   LinearProgress,
   Grid,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   People,
   Business,
@@ -88,6 +89,7 @@ interface PendingApproval {
 }
 
 const AdminDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [currentTab, setCurrentTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -152,10 +154,10 @@ const AdminDashboard: React.FC = () => {
 
   const getStatusChip = (status: string) => {
     const config = {
-      active: { color: 'success' as const, label: 'Active' },
-      inactive: { color: 'default' as const, label: 'Inactive' },
-      pending: { color: 'warning' as const, label: 'Pending' },
-      suspended: { color: 'error' as const, label: 'Suspended' },
+      active: { color: 'success' as const, label: t('dashboard.common.active') },
+      inactive: { color: 'default' as const, label: t('dashboard.common.inactive') },
+      pending: { color: 'warning' as const, label: t('dashboard.common.pending') },
+      suspended: { color: 'error' as const, label: t('dashboard.common.suspended') },
     };
     const { color, label } = config[status as keyof typeof config] || config.pending;
     return <Chip size="small" color={color} label={label} />;
@@ -163,9 +165,9 @@ const AdminDashboard: React.FC = () => {
 
   const getPriorityChip = (priority: string) => {
     const config = {
-      low: { color: 'info' as const, label: 'Low' },
-      medium: { color: 'warning' as const, label: 'Medium' },
-      high: { color: 'error' as const, label: 'High' },
+      low: { color: 'info' as const, label: t('dashboard.common.low') },
+      medium: { color: 'warning' as const, label: t('dashboard.common.medium') },
+      high: { color: 'error' as const, label: t('dashboard.common.high') },
     };
     const { color, label } = config[priority as keyof typeof config] || config.low;
     return <Chip size="small" color={color} label={label} />;
@@ -174,7 +176,7 @@ const AdminDashboard: React.FC = () => {
   const userColumns = [
     {
       id: 'user',
-      label: 'User',
+      label: t('dashboard.admin.user'),
       render: (row: User) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
@@ -193,19 +195,19 @@ const AdminDashboard: React.FC = () => {
     },
     {
       id: 'role',
-      label: 'Role',
+      label: t('dashboard.common.role'),
       render: (row: User) => (
         <Chip size="small" label={row.role} variant="outlined" />
       ),
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: User) => getStatusChip(row.status),
     },
     {
       id: 'lastLogin',
-      label: 'Last Login',
+      label: t('dashboard.admin.lastLogin'),
       render: (row: User) => (
         <Typography variant="body2" color="text.secondary">
           {new Date(row.lastLogin).toLocaleDateString()}
@@ -214,7 +216,7 @@ const AdminDashboard: React.FC = () => {
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('dashboard.common.actions'),
       render: (row: User) => (
         <Box sx={{ display: 'flex', gap: 1 }}>
           <IconButton size="small">
@@ -231,40 +233,40 @@ const AdminDashboard: React.FC = () => {
   const agencyColumns = [
     {
       id: 'agency',
-      label: 'Agency',
+      label: t('dashboard.admin.agency'),
       render: (row: Agency) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
             {row.name}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Owner: {row.owner}
+            {t('dashboard.admin.owner')}: {row.owner}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: Agency) => getStatusChip(row.status),
     },
     {
       id: 'members',
-      label: 'Members',
+      label: t('dashboard.admin.members'),
       render: (row: Agency) => (
         <Typography variant="body2">{row.memberCount}</Typography>
       ),
     },
     {
       id: 'campaigns',
-      label: 'Campaigns',
+      label: t('dashboard.admin.campaigns'),
       render: (row: Agency) => (
         <Typography variant="body2">{row.campaignCount}</Typography>
       ),
     },
     {
       id: 'revenue',
-      label: 'Revenue',
+      label: t('dashboard.admin.revenue'),
       render: (row: Agency) => (
         <Typography variant="body2" fontWeight="medium">
           ${row.revenue.toLocaleString()}
@@ -273,7 +275,7 @@ const AdminDashboard: React.FC = () => {
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('dashboard.common.actions'),
       render: (row: Agency) => (
         <IconButton size="small">
           <MoreVert fontSize="small" />
@@ -283,7 +285,7 @@ const AdminDashboard: React.FC = () => {
   ];
 
   if (statsLoading) {
-    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+    return <LoadingSpinner variant="circular" size="large" message={t('dashboard.common.loadingDashboard')} />;
   }
 
   return (
@@ -292,10 +294,10 @@ const AdminDashboard: React.FC = () => {
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" gutterBottom>
-            Admin Dashboard
+            {t('dashboard.admin.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage users, agencies, and platform operations.
+            {t('dashboard.admin.subtitle')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -304,10 +306,10 @@ const AdminDashboard: React.FC = () => {
             startIcon={<Refresh />}
             onClick={() => refetchStats()}
           >
-            Refresh
+            {t('dashboard.common.refresh')}
           </Button>
           <Button variant="contained" startIcon={<PersonAdd />}>
-            Add User
+            {t('dashboard.admin.addUser')}
           </Button>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />
@@ -318,10 +320,10 @@ const AdminDashboard: React.FC = () => {
             onClose={handleMenuClose}
           >
             <MenuItem onClick={handleMenuClose}>
-              <BusinessCenter sx={{ mr: 1 }} /> Manage Agencies
+              <BusinessCenter sx={{ mr: 1 }} /> {t('dashboard.admin.manageAgencies')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <FilterList sx={{ mr: 1 }} /> Advanced Filters
+              <FilterList sx={{ mr: 1 }} /> {t('dashboard.common.advancedFilters')}
             </MenuItem>
           </Menu>
         </Box>
@@ -331,46 +333,46 @@ const AdminDashboard: React.FC = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Users"
+            title={t('dashboard.admin.totalUsers')}
             value={stats?.totalUsers || 0}
             icon={<People />}
             trend={{
               value: stats?.trends.users || 0,
-              label: 'vs last month',
+              label: t('dashboard.common.vsLastMonth'),
             }}
             color="primary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Active Agencies"
+            title={t('dashboard.admin.activeAgencies')}
             value={stats?.totalAgencies || 0}
             icon={<Business />}
             trend={{
               value: stats?.trends.agencies || 0,
-              label: 'vs last month',
+              label: t('dashboard.common.vsLastMonth'),
             }}
             color="secondary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Pending Approvals"
+            title={t('dashboard.admin.pendingApprovals')}
             value={stats?.pendingApprovals || 0}
             icon={<Schedule />}
             trend={{
               value: stats?.trends.approvals || 0,
-              label: 'vs last week',
+              label: t('dashboard.common.vsLastWeek'),
             }}
             color="warning"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Active Users"
+            title={t('dashboard.admin.activeUsers')}
             value={stats?.activeUsers || 0}
             icon={<TrendingUp />}
-            subtitle="Last 24 hours"
+            subtitle={t('dashboard.admin.last24Hours')}
             color="success"
             variant="gradient"
           />
@@ -382,7 +384,7 @@ const AdminDashboard: React.FC = () => {
         <Card sx={{ mb: 4 }}>
           <CardContent>
             <Typography variant="h6" gutterBottom>
-              Pending Approvals ({approvals.length})
+              {t('dashboard.admin.pendingApprovals')} ({approvals.length})
             </Typography>
             <List>
               {approvals.slice(0, 5).map((approval, index) => (
@@ -401,7 +403,7 @@ const AdminDashboard: React.FC = () => {
                             {approval.description}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            Submitted by {approval.submittedBy} • {new Date(approval.submittedAt).toLocaleDateString()}
+                            {t('dashboard.admin.submittedBy')} {approval.submittedBy} • {new Date(approval.submittedAt).toLocaleDateString()}
                           </Typography>
                         </Box>
                       }
@@ -410,7 +412,7 @@ const AdminDashboard: React.FC = () => {
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {getPriorityChip(approval.priority)}
                         <Button size="small" variant="outlined">
-                          Review
+                          {t('dashboard.admin.review')}
                         </Button>
                       </Box>
                     </ListItemSecondaryAction>
@@ -421,7 +423,7 @@ const AdminDashboard: React.FC = () => {
             </List>
             {approvals.length > 5 && (
               <Button fullWidth variant="text" sx={{ mt: 2 }}>
-                View All Approvals ({approvals.length})
+                {t('dashboard.admin.viewAllApprovals')} ({approvals.length})
               </Button>
             )}
           </CardContent>
@@ -432,9 +434,9 @@ const AdminDashboard: React.FC = () => {
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentTab} onChange={handleTabChange}>
-            <Tab label="Users" />
-            <Tab label="Agencies" />
-            <Tab label="Reports" />
+            <Tab label={t('dashboard.admin.users')} />
+            <Tab label={t('dashboard.admin.agencies')} />
+            <Tab label={t('dashboard.admin.reports')} />
           </Tabs>
         </Box>
 
@@ -442,11 +444,11 @@ const AdminDashboard: React.FC = () => {
           {currentTab === 0 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">User Management</Typography>
+                <Typography variant="h6">{t('dashboard.admin.userManagement')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search users..."
+                  placeholder={t('dashboard.admin.searchUsers')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -470,11 +472,11 @@ const AdminDashboard: React.FC = () => {
           {currentTab === 1 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Agency Management</Typography>
+                <Typography variant="h6">{t('dashboard.admin.agencyManagement')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search agencies..."
+                  placeholder={t('dashboard.admin.searchAgencies')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -498,10 +500,10 @@ const AdminDashboard: React.FC = () => {
           {currentTab === 2 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Reports & Analytics
+                {t('dashboard.admin.reportsAnalytics')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Detailed reports and analytics will be available here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}

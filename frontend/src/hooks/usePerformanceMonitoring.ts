@@ -239,7 +239,7 @@ export const usePerformanceMonitoring = (
         metrics,
         alerts,
         webVitals,
-        isMonitoring: performanceMonitor.isMonitoring(),
+        isMonitoring: performanceMonitor.isMonitoringActive(),
         error: null,
       }));
       

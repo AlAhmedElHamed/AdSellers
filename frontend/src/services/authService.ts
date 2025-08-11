@@ -11,11 +11,31 @@ import { ApiResponse } from '../types/common';
 export class AuthService {
   // Login user
   static async login(credentials: LoginCredentials): Promise<AuthResponse> {
-    const response = await api.post<{success: boolean; data: AuthResponse; message?: string}>('/auth/login', credentials);
-    if (!response.success) {
-      throw new Error(response.message || 'Login failed');
+    const response = await api.post<any>('/auth/login', credentials);
+    
+    // Handle 2FA required case
+    if (response.requiresTwoFactor) {
+      return {
+        success: false,
+        requiresTwoFactor: true,
+        tempToken: response.tempToken,
+        message: response.message || '2FA verification required'
+      };
     }
-    return response.data;
+    
+    // Handle successful login - check if response has success and data
+    if (response.success && response.data) {
+      return {
+        success: true,
+        user: response.data.user,
+        accessToken: response.data.accessToken,
+        refreshToken: response.data.refreshToken,
+        message: response.message || 'Login successful'
+      };
+    }
+    
+    // Handle login failure
+    throw new Error(response.message || 'Login failed');
   }
 
   // Register new user

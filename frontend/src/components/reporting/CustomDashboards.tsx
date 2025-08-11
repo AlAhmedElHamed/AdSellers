@@ -79,6 +79,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import { apiClient } from '../../lib/api-client';
 import { DataTable } from '../common/DataTable';
@@ -166,60 +167,61 @@ interface CustomDashboardsProps {
   onDashboardSelect?: (dashboard: Dashboard) => void;
 }
 
-const DASHBOARD_CATEGORIES = [
-  { value: 'all', label: 'All Dashboards' },
-  { value: 'campaigns', label: 'Campaign Analytics' },
-  { value: 'performance', label: 'Performance Metrics' },
-  { value: 'leads', label: 'Lead Generation' },
-  { value: 'revenue', label: 'Revenue Tracking' },
-  { value: 'custom', label: 'Custom Reports' },
+const getDashboardCategories = (t: any) => [
+  { value: 'all', label: t('dashboard.common.allDashboards') },
+  { value: 'campaigns', label: t('dashboard.common.campaignAnalytics') },
+  { value: 'performance', label: t('dashboard.common.performanceMetrics') },
+  { value: 'leads', label: t('dashboard.common.leadGeneration') },
+  { value: 'revenue', label: t('dashboard.common.revenueTracking') },
+  { value: 'custom', label: t('dashboard.common.customReports') },
 ];
 
-const SORT_OPTIONS = [
-  { value: 'updated', label: 'Last Updated' },
-  { value: 'created', label: 'Date Created' },
-  { value: 'name', label: 'Name' },
-  { value: 'views', label: 'Most Viewed' },
-  { value: 'favorites', label: 'Most Favorited' },
+const getSortOptions = (t: any) => [
+  { value: 'updated', label: t('dashboard.common.lastUpdated') },
+  { value: 'created', label: t('dashboard.common.dateCreated') },
+  { value: 'name', label: t('dashboard.common.name') },
+  { value: 'views', label: t('dashboard.common.mostViewed') },
+  { value: 'favorites', label: t('dashboard.common.mostFavorited') },
 ];
 
-const DASHBOARD_TEMPLATES: DashboardTemplate[] = [
+const getDashboardTemplates = (t: any): DashboardTemplate[] => [
   {
     id: 'campaign-overview',
-    name: 'Campaign Overview',
-    description: 'Complete campaign performance dashboard with key metrics and trends',
+    name: t('dashboard.templates.campaignOverview'),
+    description: t('dashboard.templates.campaignOverviewDesc'),
     thumbnail: '/templates/campaign-overview.png',
     category: 'campaigns',
     widgets: [],
     tags: ['campaigns', 'overview', 'metrics'],
     difficulty: 'beginner',
-    estimatedTime: '5 minutes',
+    estimatedTime: t('dashboard.common.fiveMinutes'),
   },
   {
     id: 'lead-analytics',
-    name: 'Lead Analytics',
-    description: 'Track lead generation, conversion rates, and lead quality metrics',
+    name: t('dashboard.templates.leadAnalytics'),
+    description: t('dashboard.templates.leadAnalyticsDesc'),
     thumbnail: '/templates/lead-analytics.png',
     category: 'leads',
     widgets: [],
     tags: ['leads', 'conversion', 'analytics'],
     difficulty: 'intermediate',
-    estimatedTime: '10 minutes',
+    estimatedTime: t('dashboard.common.tenMinutes'),
   },
   {
     id: 'revenue-dashboard',
-    name: 'Revenue Dashboard',
-    description: 'Monitor revenue streams, ROI, and financial performance',
+    name: t('dashboard.templates.revenueDashboard'),
+    description: t('dashboard.templates.revenueDashboardDesc'),
     thumbnail: '/templates/revenue-dashboard.png',
     category: 'revenue',
     widgets: [],
     tags: ['revenue', 'roi', 'financial'],
     difficulty: 'advanced',
-    estimatedTime: '15 minutes',
+    estimatedTime: t('dashboard.common.fifteenMinutes'),
   },
 ];
 
 export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardSelect }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(0);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -265,13 +267,13 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
     mutationFn: (dashboardData: Partial<Dashboard>) => 
       apiClient.dashboards.createDashboard(dashboardData),
     onSuccess: (newDashboard) => {
-      toast.success('Dashboard created successfully');
+      toast.success(t('dashboard.common.dashboardCreatedSuccess'));
       queryClient.invalidateQueries({ queryKey: ['dashboards'] });
       setBuilderOpen(true);
       setEditingDashboard(newDashboard.id);
     },
     onError: (error: any) => {
-      toast.error(`Failed to create dashboard: ${error.message}`);
+      toast.error(t('dashboard.common.dashboardCreateError', { error: error.message }));
     },
   });
 
@@ -280,11 +282,11 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
     mutationFn: (dashboardId: string) => 
       apiClient.dashboards.deleteDashboard(dashboardId),
     onSuccess: () => {
-      toast.success('Dashboard deleted successfully');
+      toast.success(t('dashboard.common.dashboardDeletedSuccess'));
       queryClient.invalidateQueries({ queryKey: ['dashboards'] });
     },
     onError: (error: any) => {
-      toast.error(`Failed to delete dashboard: ${error.message}`);
+      toast.error(t('dashboard.common.dashboardDeleteError', { error: error.message }));
     },
   });
 
@@ -296,7 +298,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
       queryClient.invalidateQueries({ queryKey: ['dashboards'] });
     },
     onError: (error: any) => {
-      toast.error(`Failed to update favorite: ${error.message}`);
+      toast.error(t('dashboard.common.favoriteUpdateError', { error: error.message }));
     },
   });
 
@@ -306,7 +308,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
 
   const handleCreateDashboard = (template?: DashboardTemplate) => {
     const dashboardData: Partial<Dashboard> = {
-      name: template ? `${template.name} Copy` : 'New Dashboard',
+      name: template ? t('dashboard.common.templateCopy', { name: template.name }) : t('dashboard.common.newDashboard'),
       description: template?.description || '',
       widgets: template?.widgets || [],
       layout: { columns: 12, rows: 8 },
@@ -360,7 +362,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
         const duplicateData = {
           ...dashboard,
           id: undefined,
-          name: `${dashboard.name} Copy`,
+          name: t('dashboard.common.dashboardCopy', { name: dashboard.name }),
           metadata: {
             ...dashboard.metadata,
             createdAt: new Date().toISOString(),
@@ -373,7 +375,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
         break;
       
       case 'delete':
-        if (window.confirm('Are you sure you want to delete this dashboard?')) {
+        if (window.confirm(t('dashboard.common.confirmDeleteDashboard'))) {
           deleteDashboardMutation.mutate(dashboard.id);
         }
         break;
@@ -733,13 +735,13 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
           />
           
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Category</InputLabel>
+            <InputLabel>{t('dashboard.customDashboards.category')}</InputLabel>
             <Select
               value={selectedCategory}
-              label="Category"
+              label={t('dashboard.customDashboards.category')}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
-              {DASHBOARD_CATEGORIES.map((category) => (
+              {getDashboardCategories(t).map((category) => (
                 <MenuItem key={category.value} value={category.value}>
                   {category.label}
                 </MenuItem>
@@ -748,13 +750,13 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
           </FormControl>
           
           <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Sort By</InputLabel>
+            <InputLabel>{t('dashboard.customDashboards.sortBy')}</InputLabel>
             <Select
               value={sortBy}
-              label="Sort By"
+              label={t('dashboard.customDashboards.sortBy')}
               onChange={(e) => setSortBy(e.target.value)}
             >
-              {SORT_OPTIONS.map((option) => (
+              {getSortOptions(t).map((option) => (
                 <MenuItem key={option.value} value={option.value}>
                   {option.label}
                 </MenuItem>
@@ -764,7 +766,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
           
           <Divider orientation="vertical" flexItem />
           
-          <Tooltip title={viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View'}>
+          <Tooltip title={viewMode === 'grid' ? t('dashboard.customDashboards.switchToListView') : t('dashboard.customDashboards.switchToGridView')}>
             <IconButton
               onClick={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
             >
@@ -777,10 +779,10 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
       {/* Content */}
       <Box sx={{ flexGrow: 1, overflow: 'auto', px: 3 }}>
         <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: 3 }}>
-          <Tab label="My Dashboards" />
-          <Tab label="Shared with Me" />
-          <Tab label="Public Dashboards" />
-          <Tab label="Favorites" />
+          <Tab label={t('dashboard.customDashboards.myDashboards')} />
+          <Tab label={t('dashboard.customDashboards.sharedWithMe')} />
+          <Tab label={t('dashboard.customDashboards.publicDashboards')} />
+          <Tab label={t('dashboard.customDashboards.favorites')} />
         </Tabs>
 
         <TabPanel value={activeTab} index={0}>
@@ -812,17 +814,17 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
             >
               <DashboardIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
               <Typography variant="h5" gutterBottom>
-                No Dashboards Found
+                {t('dashboard.customDashboards.noDashboardsFound')}
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                {searchQuery ? 'Try adjusting your search criteria' : 'Create your first dashboard to get started'}
+                {searchQuery ? t('dashboard.customDashboards.tryAdjustingSearch') : t('dashboard.customDashboards.createFirstDashboard')}
               </Typography>
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={() => handleCreateDashboard()}
               >
-                Create Dashboard
+                {t('dashboard.customDashboards.createDashboard')}
               </Button>
             </Box>
           ) : (
@@ -838,13 +840,13 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
 
         <TabPanel value={activeTab} index={1}>
           <Alert severity="info" sx={{ mb: 3 }}>
-            Shared dashboards feature coming soon...
+            {t('dashboard.customDashboards.sharedDashboardsComingSoon')}
           </Alert>
         </TabPanel>
 
         <TabPanel value={activeTab} index={2}>
           <Alert severity="info" sx={{ mb: 3 }}>
-            Public dashboards feature coming soon...
+            {t('dashboard.customDashboards.publicDashboardsComingSoon')}
           </Alert>
         </TabPanel>
 
@@ -870,22 +872,22 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
         <MenuList>
           <ListItemButton onClick={() => menuDashboard && handleDashboardAction('view', menuDashboard)}>
             <ListItemIcon><ViewIcon /></ListItemIcon>
-            <ListItemText>View Dashboard</ListItemText>
+            <ListItemText>{t('dashboard.customDashboards.viewDashboard')}</ListItemText>
           </ListItemButton>
           
           <ListItemButton onClick={() => menuDashboard && handleDashboardAction('edit', menuDashboard)}>
             <ListItemIcon><EditIcon /></ListItemIcon>
-            <ListItemText>Edit Dashboard</ListItemText>
+            <ListItemText>{t('dashboard.customDashboards.editDashboard')}</ListItemText>
           </ListItemButton>
           
           <ListItemButton onClick={() => menuDashboard && handleDashboardAction('duplicate', menuDashboard)}>
             <ListItemIcon><CopyIcon /></ListItemIcon>
-            <ListItemText>Duplicate</ListItemText>
+            <ListItemText>{t('dashboard.customDashboards.duplicate')}</ListItemText>
           </ListItemButton>
           
           <ListItemButton onClick={() => menuDashboard && handleDashboardAction('share', menuDashboard)}>
             <ListItemIcon><ShareIcon /></ListItemIcon>
-            <ListItemText>Share</ListItemText>
+            <ListItemText>{t('dashboard.customDashboards.share')}</ListItemText>
           </ListItemButton>
           
           <Divider />
@@ -895,7 +897,7 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
             sx={{ color: 'error.main' }}
           >
             <ListItemIcon><DeleteIcon sx={{ color: 'error.main' }} /></ListItemIcon>
-            <ListItemText>Delete</ListItemText>
+            <ListItemText>{t('dashboard.customDashboards.delete')}</ListItemText>
           </ListItemButton>
         </MenuList>
       </Menu>
@@ -907,10 +909,10 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
         maxWidth="md"
         fullWidth
       >
-        <DialogTitle>Choose a Dashboard Template</DialogTitle>
+        <DialogTitle>{t('dashboard.customDashboards.chooseDashboardTemplate')}</DialogTitle>
         <DialogContent>
           <Grid container spacing={3} sx={{ mt: 1 }}>
-            {DASHBOARD_TEMPLATES.map((template) => (
+            {getDashboardTemplates(t).map((template) => (
               <Grid item xs={12} sm={6} md={4} key={template.id}>
                 {renderTemplateCard(template)}
               </Grid>
@@ -918,9 +920,11 @@ export const CustomDashboards: React.FC<CustomDashboardsProps> = ({ onDashboardS
           </Grid>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setTemplateDialogOpen(false)}>Cancel</Button>
+          <Button onClick={() => setTemplateDialogOpen(false)}>
+            {t('dashboard.customDashboards.cancel')}
+          </Button>
           <Button variant="contained" onClick={() => handleCreateDashboard()}>
-            Start from Scratch
+            {t('dashboard.customDashboards.startFromScratch')}
           </Button>
         </DialogActions>
       </Dialog>

@@ -29,7 +29,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
-import { useThemeMode } from '../../hooks/useTheme';
+import { useThemeContext } from '../../contexts/ThemeContext';
 import { UserRoleType } from '../../types/auth';
 import Sidebar from './Sidebar';
 import NotificationCenter from '../common/NotificationCenter';
@@ -48,7 +48,7 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { user, logout } = useAuthStore();
-  const { mode, toggleMode } = useThemeMode();
+  const { mode, toggleMode } = useThemeContext();
   const navigate = useNavigate();
 
   const handleDrawerToggle = () => {

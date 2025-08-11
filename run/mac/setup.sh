@@ -213,7 +213,7 @@ TEST_PID=$!
 sleep 3
 
 # Check if backend started
-if lsof -Pi :5000 -sTCP:LISTEN -t >/dev/null ; then
+if lsof -Pi :3000 -sTCP:LISTEN -t >/dev/null ; then
     echo -e "${GREEN}[SUCCESS] Backend test startup successful${NC}"
     # Kill the test process
     kill $TEST_PID 2>/dev/null
@@ -250,8 +250,8 @@ echo -e "${BLUE}  cd \"$RUN_DIR/mac\"${NC}"
 echo -e "${BLUE}  ./start-adsellers.sh${NC}"
 echo ""
 echo -e "${CYAN}[ACCESS] Once started, access your platform at:${NC}"
-echo -e "${CYAN}  - Frontend: http://localhost:3000${NC}"
-echo -e "${CYAN}  - Backend:  http://localhost:5000${NC}"
+echo -e "${CYAN}  - Backend:  http://localhost:3000${NC}"
+echo -e "${CYAN}  - Frontend: http://localhost:5173${NC}"
 echo ""
 echo -e "${CYAN}[DOCS] For more information, see:${NC}"
 echo -e "${CYAN}  - $RUN_DIR/README.md${NC}"

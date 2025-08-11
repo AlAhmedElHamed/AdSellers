@@ -20,8 +20,8 @@ services:
       - VITE_APP_VERSION=${VITE_APP_VERSION:-1.0.0}
       
       # API Configuration
-      - VITE_API_URL=${VITE_API_URL:-http://backend:5000}
-      - BACKEND_URL=${BACKEND_URL:-http://backend:5000}
+      - VITE_API_URL=${VITE_API_URL:-http://backend:3000}
+      - BACKEND_URL=${BACKEND_URL:-http://backend:3000}
       
       # Database
       - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
@@ -66,10 +66,10 @@ services:
       dockerfile: Dockerfile
     container_name: adsellers-backend
     ports:
-      - "${BACKEND_PORT:-5000}:5000"
+      - "${BACKEND_PORT:-3000}:3000"
     environment:
       - NODE_ENV=${NODE_ENV:-production}
-      - PORT=5000
+      - PORT=3000
       - DATABASE_URL=${DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379}
@@ -94,7 +94,7 @@ services:
       - redis
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
       interval: 30s
       timeout: 10s
       retries: 3

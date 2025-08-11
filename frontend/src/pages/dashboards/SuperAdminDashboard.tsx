@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -33,6 +33,7 @@ import {
   Refresh,
 } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import StatsCard from '../../components/common/StatsCard';
 import DataTable from '../../components/common/DataTable';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -74,10 +75,16 @@ interface RecentActivity {
 }
 
 const SuperAdminDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [currentTab, setCurrentTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  // Memoize search handler to prevent infinite re-renders
+  const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
 
   // Fetch dashboard stats
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
@@ -153,9 +160,9 @@ const SuperAdminDashboard: React.FC = () => {
 
   const getStatusChip = (status: string) => {
     const config = {
-      success: { color: 'success' as const, label: 'Success' },
-      pending: { color: 'warning' as const, label: 'Pending' },
-      failed: { color: 'error' as const, label: 'Failed' },
+      success: { color: 'success' as const, label: t('dashboard.common.success') },
+      pending: { color: 'warning' as const, label: t('dashboard.common.pending') },
+      failed: { color: 'error' as const, label: t('dashboard.common.failed') },
     };
     const { color, label } = config[status as keyof typeof config] || config.pending;
     return <Chip size="small" color={color} label={label} />;
@@ -164,7 +171,7 @@ const SuperAdminDashboard: React.FC = () => {
   const activityColumns = [
     {
       id: 'type',
-      label: 'Type',
+      label: t('dashboard.superAdmin.type'),
       render: (row: RecentActivity) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {getActivityIcon(row.type)}
@@ -176,14 +183,14 @@ const SuperAdminDashboard: React.FC = () => {
     },
     {
       id: 'description',
-      label: 'Description',
+      label: t('dashboard.superAdmin.description'),
       render: (row: RecentActivity) => (
         <Typography variant="body2">{row.description}</Typography>
       ),
     },
     {
       id: 'user',
-      label: 'User',
+      label: t('dashboard.superAdmin.user'),
       render: (row: RecentActivity) => (
         <Typography variant="body2" fontWeight="medium">
           {row.user}
@@ -192,12 +199,12 @@ const SuperAdminDashboard: React.FC = () => {
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.superAdmin.status'),
       render: (row: RecentActivity) => getStatusChip(row.status),
     },
     {
       id: 'timestamp',
-      label: 'Time',
+      label: t('dashboard.superAdmin.time'),
       render: (row: RecentActivity) => (
         <Typography variant="body2" color="text.secondary">
           {new Date(row.timestamp).toLocaleString()}
@@ -207,7 +214,7 @@ const SuperAdminDashboard: React.FC = () => {
   ];
 
   if (statsLoading) {
-    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+    return <LoadingSpinner variant="circular" size="large" message={t('dashboard.common.loadingDashboard')} />;
   }
 
   return (
@@ -216,10 +223,10 @@ const SuperAdminDashboard: React.FC = () => {
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" gutterBottom>
-            Super Admin Dashboard
+            {t('dashboard.superAdmin.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Welcome back, {user?.name}. Here's what's happening with your platform.
+            {t('dashboard.superAdmin.welcome', { name: user?.name })}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -228,7 +235,7 @@ const SuperAdminDashboard: React.FC = () => {
             startIcon={<Refresh />}
             onClick={() => refetchStats()}
           >
-            Refresh
+            {t('dashboard.superAdmin.refresh')}
           </Button>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />
@@ -239,13 +246,13 @@ const SuperAdminDashboard: React.FC = () => {
             onClose={handleMenuClose}
           >
             <MenuItem onClick={handleMenuClose}>
-              <Settings sx={{ mr: 1 }} /> System Settings
+              <Settings sx={{ mr: 1 }} /> {t('dashboard.superAdmin.systemSettings')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Security sx={{ mr: 1 }} /> Security Center
+              <Security sx={{ mr: 1 }} /> {t('dashboard.superAdmin.securityCenter')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Analytics sx={{ mr: 1 }} /> Advanced Analytics
+              <Analytics sx={{ mr: 1 }} /> {t('dashboard.superAdmin.advancedAnalytics')}
             </MenuItem>
           </Menu>
         </Box>
@@ -264,7 +271,7 @@ const SuperAdminDashboard: React.FC = () => {
                 sx={{ mb: 1 }}
                 action={
                   <Button size="small" color="inherit">
-                    Resolve
+                    {t('dashboard.superAdmin.resolve')}
                   </Button>
                 }
               >
@@ -279,48 +286,48 @@ const SuperAdminDashboard: React.FC = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Users"
+            title={t('dashboard.superAdmin.totalUsers')}
             value={stats?.totalUsers || 0}
             icon={<People />}
             trend={{
               value: stats?.trends.users || 0,
-              label: 'vs last month',
+              label: t('dashboard.superAdmin.vsLastMonth'),
             }}
             color="primary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Active Agencies"
+            title={t('dashboard.superAdmin.activeAgencies')}
             value={stats?.totalAgencies || 0}
             icon={<Business />}
             trend={{
               value: stats?.trends.agencies || 0,
-              label: 'vs last month',
+              label: t('dashboard.superAdmin.vsLastMonth'),
             }}
             color="secondary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Campaigns"
+            title={t('dashboard.superAdmin.totalCampaigns')}
             value={stats?.totalCampaigns || 0}
             icon={<Campaign />}
             trend={{
               value: stats?.trends.campaigns || 0,
-              label: 'vs last month',
+              label: t('dashboard.superAdmin.vsLastMonth'),
             }}
             color="info"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Revenue"
+            title={t('dashboard.superAdmin.totalRevenue')}
             value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
             icon={<TrendingUp />}
             trend={{
               value: stats?.trends.revenue || 0,
-              label: 'vs last month',
+              label: t('dashboard.superAdmin.vsLastMonth'),
             }}
             color="success"
             variant="gradient"
@@ -335,7 +342,7 @@ const SuperAdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <CheckCircle color={getSystemHealthColor(stats?.systemHealth || 'healthy')} />
-                <Typography variant="h6">System Health</Typography>
+                <Typography variant="h6">{t('dashboard.superAdmin.systemHealth')}</Typography>
               </Box>
               <Chip
                 label={stats?.systemHealth?.toUpperCase() || 'UNKNOWN'}
@@ -343,7 +350,7 @@ const SuperAdminDashboard: React.FC = () => {
                 variant="filled"
               />
               <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                All systems operational. Last check: {new Date().toLocaleTimeString()}
+                {t('dashboard.superAdmin.allSystemsOperational', { time: new Date().toLocaleTimeString() })}
               </Typography>
             </CardContent>
           </Card>
@@ -353,13 +360,13 @@ const SuperAdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <People color="primary" />
-                <Typography variant="h6">Active Users</Typography>
+                <Typography variant="h6">{t('dashboard.superAdmin.activeUsers')}</Typography>
               </Box>
               <Typography variant="h4" color="primary">
                 {stats?.activeUsers || 0}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Users online in the last 24 hours
+                {t('dashboard.superAdmin.usersOnlineLastDay')}
               </Typography>
             </CardContent>
           </Card>
@@ -369,13 +376,13 @@ const SuperAdminDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <Warning color="warning" />
-                <Typography variant="h6">Alerts</Typography>
+                <Typography variant="h6">{t('dashboard.superAdmin.alerts')}</Typography>
               </Box>
               <Typography variant="h4" color="warning.main">
                 {alerts?.filter(alert => !alert.resolved).length || 0}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Unresolved system alerts
+                {t('dashboard.superAdmin.unresolvedSystemAlerts')}
               </Typography>
             </CardContent>
           </Card>
@@ -386,10 +393,10 @@ const SuperAdminDashboard: React.FC = () => {
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentTab} onChange={handleTabChange}>
-            <Tab label="Recent Activity" />
-            <Tab label="User Management" />
-            <Tab label="System Logs" />
-            <Tab label="Analytics" />
+            <Tab label={t('dashboard.superAdmin.recentActivity')} />
+            <Tab label={t('dashboard.superAdmin.userManagement')} />
+            <Tab label={t('dashboard.superAdmin.systemLogs')} />
+            <Tab label={t('dashboard.superAdmin.analytics')} />
           </Tabs>
         </Box>
 
@@ -397,11 +404,11 @@ const SuperAdminDashboard: React.FC = () => {
           {currentTab === 0 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Recent Activity</Typography>
+                <Typography variant="h6">{t('dashboard.superAdmin.recentActivity')}</Typography>
                 <SearchBar
                   value={searchQuery}
-                  onSearch={setSearchQuery}
-                  placeholder="Search activities..."
+                  onSearch={handleSearch}
+                  placeholder={t('dashboard.header.search')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -409,7 +416,7 @@ const SuperAdminDashboard: React.FC = () => {
               </Box>
               <DataTable
                 data={activities || []}
-                columns={activityColumns}
+                columns={activityColumns as Column<RecentActivity>[]}
                 loading={activitiesLoading}
                 pagination={{
                   page: 0,
@@ -425,13 +432,13 @@ const SuperAdminDashboard: React.FC = () => {
           {currentTab === 1 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">User Management</Typography>
+                <Typography variant="h6">{t('dashboard.superAdmin.userManagement')}</Typography>
                 <Button variant="contained" startIcon={<Add />}>
-                  Add User
+                  {t('dashboard.common.createNew')}
                 </Button>
               </Box>
               <Typography variant="body2" color="text.secondary">
-                User management interface will be implemented here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}
@@ -439,10 +446,10 @@ const SuperAdminDashboard: React.FC = () => {
           {currentTab === 2 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                System Logs
+                {t('dashboard.superAdmin.systemLogs')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                System logs and audit trail will be displayed here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}
@@ -450,10 +457,10 @@ const SuperAdminDashboard: React.FC = () => {
           {currentTab === 3 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Advanced Analytics
+                {t('dashboard.superAdmin.advancedAnalytics')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Detailed analytics and reporting will be available here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}

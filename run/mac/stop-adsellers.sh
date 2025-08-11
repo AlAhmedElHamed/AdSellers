@@ -36,14 +36,14 @@ echo "=========================================" >> "$SHUTDOWN_LOG"
 echo -e "${CYAN}[INFO] Checking for running AdSellers processes...${NC}"
 echo "Checking for running processes at $(date)" >> "$SHUTDOWN_LOG"
 
-# Find and kill processes on port 5000 (backend)
-echo -e "${CYAN}[INFO] Stopping backend server (port 5000)...${NC}"
-BACKEND_PIDS=$(lsof -ti:5000)
+# Find and kill processes on port 3000 (backend)
+echo -e "${CYAN}[INFO] Stopping backend server (port 3000)...${NC}"
+BACKEND_PIDS=$(lsof -ti:3000)
 if [ ! -z "$BACKEND_PIDS" ]; then
     echo "$BACKEND_PIDS" | xargs kill -TERM
     sleep 2
     # Force kill if still running
-    BACKEND_PIDS=$(lsof -ti:5000)
+    BACKEND_PIDS=$(lsof -ti:3000)
     if [ ! -z "$BACKEND_PIDS" ]; then
         echo "$BACKEND_PIDS" | xargs kill -KILL
         echo -e "${YELLOW}[WARNING] Backend server force-killed${NC}"
@@ -53,18 +53,18 @@ if [ ! -z "$BACKEND_PIDS" ]; then
         echo "Backend server stopped gracefully at $(date)" >> "$SHUTDOWN_LOG"
     fi
 else
-    echo -e "${BLUE}[INFO] No backend server found on port 5000${NC}"
-    echo "No backend server found on port 5000" >> "$SHUTDOWN_LOG"
+    echo -e "${BLUE}[INFO] No backend server found on port 3000${NC}"
+    echo "No backend server found on port 3000" >> "$SHUTDOWN_LOG"
 fi
 
-# Find and kill processes on port 3000 (frontend)
-echo -e "${CYAN}[INFO] Stopping frontend server (port 3000)...${NC}"
-FRONTEND_PIDS=$(lsof -ti:3000)
+# Find and kill processes on port 5173 (frontend)
+echo -e "${CYAN}[INFO] Stopping frontend server (port 5173)...${NC}"
+FRONTEND_PIDS=$(lsof -ti:5173)
 if [ ! -z "$FRONTEND_PIDS" ]; then
     echo "$FRONTEND_PIDS" | xargs kill -TERM
     sleep 2
     # Force kill if still running
-    FRONTEND_PIDS=$(lsof -ti:3000)
+    FRONTEND_PIDS=$(lsof -ti:5173)
     if [ ! -z "$FRONTEND_PIDS" ]; then
         echo "$FRONTEND_PIDS" | xargs kill -KILL
         echo -e "${YELLOW}[WARNING] Frontend server force-killed${NC}"
@@ -74,8 +74,8 @@ if [ ! -z "$FRONTEND_PIDS" ]; then
         echo "Frontend server stopped gracefully at $(date)" >> "$SHUTDOWN_LOG"
     fi
 else
-    echo -e "${BLUE}[INFO] No frontend server found on port 3000${NC}"
-    echo "No frontend server found on port 3000" >> "$SHUTDOWN_LOG"
+    echo -e "${BLUE}[INFO] No frontend server found on port 5173${NC}"
+    echo "No frontend server found on port 5173" >> "$SHUTDOWN_LOG"
 fi
 
 # Also kill any node processes that might be related to AdSellers
@@ -93,20 +93,20 @@ echo ""
 echo -e "${CYAN}[INFO] Verifying shutdown...${NC}"
 sleep 2
 
-if lsof -Pi :5000 -sTCP:LISTEN -t >/dev/null ; then
-    echo -e "${YELLOW}[WARNING] Port 5000 may still be in use${NC}"
-    echo "WARNING: Port 5000 still in use at $(date)" >> "$SHUTDOWN_LOG"
-else
-    echo -e "${GREEN}[SUCCESS] ✓ Port 5000 is now free${NC}"
-    echo "Port 5000 freed at $(date)" >> "$SHUTDOWN_LOG"
-fi
-
 if lsof -Pi :3000 -sTCP:LISTEN -t >/dev/null ; then
     echo -e "${YELLOW}[WARNING] Port 3000 may still be in use${NC}"
     echo "WARNING: Port 3000 still in use at $(date)" >> "$SHUTDOWN_LOG"
 else
     echo -e "${GREEN}[SUCCESS] ✓ Port 3000 is now free${NC}"
     echo "Port 3000 freed at $(date)" >> "$SHUTDOWN_LOG"
+fi
+
+if lsof -Pi :5173 -sTCP:LISTEN -t >/dev/null ; then
+    echo -e "${YELLOW}[WARNING] Port 5173 may still be in use${NC}"
+    echo "WARNING: Port 5173 still in use at $(date)" >> "$SHUTDOWN_LOG"
+else
+    echo -e "${GREEN}[SUCCESS] ✓ Port 5173 is now free${NC}"
+    echo "Port 5173 freed at $(date)" >> "$SHUTDOWN_LOG"
 fi
 
 echo ""

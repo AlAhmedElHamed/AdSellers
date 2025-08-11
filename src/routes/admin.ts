@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express'
-import { authenticate } from '../middleware/auth'
+import { authenticate, authorize } from '../middleware/auth'
 import { asyncHandler } from '../middleware/errorHandler'
 import AdminService from '../services/AdminService'
 import { logger } from '../utils/logger'
@@ -8,6 +8,9 @@ const router = Router()
 
 // Apply authentication middleware to all admin routes
 router.use(authenticate)
+
+// Apply role-based authorization to allow admin, super_admin, and tech_support access
+router.use(authorize('admin', 'super_admin', 'tech_support'))
 
 interface AuthenticatedRequest extends Request {
   user?: {

@@ -54,6 +54,13 @@ router.post('/register', asyncHandler(async (req: Request, res: Response) => {
         },
         message: result.message
       });
+    } else if (result.requiresTwoFactor) {
+      res.status(statusCode).json({
+        success: false,
+        requiresTwoFactor: true,
+        tempToken: result.tempToken,
+        message: result.message || '2FA verification required'
+      });
     } else {
       res.status(statusCode).json({
         success: false,

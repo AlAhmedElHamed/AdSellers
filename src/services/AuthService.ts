@@ -10,6 +10,7 @@ const prisma = new PrismaClient();
 export interface LoginRequest {
   email: string;
   password: string;
+  twoFactorCode?: string;
 }
 
 export interface RegisterRequest {
@@ -26,6 +27,8 @@ export interface AuthResponse {
   refreshToken?: string;
   message?: string;
   error?: string;
+  requiresTwoFactor?: boolean;
+  tempToken?: string;
 }
 
 export interface TokenPayload {
@@ -42,7 +45,7 @@ class AuthService {
    */
   static async login(loginData: LoginRequest): Promise<AuthResponse> {
     try {
-      const { email, password } = loginData;
+      const { email, password, twoFactorCode } = loginData;
       
       logger.info('Attempting login for email:', email);
       
@@ -55,7 +58,9 @@ class AuthService {
           password: true,
           name: true,
           status: true,
-          emailVerified: true
+          emailVerified: true,
+          twoFactorEnabled: true,
+          twoFactorSecret: true
         }
       });
       
@@ -87,6 +92,43 @@ class AuthService {
           error: AuthErrorCodes.INVALID_CREDENTIALS,
           message: 'Invalid email or password'
         };
+      }
+      
+      // Check if 2FA is enabled and handle verification
+      if (user.twoFactorEnabled) {
+        if (!twoFactorCode) {
+          // First step: password verified, but 2FA required
+          logger.info('2FA required for user', { userId: user.id });
+          
+          // Generate a temporary token for 2FA verification
+          const tempToken = jwt.sign(
+            { userId: user.id, step: '2fa_pending' },
+            config.jwt.secret,
+            { expiresIn: '10m' } // 10 minutes to complete 2FA
+          );
+          
+          return {
+            success: false,
+            requiresTwoFactor: true,
+            tempToken,
+            message: 'Two-factor authentication required'
+          };
+        } else {
+          // Second step: verify 2FA code
+          const { TwoFactorService } = await import('./TwoFactorService');
+          const is2FAValid = await TwoFactorService.verify2FAToken(user.id, twoFactorCode);
+          
+          if (!is2FAValid) {
+            logger.warn('Login failed: Invalid 2FA code', { userId: user.id });
+            return {
+              success: false,
+              error: AuthErrorCodes.INVALID_CREDENTIALS,
+              message: 'Invalid 2FA code'
+            };
+          }
+          
+          logger.info('2FA verification successful', { userId: user.id });
+        }
       }
       
       // Get user role from UserRole table

@@ -11,11 +11,7 @@ export const useThemeMode = () => {
       return savedMode;
     }
     
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    
+    // Default to light mode for now to test switching
     return 'light';
   });
 

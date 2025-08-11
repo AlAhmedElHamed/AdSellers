@@ -1,56 +1,199 @@
-# React + TypeScript + Vite
+<div align="center">
+  <h1>AdSellers Platform</h1>
+  <p>Advanced Digital Advertising Management System with Multi-User Support</p>
+  
+  [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+  [![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+  [![Node.js](https://img.shields.io/badge/Node.js-43853D?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+  [![Prisma](https://img.shields.io/badge/Prisma-3982CE?style=flat-square&logo=Prisma&logoColor=white)](https://www.prisma.io/)
+  [![MUI](https://img.shields.io/badge/Material--UI-0081CB?style=flat-square&logo=mui&logoColor=white)](https://mui.com/)
+  [![i18n](https://img.shields.io/badge/i18n-EF2D5E?style=flat-square&logo=i18next&logoColor=white)](https://www.i18next.com/)
+  [![Vite](https://img.shields.io/badge/Vite-B73BFE?style=flat-square&logo=vite&logoColor=FFD62E)](https://vitejs.dev/)
+</div>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 🌟 Overview
 
-Currently, two official plugins are available:
+AdSellers is a comprehensive digital advertising platform designed to streamline ad campaign management across multiple channels. The platform supports various user roles including Super Admin, Admin, Media Buyer, Agency, and Tech Support, each with tailored dashboards and functionalities.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 🌍 Key Features
 
-## Expanding the ESLint configuration
+- **Multi-User Role System** with granular permissions
+- **Bilingual Support** (English & Arabic) with RTL layout support
+- **Real-time Analytics** with interactive dashboards
+- **Campaign Management** for multiple advertising channels
+- **AI-Powered Insights** for campaign optimization
+- **Comprehensive Reporting** with export capabilities
+- **Responsive Design** for all device sizes
+- **Secure Authentication** with JWT and OAuth2 support
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🚀 Tech Stack
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+### Frontend
+- **Framework**: React 18 with TypeScript
+- **State Management**: React Query, Zustand
+- **UI Library**: Material-UI (MUI) with custom theming
+- **Internationalization**: i18next with RTL support
+- **Build Tool**: Vite
+- **Charts**: MUI X Charts
+- **Forms**: React Hook Form with Yup validation
+- **Routing**: React Router v6
+- **Testing**: Vitest, React Testing Library
+
+### Backend
+- **Runtime**: Node.js with Express
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: JWT, Passport.js (Google, Facebook, Twitter, LinkedIn)
+- **API**: RESTful API design
+- **Real-time**: Socket.IO for live updates
+- **Background Jobs**: Bull for task queue management
+- **File Uploads**: Multer with cloud storage support
+- **Caching**: Redis for session and rate limiting
+
+## 🛠️ Prerequisites
+
+- Node.js 18+
+- PostgreSQL 14+
+- Redis (for caching and sessions)
+- pnpm (recommended) or npm
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/alahmedelhamed/adsellers.git
+cd adsellers
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Install Dependencies
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+# Install root dependencies
+pnpm install
 
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
+# Install frontend dependencies
+cd frontend
+pnpm install
+cd ..
+```
+
+### 3. Environment Setup
+
+1. Copy the example environment files:
+   ```bash
+   cp .env.example .env
+   cp frontend/.env.example frontend/.env.local
+   ```
+
+2. Update the environment variables in both files with your configuration.
+
+### 4. Database Setup
+
+1. Create a PostgreSQL database
+2. Run database migrations:
+   ```bash
+   npx prisma migrate dev
+   ```
+3. Seed initial data (optional):
+   ```bash
+   npx prisma db seed
+   ```
+
+### 5. Start Development Servers
+
+In separate terminal windows:
+
+```bash
+# Start backend server
+pnpm dev
+
+# Start frontend development server
+cd frontend
+pnpm dev
+```
+
+Or use the combined command:
+```bash
+pnpm dev:full
+```
+
+## 🌍 Internationalization (i18n)
+
+The platform supports both English (LTR) and Arabic (RTL) languages. The translation files are located in `frontend/src/i18n/locales/`.
+
+### Available Scripts
+
+- `extract-translations.js`: Extracts translation keys from source code
+- `translate-missing-arabic.js`: Updates Arabic translations
+
+## 🧪 Testing
+
+Run the test suite with:
+
+```bash
+# Run all tests
+pnpm test
+
+# Run tests in watch mode
+pnpm test:watch
+
+# Generate test coverage report
+pnpm test:coverage
+```
+
+## 🛡️ Security
+
+- Rate limiting on authentication endpoints
+- Helmet for HTTP security headers
+- CSRF protection
+- Input validation and sanitization
+- Secure session management
+- Password hashing with bcrypt
+
+## 📦 Deployment
+
+### Production Build
+
+```bash
+# Build frontend
+cd frontend
+pnpm build
+
+# Build backend
+cd ..
+pnpm build
+
+# Start production server
+pnpm start
+```
+
+### Docker
+
+```bash
+docker-compose up --build
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 📧 Contact
+
+For support or questions, please contact [your-email@example.com](mailto:your-email@example.com).
+
+---
+
+<div align="center">
+  Made with ❤️ by the AdSellers Team
+</div>
     },
   },
 })

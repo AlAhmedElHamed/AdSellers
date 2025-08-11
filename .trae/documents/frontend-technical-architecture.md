@@ -66,6 +66,12 @@ graph TD
 
 * **Charts**: Recharts + MUI X Charts
 
+* **Internationalization**: react-i18next + i18next-browser-languagedetector
+
+* **Languages**: English (LTR) + Arabic (RTL) with Google Cairo font
+
+* **RTL Support**: MUI RTL theme + CSS-in-JS with stylis-plugin-rtl
+
 * **Testing**: Vitest + React Testing Library
 
 * **Build Tool**: Vite with TypeScript
@@ -434,9 +440,139 @@ export const queryKeys = {
 } as const;
 ```
 
-## 7. Security and Performance Considerations
+## 7. Internationalization Architecture
 
-### 7.1 Security Implementation
+### 7.1 i18n Configuration
+
+```typescript
+// src/locales/index.ts
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+import enTranslations from './en.json';
+import arTranslations from './ar.json';
+
+i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources: {
+      en: { translation: enTranslations },
+      ar: { translation: arTranslations }
+    },
+    fallbackLng: 'en',
+    detection: {
+      order: ['localStorage', 'navigator', 'htmlTag'],
+      caches: ['localStorage']
+    },
+    interpolation: {
+      escapeValue: false
+    }
+  });
+```
+
+### 7.2 RTL Theme Configuration
+
+```typescript
+// src/theme/rtl.ts
+import { createTheme } from '@mui/material/styles';
+import rtlPlugin from 'stylis-plugin-rtl';
+import createCache from '@emotion/cache';
+
+// RTL Cache for Emotion
+export const rtlCache = createCache({
+  key: 'muirtl',
+  stylisPlugins: [rtlPlugin]
+});
+
+// RTL Theme
+export const createRTLTheme = (mode: 'light' | 'dark') => createTheme({
+  direction: 'rtl',
+  palette: {
+    mode,
+    // ... theme palette configuration
+  },
+  typography: {
+    fontFamily: '"Cairo", "Roboto", "Helvetica", "Arial", sans-serif'
+  }
+});
+```
+
+### 7.3 Translation Structure
+
+```typescript
+// Translation namespace organization
+interface TranslationStructure {
+  auth: {
+    login: { title: string; subtitle: string; /* ... */ };
+    register: { title: string; subtitle: string; /* ... */ };
+    forgotPassword: { /* ... */ };
+    resetPassword: { /* ... */ };
+    twoFactor: { /* ... */ };
+  };
+  dashboard: {
+    superAdmin: { /* ... */ };
+    admin: { /* ... */ };
+    agency: { /* ... */ };
+    mediaBuyer: { /* ... */ };
+    techSupport: { /* ... */ };
+    common: { /* ... */ };
+  };
+  common: {
+    buttons: { /* ... */ };
+    labels: { /* ... */ };
+    messages: { /* ... */ };
+    navigation: { /* ... */ };
+  };
+  theme: {
+    light: string;
+    dark: string;
+  };
+  language: {
+    english: string;
+    arabic: string;
+  };
+}
+```
+
+### 7.4 Language Switcher Integration
+
+```typescript
+// src/components/LanguageSwitcher.tsx
+export const LanguageSwitcher = () => {
+  const { i18n } = useTranslation();
+  const theme = useTheme();
+  
+  const handleLanguageChange = (language: string) => {
+    i18n.changeLanguage(language);
+    document.dir = language === 'ar' ? 'rtl' : 'ltr';
+    // Trigger theme re-render for RTL support
+  };
+  
+  return (
+    <ToggleButtonGroup
+      value={i18n.language}
+      exclusive
+      onChange={(_, value) => value && handleLanguageChange(value)}
+    >
+      <ToggleButton value="en">English</ToggleButton>
+      <ToggleButton value="ar">العربية</ToggleButton>
+    </ToggleButtonGroup>
+  );
+};
+```
+
+### 7.5 RTL Layout Support
+
+* **Automatic Direction Detection**: `document.dir` attribute management
+* **CSS-in-JS RTL**: Emotion cache with stylis-plugin-rtl
+* **MUI Component RTL**: Built-in RTL support for all Material-UI components
+* **Icon Positioning**: Automatic icon flipping for RTL layouts
+* **Typography**: Google Cairo font for Arabic text rendering
+
+## 8. Security and Performance Considerations
+
+### 8.1 Security Implementation
 
 * **JWT Token Management**: Secure storage in httpOnly cookies with automatic refresh
 
@@ -448,7 +584,7 @@ export const queryKeys = {
 
 * **CSRF Protection**: CSRF tokens for state-changing operations
 
-### 7.2 Performance Optimization
+### 8.2 Performance Optimization
 
 * **Code Splitting**: Route-based lazy loading with React.lazy()
 
@@ -460,7 +596,7 @@ export const queryKeys = {
 
 * **Network Optimization**: Request deduplication and background refetching
 
-### 7.3 Monitoring and Analytics
+### 8.3 Monitoring and Analytics
 
 * **Error Tracking**: Error boundaries with centralized error reporting
 
@@ -470,9 +606,9 @@ export const queryKeys = {
 
 * **Real-time Updates**: WebSocket connections for live data updates
 
-## 8. Development Workflow
+## 9. Development Workflow
 
-### 8.1 Project Structure
+### 9.1 Project Structure
 
 ```
 frontend/
@@ -497,7 +633,7 @@ frontend/
 └── docs/                # Documentation
 ```
 
-### 8.2 Build and Deployment
+### 9.2 Build and Deployment
 
 * **Development**: `npm run dev` - Vite dev server with HMR
 
@@ -511,7 +647,7 @@ frontend/
 
 * **Type Check**: `npm run type-check` - TypeScript compilation check
 
-### 8.3 Environment Configuration
+### 9.3 Environment Configuration
 
 ```typescript
 // Environment Variables

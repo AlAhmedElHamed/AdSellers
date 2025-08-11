@@ -59,21 +59,21 @@ describe('PerformanceMonitoringService', () => {
 
   describe('Monitoring Control', () => {
     it('should start monitoring', () => {
-      expect(service.isMonitoring()).toBe(false);
+      expect(service.isMonitoringActive()).toBe(false);
       
       service.startMonitoring();
       
-      expect(service.isMonitoring()).toBe(true);
+      expect(service.isMonitoringActive()).toBe(true);
       expect(mockConsoleLog).toHaveBeenCalledWith('🚀 Performance monitoring started');
     });
 
     it('should stop monitoring', () => {
       service.startMonitoring();
-      expect(service.isMonitoring()).toBe(true);
+      expect(service.isMonitoringActive()).toBe(true);
       
       service.stopMonitoring();
       
-      expect(service.isMonitoring()).toBe(false);
+      expect(service.isMonitoringActive()).toBe(false);
       expect(mockConsoleLog).toHaveBeenCalledWith('🛑 Performance monitoring stopped');
     });
 

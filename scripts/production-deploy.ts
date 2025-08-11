@@ -623,13 +623,13 @@ variable "db_password" {
           image: `${process.env.ECR_REGISTRY}/adsellers-backend:${imageTag}`,
           portMappings: [
             {
-              containerPort: 5000,
+              containerPort: 3000,
               protocol: 'tcp'
             }
           ],
           environment: [
             { name: 'NODE_ENV', value: this.config.environment },
-            { name: 'PORT', value: '5000' }
+            { name: 'PORT', value: '3000' }
           ],
           secrets: [
             { name: 'DATABASE_URL', valueFrom: `arn:aws:ssm:${this.config.region}:${process.env.AWS_ACCOUNT_ID}:parameter/adsellers/${this.config.environment}/database-url` },
@@ -644,7 +644,7 @@ variable "db_password" {
             }
           },
           healthCheck: {
-            command: ['CMD-SHELL', 'curl -f http://localhost:5000/health || exit 1'],
+            command: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1'],
             interval: 30,
             timeout: 5,
             retries: 3,

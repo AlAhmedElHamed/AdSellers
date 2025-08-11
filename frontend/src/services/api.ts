@@ -39,12 +39,24 @@ class TokenStorage {
   }
 }
 
-// Request interceptor for auth tokens
+// Request interceptor to add auth token
 apiClient.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
     const token = TokenStorage.getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('API Request with token:', {
+        url: config.url,
+        method: config.method,
+        hasToken: !!token,
+        tokenPreview: token.substring(0, 20) + '...'
+      });
+    } else {
+      console.log('API Request without token:', {
+        url: config.url,
+        method: config.method,
+        hasToken: false
+      });
     }
     return config;
   },

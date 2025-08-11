@@ -23,6 +23,7 @@ import {
   Tooltip,
   Grid,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   Campaign,
   TrendingUp,
@@ -119,6 +120,7 @@ interface Optimization {
 }
 
 const MediaBuyerDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const [currentTab, setCurrentTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -182,10 +184,10 @@ const MediaBuyerDashboard: React.FC = () => {
 
   const getStatusChip = (status: string) => {
     const config = {
-      active: { color: 'success' as const, label: 'Active' },
-      paused: { color: 'warning' as const, label: 'Paused' },
-      completed: { color: 'info' as const, label: 'Completed' },
-      draft: { color: 'default' as const, label: 'Draft' },
+      active: { color: 'success' as const, label: t('dashboard.common.active') },
+      paused: { color: 'warning' as const, label: t('dashboard.common.paused') },
+      completed: { color: 'info' as const, label: t('dashboard.common.completed') },
+      draft: { color: 'default' as const, label: t('dashboard.common.draft') },
     };
     const { color, label } = config[status as keyof typeof config] || config.draft;
     return <Chip size="small" color={color} label={label} />;
@@ -193,10 +195,10 @@ const MediaBuyerDashboard: React.FC = () => {
 
   const getPerformanceChip = (performance: string) => {
     const config = {
-      excellent: { color: 'success' as const, label: 'Excellent' },
-      good: { color: 'info' as const, label: 'Good' },
-      average: { color: 'warning' as const, label: 'Average' },
-      poor: { color: 'error' as const, label: 'Poor' },
+      excellent: { color: 'success' as const, label: t('dashboard.common.excellent') },
+      good: { color: 'info' as const, label: t('dashboard.common.good') },
+      average: { color: 'warning' as const, label: t('dashboard.common.average') },
+      poor: { color: 'error' as const, label: t('dashboard.common.poor') },
     };
     const { color, label } = config[performance as keyof typeof config] || config.average;
     return <Chip size="small" color={color} label={label} />;
@@ -253,7 +255,7 @@ const MediaBuyerDashboard: React.FC = () => {
   const campaignColumns = [
     {
       id: 'campaign',
-      label: 'Campaign',
+      label: t('dashboard.common.campaign'),
       render: (row: Campaign) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {getPlatformIcon(row.platform)}
@@ -270,7 +272,7 @@ const MediaBuyerDashboard: React.FC = () => {
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('dashboard.common.status'),
       render: (row: Campaign) => (
         <Box>
           {getStatusChip(row.status)}
@@ -278,7 +280,7 @@ const MediaBuyerDashboard: React.FC = () => {
             <Chip
               size="small"
               color="error"
-              label={`${row.alerts.length} alerts`}
+              label={`${row.alerts.length} ${t('dashboard.mediaBuyer.alerts')}`}
               sx={{ ml: 0.5 }}
             />
           )}
@@ -287,7 +289,7 @@ const MediaBuyerDashboard: React.FC = () => {
     },
     {
       id: 'budget',
-      label: 'Budget & Spend',
+      label: t('dashboard.mediaBuyer.budgetSpend'),
       render: (row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
@@ -300,14 +302,14 @@ const MediaBuyerDashboard: React.FC = () => {
             color={(row.spent / row.budget) > 0.9 ? 'error' : 'primary'}
           />
           <Typography variant="caption" color="text.secondary">
-            Daily: ${row.dailyBudget.toLocaleString()}
+            {t('dashboard.mediaBuyer.daily')}: ${row.dailyBudget.toLocaleString()}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'performance',
-      label: 'Performance',
+      label: t('dashboard.common.performance'),
       render: (row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
@@ -322,24 +324,24 @@ const MediaBuyerDashboard: React.FC = () => {
     },
     {
       id: 'metrics',
-      label: 'Metrics',
+      label: t('dashboard.mediaBuyer.metrics'),
       render: (row: Campaign) => (
         <Box>
           <Typography variant="caption" color="text.secondary">
-            {row.impressions.toLocaleString()} impressions
+            {row.impressions.toLocaleString()} {t('dashboard.mediaBuyer.impressions')}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            {row.clicks.toLocaleString()} clicks
+            {row.clicks.toLocaleString()} {t('dashboard.mediaBuyer.clicks')}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            {row.conversions} conversions
+            {row.conversions} {t('dashboard.mediaBuyer.conversions')}
           </Typography>
         </Box>
       ),
     },
     {
       id: 'actions',
-      label: 'Actions',
+      label: t('dashboard.common.actions'),
       render: (row: Campaign) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
           {getCampaignActions(row)}
@@ -349,7 +351,7 @@ const MediaBuyerDashboard: React.FC = () => {
   ];
 
   if (statsLoading) {
-    return <LoadingSpinner variant="circular" size="large" message="Loading dashboard..." />;
+    return <LoadingSpinner variant="circular" size="large" message={t('dashboard.common.loading')} />;
   }
 
   return (
@@ -358,10 +360,10 @@ const MediaBuyerDashboard: React.FC = () => {
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" gutterBottom>
-            Media Buyer Dashboard
+            {t('dashboard.mediaBuyer.title')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Monitor and optimize your advertising campaigns across all platforms.
+            {t('dashboard.mediaBuyer.subtitle')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -370,10 +372,10 @@ const MediaBuyerDashboard: React.FC = () => {
             startIcon={<Refresh />}
             onClick={() => refetchStats()}
           >
-            Refresh
+            {t('dashboard.common.refresh')}
           </Button>
           <Button variant="contained" startIcon={<Add />}>
-            New Campaign
+            {t('dashboard.mediaBuyer.newCampaign')}
           </Button>
           <IconButton onClick={handleMenuClick}>
             <MoreVert />
@@ -384,13 +386,13 @@ const MediaBuyerDashboard: React.FC = () => {
             onClose={handleMenuClose}
           >
             <MenuItem onClick={handleMenuClose}>
-              <Timeline sx={{ mr: 1 }} /> Bulk Operations
+              <Timeline sx={{ mr: 1 }} /> {t('dashboard.mediaBuyer.bulkOperations')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <Assessment sx={{ mr: 1 }} /> Custom Reports
+              <Assessment sx={{ mr: 1 }} /> {t('dashboard.mediaBuyer.customReports')}
             </MenuItem>
             <MenuItem onClick={handleMenuClose}>
-              <FilterList sx={{ mr: 1 }} /> Advanced Filters
+              <FilterList sx={{ mr: 1 }} /> {t('dashboard.common.advancedFilters')}
             </MenuItem>
           </Menu>
         </Box>
@@ -400,7 +402,7 @@ const MediaBuyerDashboard: React.FC = () => {
       {alerts && alerts.filter(alert => alert.severity === 'high' && !alert.resolved).length > 0 && (
         <Alert severity="error" sx={{ mb: 3 }}>
           <Typography variant="subtitle2" gutterBottom>
-            Critical Issues Detected
+            {t('dashboard.mediaBuyer.criticalIssues')}
           </Typography>
           {alerts
             .filter(alert => alert.severity === 'high' && !alert.resolved)
@@ -417,48 +419,48 @@ const MediaBuyerDashboard: React.FC = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Total Spend"
+            title={t('dashboard.mediaBuyer.totalSpend')}
             value={`$${(stats?.totalSpend || 0).toLocaleString()}`}
             icon={<AttachMoney />}
             trend={{
               value: stats?.trends.spend || 0,
-              label: 'vs yesterday',
+              label: t('dashboard.common.vsYesterday'),
             }}
             color="primary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Impressions"
+            title={t('dashboard.mediaBuyer.impressions')}
             value={(stats?.totalImpressions || 0).toLocaleString()}
             icon={<Visibility />}
             trend={{
               value: stats?.trends.impressions || 0,
-              label: 'vs yesterday',
+              label: t('dashboard.common.vsYesterday'),
             }}
             color="info"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Clicks"
+            title={t('dashboard.mediaBuyer.clicks')}
             value={(stats?.totalClicks || 0).toLocaleString()}
             icon={<Mouse />}
             trend={{
               value: stats?.trends.clicks || 0,
-              label: 'vs yesterday',
+              label: t('dashboard.common.vsYesterday'),
             }}
             color="secondary"
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
-            title="Conversions"
+            title={t('dashboard.mediaBuyer.conversions')}
             value={stats?.totalConversions || 0}
             icon={<ShoppingCart />}
             trend={{
               value: stats?.trends.conversions || 0,
-              label: 'vs yesterday',
+              label: t('dashboard.common.vsYesterday'),
             }}
             color="success"
             variant="gradient"
@@ -473,7 +475,7 @@ const MediaBuyerDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <Speed color="primary" />
-                <Typography variant="h6">Average CTR</Typography>
+                <Typography variant="h6">{t('dashboard.mediaBuyer.averageCTR')}</Typography>
               </Box>
               <Typography variant="h4" color="primary">
                 {stats?.averageCTR || 0}%
@@ -489,7 +491,7 @@ const MediaBuyerDashboard: React.FC = () => {
                   color={(stats?.trends.ctr || 0) >= 0 ? 'success.main' : 'error.main'}
                   sx={{ ml: 0.5 }}
                 >
-                  {Math.abs(stats?.trends.ctr || 0)}% vs yesterday
+                  {Math.abs(stats?.trends.ctr || 0)}% {t('dashboard.common.vsYesterday')}
                 </Typography>
               </Box>
             </CardContent>
@@ -500,7 +502,7 @@ const MediaBuyerDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <AttachMoney color="warning" />
-                <Typography variant="h6">Average CPC</Typography>
+                <Typography variant="h6">{t('dashboard.mediaBuyer.averageCPC')}</Typography>
               </Box>
               <Typography variant="h4" color="warning.main">
                 ${stats?.averageCPC || 0}
@@ -516,7 +518,7 @@ const MediaBuyerDashboard: React.FC = () => {
                   color={(stats?.trends.cpc || 0) <= 0 ? 'success.main' : 'error.main'}
                   sx={{ ml: 0.5 }}
                 >
-                  {Math.abs(stats?.trends.cpc || 0)}% vs yesterday
+                  {Math.abs(stats?.trends.cpc || 0)}% {t('dashboard.common.vsYesterday')}
                 </Typography>
               </Box>
             </CardContent>
@@ -527,13 +529,13 @@ const MediaBuyerDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <Visibility color="info" />
-                <Typography variant="h6">Average CPM</Typography>
+                <Typography variant="h6">{t('dashboard.mediaBuyer.averageCPM')}</Typography>
               </Box>
               <Typography variant="h4" color="info.main">
                 ${stats?.averageCPM || 0}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Cost per 1,000 impressions
+                {t('dashboard.mediaBuyer.costPer1000Impressions')}
               </Typography>
             </CardContent>
           </Card>
@@ -543,13 +545,13 @@ const MediaBuyerDashboard: React.FC = () => {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                 <TrendingUp color="success" />
-                <Typography variant="h6">ROAS</Typography>
+                <Typography variant="h6">{t('dashboard.mediaBuyer.roas')}</Typography>
               </Box>
               <Typography variant="h4" color="success.main">
                 {stats?.roas || 0}x
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Return on Ad Spend
+                {t('dashboard.mediaBuyer.returnOnAdSpend')}
               </Typography>
             </CardContent>
           </Card>
@@ -560,10 +562,10 @@ const MediaBuyerDashboard: React.FC = () => {
       <Card>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={currentTab} onChange={handleTabChange}>
-            <Tab label="Campaigns" />
-            <Tab label="Alerts" />
-            <Tab label="Optimizations" />
-            <Tab label="Analytics" />
+            <Tab label={t('dashboard.common.campaigns')} />
+            <Tab label={t('dashboard.mediaBuyer.alerts')} />
+            <Tab label={t('dashboard.mediaBuyer.optimizations')} />
+            <Tab label={t('dashboard.common.analytics')} />
           </Tabs>
         </Box>
 
@@ -571,11 +573,11 @@ const MediaBuyerDashboard: React.FC = () => {
           {currentTab === 0 && (
             <Box>
               <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Campaign Management</Typography>
+                <Typography variant="h6">{t('dashboard.mediaBuyer.campaignManagement')}</Typography>
                 <SearchBar
                   value={searchQuery}
                   onSearch={setSearchQuery}
-                  placeholder="Search campaigns..."
+                  placeholder={t('dashboard.mediaBuyer.searchCampaigns')}
                   size="small"
                   fullWidth={false}
                   sx={{ width: 300 }}
@@ -599,7 +601,7 @@ const MediaBuyerDashboard: React.FC = () => {
           {currentTab === 1 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Campaign Alerts
+                {t('dashboard.mediaBuyer.campaignAlerts')}
               </Typography>
               <List>
                 {alerts?.map((alert) => (
@@ -625,7 +627,7 @@ const MediaBuyerDashboard: React.FC = () => {
                         />
                         {!alert.resolved && (
                           <Button size="small" variant="outlined">
-                            Resolve
+                            {t('dashboard.mediaBuyer.resolve')}
                           </Button>
                         )}
                       </Box>
@@ -640,7 +642,7 @@ const MediaBuyerDashboard: React.FC = () => {
           {currentTab === 2 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Optimization Suggestions
+                {t('dashboard.mediaBuyer.optimizationSuggestions')}
               </Typography>
               <Grid container spacing={2}>
                 {optimizations?.map((optimization) => (
@@ -658,20 +660,20 @@ const MediaBuyerDashboard: React.FC = () => {
                           />
                         </Box>
                         <Typography variant="body2" color="text.secondary" gutterBottom>
-                          {optimization.type.charAt(0).toUpperCase() + optimization.type.slice(1)} Optimization
+                          {optimization.type.charAt(0).toUpperCase() + optimization.type.slice(1)} {t('dashboard.mediaBuyer.optimization')}
                         </Typography>
                         <Typography variant="body2" sx={{ mb: 2 }}>
                           {optimization.suggestion}
                         </Typography>
                         <Typography variant="body2" color="success.main" sx={{ mb: 2 }}>
-                          Estimated improvement: {optimization.estimatedImprovement}
+                          {t('dashboard.mediaBuyer.estimatedImprovement')}: {optimization.estimatedImprovement}
                         </Typography>
                         <Box sx={{ display: 'flex', gap: 1 }}>
                           <Button size="small" variant="contained">
-                            Apply
+                            {t('dashboard.mediaBuyer.apply')}
                           </Button>
                           <Button size="small" variant="outlined">
-                            Dismiss
+                            {t('dashboard.mediaBuyer.dismiss')}
                           </Button>
                         </Box>
                       </CardContent>
@@ -685,10 +687,10 @@ const MediaBuyerDashboard: React.FC = () => {
           {currentTab === 3 && (
             <Box>
               <Typography variant="h6" gutterBottom>
-                Advanced Analytics
+                {t('dashboard.mediaBuyer.advancedAnalytics')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Detailed performance analytics and custom reports will be available here.
+                {t('dashboard.common.noDataAvailable')}
               </Typography>
             </Box>
           )}

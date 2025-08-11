@@ -48,6 +48,7 @@ import aiRoutes from './routes/ai/index';
 import { dashboardRoutes } from './routes/dashboard';
 import supportRoutes from './routes/support';
 import adminRoutes from './routes/admin';
+import teamsRoutes from './routes/teams';
 import { initializeDatabase } from './config/database';
 import { initializeRedis } from './config/redis';
 import { initializeSocketIO } from './config/socket';
@@ -305,6 +306,7 @@ app.use('/api/v1/ai', aiRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/support', supportRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/teams', teamsRoutes);
 // Mount catch-all routes last
 app.use('/api/v1', apiV1Routes);
 

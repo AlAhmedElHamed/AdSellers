@@ -117,7 +117,7 @@ echo -e "${CYAN}[INFO] Waiting for backend to initialize...${NC}"
 sleep 5
 
 # Start frontend server in new terminal
-echo -e "${CYAN}[INFO] Starting frontend server (Vue.js)...${NC}"
+echo -e "${CYAN}[INFO] Starting frontend server (React/Vite)...${NC}"
 osascript -e "tell application \"Terminal\" to do script \"cd '$FRONTEND_DIR' && echo 'Starting AdSellers Frontend Server...' && npm run dev 2>&1 | tee '$FRONTEND_LOG'\""
 
 # Wait for servers to initialize
@@ -126,21 +126,21 @@ echo -e "${CYAN}[INFO] Waiting for servers to initialize...${NC}"
 echo -e "${CYAN}[INFO] This may take 10-15 seconds...${NC}"
 sleep 12
 
-# Check if backend is running (port 5000)
+# Check if backend is running (port 3000)
 echo -e "${CYAN}[INFO] Checking backend server status...${NC}"
-if lsof -Pi :5000 -sTCP:LISTEN -t >/dev/null ; then
-    echo -e "${GREEN}[SUCCESS] ✓ Backend server is running on port 5000${NC}"
+if lsof -Pi :3000 -sTCP:LISTEN -t >/dev/null ; then
+    echo -e "${GREEN}[SUCCESS] ✓ Backend server is running on port 3000${NC}"
 else
-    echo -e "${YELLOW}[WARNING] Backend server may not be running on port 5000${NC}"
+    echo -e "${YELLOW}[WARNING] Backend server may not be running on port 3000${NC}"
     echo -e "${YELLOW}[WARNING] Check backend terminal for details${NC}"
 fi
 
-# Check if frontend is running (port 3000)
+# Check if frontend is running (port 5173)
 echo -e "${CYAN}[INFO] Checking frontend server status...${NC}"
-if lsof -Pi :3000 -sTCP:LISTEN -t >/dev/null ; then
-    echo -e "${GREEN}[SUCCESS] ✓ Frontend server is running on port 3000${NC}"
+if lsof -Pi :5173 -sTCP:LISTEN -t >/dev/null ; then
+    echo -e "${GREEN}[SUCCESS] ✓ Frontend server is running on port 5173${NC}"
 else
-    echo -e "${YELLOW}[WARNING] Frontend server may not be running on port 3000${NC}"
+    echo -e "${YELLOW}[WARNING] Frontend server may not be running on port 5173${NC}"
     echo -e "${YELLOW}[WARNING] Check frontend terminal for details${NC}"
 fi
 
@@ -148,8 +148,8 @@ echo ""
 echo -e "${GREEN}========================================"
 echo -e "   AdSellers Platform Status"
 echo -e "========================================${NC}"
-echo -e "${BLUE}[ACCESS] Backend Server: http://localhost:5000${NC}"
-echo -e "${BLUE}[ACCESS] Frontend Server: http://localhost:3000${NC}"
+echo -e "${BLUE}[ACCESS] Backend Server: http://localhost:3000${NC}"
+echo -e "${BLUE}[ACCESS] Frontend Server: http://localhost:5173${NC}"
 echo -e "${BLUE}[LOGS] Logs Directory: $LOG_DIR${NC}"
 echo ""
 echo -e "${CYAN}[CONTROLS] Available Commands:${NC}"
@@ -168,7 +168,7 @@ while true; do
         [Oo]* )
             echo ""
             echo -e "${CYAN}[INFO] Opening frontend in browser...${NC}"
-            open "http://localhost:3000"
+            open "http://localhost:5173"
             ;;
         [Ll]* )
             echo ""
@@ -186,8 +186,8 @@ while true; do
             echo ""
             echo -e "${GREEN}[INFO] Keeping servers running in background.${NC}"
             echo -e "${GREEN}[INFO] Use stop-adsellers.sh to stop them later.${NC}"
-            echo -e "${BLUE}[INFO] Frontend: http://localhost:3000${NC}"
-            echo -e "${BLUE}[INFO] Backend: http://localhost:5000${NC}"
+            echo -e "${BLUE}[INFO] Frontend: http://localhost:5173${NC}"
+            echo -e "${BLUE}[INFO] Backend: http://localhost:3000${NC}"
             echo ""
             read -p "Press Enter to exit..."
             exit 0

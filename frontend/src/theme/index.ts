@@ -1,7 +1,8 @@
 import { createTheme, ThemeOptions } from '@mui/material/styles';
 import { PaletteMode } from '@mui/material';
+import './types';
 
-const getDesignTokens = (mode: PaletteMode): ThemeOptions => ({
+const getDesignTokens = (mode: PaletteMode, language: string = 'en'): ThemeOptions => ({
   palette: {
     mode,
     ...(mode === 'light'
@@ -49,7 +50,9 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => ({
         }),
   },
   typography: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: language === 'ar' ? '"Cairo", "Roboto", "Helvetica", "Arial", sans-serif' : '"Roboto", "Helvetica", "Arial", sans-serif',
+    // Arabic font family for RTL support
+    fontFamilyArabic: '"Cairo", "Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
       fontSize: '2.5rem',
       fontWeight: 600,
@@ -98,4 +101,4 @@ const getDesignTokens = (mode: PaletteMode): ThemeOptions => ({
   },
 });
 
-export const createAppTheme = (mode: PaletteMode) => createTheme(getDesignTokens(mode));
+export const createAppTheme = (mode: PaletteMode, language: string = 'en') => createTheme(getDesignTokens(mode, language));

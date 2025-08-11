@@ -78,7 +78,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
 
   useEffect(() => {
     // Initialize monitoring status
-    setIsMonitoring(performanceMonitor.isMonitoring());
+    setIsMonitoring(performanceMonitor.isMonitoringActive());
     
     // Load initial data
     loadMetrics();
@@ -87,7 +87,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
 
     // Set up auto-refresh
     const interval = setInterval(() => {
-      if (performanceMonitor.isMonitoring()) {
+      if (performanceMonitor.isMonitoringActive()) {
         loadMetrics();
         loadAlerts();
         loadWebVitals();
