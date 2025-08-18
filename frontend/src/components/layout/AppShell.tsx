@@ -12,7 +12,6 @@ import {
   Divider,
   ListItemIcon,
   ListItemText,
-  Badge,
   Tooltip,
   useTheme,
   useMediaQuery,
@@ -22,17 +21,18 @@ import {
   AccountCircle,
   Settings,
   Logout,
-  Notifications,
   DarkMode,
   LightMode,
-  Dashboard,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import { UserRoleType } from '../../types/auth';
 import Sidebar from './Sidebar';
-import NotificationCenter from '../common/NotificationCenter';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import Logo from '../common/Logo';
+import NotificationCenter from '../notifications/NotificationCenter';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -43,8 +43,8 @@ const DRAWER_WIDTH = 280;
 const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [notificationAnchor, setNotificationAnchor] = useState<null | HTMLElement>(null);
   
+  const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { user, logout } = useAuthStore();
@@ -63,13 +63,7 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setAnchorEl(null);
   };
 
-  const handleNotificationOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setNotificationAnchor(event.currentTarget);
-  };
 
-  const handleNotificationClose = () => {
-    setNotificationAnchor(null);
-  };
 
   const handleLogout = () => {
     logout();
@@ -113,8 +107,8 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <AppBar
         position="fixed"
         sx={{
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          ml: { md: `${DRAWER_WIDTH}px` },
+          width: '100%',
+          ml: 0,
           zIndex: theme.zIndex.drawer + 1,
         }}
       >
@@ -129,25 +123,25 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <MenuIcon />
           </IconButton>
 
-          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-            AdSellers
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+            <Logo size="small" variant="icon" sx={{ mr: 1 }} />
+            <Typography variant="h6" noWrap component="div">
+              {t('dashboard.header.logo')}
+            </Typography>
+          </Box>
 
+          {/* Notification Center */}
+          <NotificationCenter />
+          
           {/* Theme Toggle */}
           <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
             <IconButton color="inherit" onClick={toggleMode}>
               {mode === 'light' ? <DarkMode /> : <LightMode />}
             </IconButton>
           </Tooltip>
+          {/* Language Switcher */}
+          <LanguageSwitcher variant="icon" color="inherit" size="medium" />
 
-          {/* Notifications */}
-          <Tooltip title="Notifications">
-            <IconButton color="inherit" onClick={handleNotificationOpen}>
-              <Badge badgeContent={3} color="error">
-                <Notifications />
-              </Badge>
-            </IconButton>
-          </Tooltip>
 
           {/* User Profile */}
           <Tooltip title="Account">
@@ -269,29 +263,24 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
           <ListItemIcon>
             <AccountCircle fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Profile</ListItemText>
+          <ListItemText>{t('dashboard.header.profile')}</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleSettings}>
           <ListItemIcon>
             <Settings fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Settings</ListItemText>
+          <ListItemText>{t('dashboard.header.settings')}</ListItemText>
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>
             <Logout fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>{t('common.logout')}</ListItemText>
         </MenuItem>
       </Menu>
 
-      {/* Notification Center */}
-      <NotificationCenter
-        anchorEl={notificationAnchor}
-        open={Boolean(notificationAnchor)}
-        onClose={handleNotificationClose}
-      />
+
     </Box>
   );
 };

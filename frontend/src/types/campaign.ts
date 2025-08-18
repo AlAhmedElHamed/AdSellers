@@ -1,5 +1,5 @@
 // Campaign Types
-export type CampaignStatus = 'draft' | 'active' | 'paused' | 'completed' | 'archived';
+export type CampaignStatus = 'draft' | 'active' | 'paused' | 'completed' | 'archived' | 'cancelled';
 export type CampaignPlatform = 'meta' | 'tiktok' | 'snapchat' | 'google' | 'linkedin';
 export type CampaignObjective = 'awareness' | 'traffic' | 'engagement' | 'leads' | 'sales' | 'app_installs';
 
@@ -9,33 +9,59 @@ export interface Campaign {
   description?: string;
   status: CampaignStatus;
   platform: CampaignPlatform;
-  objective: CampaignObjective;
+  objective?: CampaignObjective;
   budget: number;
   dailyBudget?: number;
-  spend: number;
+  totalSpend: number;
+  totalRevenue: number;
   impressions: number;
   clicks: number;
   conversions: number;
-  revenue: number;
+  ctr: number;
+  cpc: number;
+  cpm: number;
+  roas: number;
   startDate: string;
   endDate?: string;
   teamId: string;
-  createdBy: string;
+  userId: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  team?: {
+    id: string;
+    name: string;
+  };
+  createdBy?: string;
   assignedTo?: string;
-  tags: string[];
+  tags?: string[];
   createdAt: string;
   updatedAt: string;
+  // Legacy compatibility
+  spend?: number;
+  revenue?: number;
+  performance?: {
+    impressions: number;
+    clicks: number;
+    conversions: number;
+    ctr: number;
+    cpc: number;
+    cpm: number;
+    roas: number;
+  };
 }
 
 export interface CampaignFilters {
-  status?: CampaignStatus[];
-  platform?: CampaignPlatform[];
+  status?: CampaignStatus | CampaignStatus[];
+  platform?: CampaignPlatform | CampaignPlatform[];
   objective?: CampaignObjective[];
   teamId?: string;
   createdBy?: string;
   dateRange?: {
-    start: string;
-    end: string;
+    start?: string;
+    end?: string;
   };
   budgetRange?: {
     min: number;

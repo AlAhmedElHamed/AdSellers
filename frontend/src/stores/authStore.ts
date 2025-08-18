@@ -46,10 +46,12 @@ const useAuthStore = create<AuthState>()(
           TokenStorage.setTokens(accessToken, refreshToken);
           
           // Debug: Verify tokens are stored
+          const storedAccessToken = TokenStorage.getAccessToken();
+          const storedRefreshToken = TokenStorage.getRefreshToken();
           console.log('Tokens stored:', {
-            accessToken: TokenStorage.getAccessToken()?.substring(0, 20) + '...',
-            refreshToken: TokenStorage.getRefreshToken()?.substring(0, 20) + '...',
-            user: user.email
+            accessToken: storedAccessToken ? storedAccessToken.substring(0, 20) + '...' : 'none',
+            refreshToken: storedRefreshToken ? storedRefreshToken.substring(0, 20) + '...' : 'none',
+            user: user?.email
           });
           
           set({
@@ -201,27 +203,44 @@ const initializeAuth = async () => {
   const token = TokenStorage.getAccessToken();
   if (token) {
     try {
-      // Verify token and get user info
+      console.log(' Initializing auth with stored token...');
       const user = await AuthService.getCurrentUser();
+      
+      console.log(' Auth initialization successful:', { 
+        email: user.email, 
+        role: user.role 
+      });
       
       useAuthStore.setState({
         user,
         isAuthenticated: true,
+        isLoading: false,
       });
     } catch (error: any) {
+      console.error(' Auth initialization failed:', error);
+      
       // Only clear tokens if it's a 401 (unauthorized) error
       // Don't clear on network errors or server errors
       if (error?.response?.status === 401) {
-        console.log('Token expired or invalid, clearing auth state');
+        console.log(' Token expired or invalid, clearing auth state');
         useAuthStore.getState().logout();
       } else {
-        console.warn('Failed to verify token on init, but keeping auth state:', error?.message);
+        console.warn(' Failed to verify token on init, but keeping auth state:', error?.message);
         // Keep the token and set authenticated state based on token presence
+        // But don't set user data if we couldn't fetch it
         useAuthStore.setState({
           isAuthenticated: true,
+          isLoading: false,
         });
       }
     }
+  } else {
+    // No token found, ensure we're not in loading state
+    useAuthStore.setState({
+      isAuthenticated: false,
+      isLoading: false,
+      user: null,
+    });
   }
 };
 

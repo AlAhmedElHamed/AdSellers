@@ -187,14 +187,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-For support or questions, please contact [your-email@example.com](mailto:your-email@example.com).
+For support or questions, please contact [me@alahmedelhamed.com](mailto:me@alahmedelhamed.com).
 
 ---
 
 <div align="center">
   Made with ❤️ by the AdSellers Team
 </div>
-    },
-  },
-})
-```

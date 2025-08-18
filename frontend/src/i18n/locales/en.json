@@ -16,7 +16,7 @@
       "signUp": "Sign up",
       "testCredentials": "Test Credentials",
       "adminCredentials": "Admin: admin@adsellers.com / password123",
-      "userCredentials": "User: superadmin@adsellers.com / password123"
+      "userCredentials": "User: agency@adsellers.com / password123"
     },
     "register": {
       "title": "Early Access",
@@ -64,6 +64,7 @@
   "dashboard": {
     "header": {
       "search": "Search...",
+      "logo": "AdSellers",
       "notifications": "Notifications",
       "profile": "Profile",
       "settings": "Settings",
@@ -419,7 +420,7 @@
     "success": "Success",
     "warning": "Warning",
     "info": "Information",
-    "version": "common.version",
+    "version": "Version",
     "autoRefresh": "Auto Refresh",
     "timeRange": "Time Range",
     "totalRequests": "Total Requests",
@@ -940,7 +941,31 @@
     "agency": "Agency",
     "techSupport": "Tech Support",
     "performanceMonitor": "Performance Monitor",
-    "payments": "Payments"
+    "payments": "Payments",
+    "platformManagement": "Platform Management",
+    "organizations": "Organizations",
+    "globalUsers": "Global Users",
+    "rolesPermissions": "Roles & Permissions",
+    "financialManagement": "Financial Management",
+    "revenueAnalytics": "Revenue Analytics",
+    "billingOversight": "Billing Oversight",
+    "paymentProcessing": "Payment Processing",
+    "systemAdministration": "System Administration",
+    "systemConfiguration": "System Configuration",
+    "databaseAdmin": "Database Administration",
+    "backupRecovery": "Backup & Recovery",
+    "securityCompliance": "Security & Compliance",
+    "securityDashboard": "Security Dashboard",
+    "complianceReports": "Compliance Reports",
+    "dataProtection": "Data Protection",
+    "advancedAnalytics": "Advanced Analytics",
+    "crossPlatformInsights": "Cross-Platform Insights",
+    "aiPerformance": "AI Performance Metrics",
+    "userBehavior": "User Behavior Analytics",
+    "apiManagement": "API Management",
+    "apiMonitoring": "API Monitoring",
+    "apiKeys": "API Keys",
+    "integrations": "Integrations"
   },
   "totalLeads": "totalLeads",
   "qualifiedLeads": "qualifiedLeads",

@@ -232,12 +232,12 @@ const StatsCard: React.FC<StatsCardProps> = ({
             <Chip
               icon={getTrendIcon(trend.value)}
               label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Typography variant="caption" fontWeight="medium">
+                <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="caption" fontWeight="medium" component="span">
                     {formatTrendValue(trend.value)}
                   </Typography>
                   {trend.label && (
-                    <Typography variant="caption">
+                    <Typography variant="caption" component="span">
                       {trend.label}
                     </Typography>
                   )}

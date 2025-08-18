@@ -144,7 +144,7 @@ export const config = {
     bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
   },
   cors: {
-    origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:8080', 'http://localhost:3000'],
+    origin: process.env.CORS_ORIGIN?.split(',') || ['http://localhost:8080', 'http://localhost:3000','http://localhost:5174', 'http://localhost:5173'],
   },
   twoFactor: {
     serviceName: process.env.TWO_FACTOR_SERVICE_NAME || 'AdSellers',

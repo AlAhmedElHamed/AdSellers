@@ -147,7 +147,7 @@ const AIAssistant: React.FC = () => {
           analysis_type: analysisType,
         },
       });
-      return response.data;
+      return response.data.data;
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -281,7 +281,7 @@ const AIAssistant: React.FC = () => {
 
       <Grid container spacing={3}>
         {/* AI Analysis Overview */}
-        <Grid item xs={12} lg={4}>
+        <Grid size={{ xs: 12, lg: 4 }}>
           <Card sx={{ mb: 3 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -384,7 +384,7 @@ const AIAssistant: React.FC = () => {
                 {aiAnalysis?.quickActions?.map((action) => (
                   <ListItem
                     key={action.id}
-                    button
+                    component="button"
                     onClick={() => handleQuickAction(action)}
                     sx={{ borderRadius: 1, mb: 1 }}
                   >
@@ -406,7 +406,7 @@ const AIAssistant: React.FC = () => {
         </Grid>
 
         {/* Main Content */}
-        <Grid item xs={12} lg={8}>
+        <Grid size={{ xs: 12, lg: 8 }}>
           <Card sx={{ height: '70vh', display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs value={currentTab} onChange={handleTabChange}>

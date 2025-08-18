@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -13,12 +13,6 @@ import {
   Tabs,
   Avatar,
   AvatarGroup,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  ListItemSecondaryAction,
-  Divider,
   LinearProgress,
   Grid,
 } from '@mui/material';
@@ -36,7 +30,6 @@ import {
   Visibility,
   PlayArrow,
   Pause,
-  Stop,
   Refresh,
   Add,
   FilterList,
@@ -114,47 +107,68 @@ const AgencyDashboard: React.FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   // Fetch agency stats
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
+  const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['agency-stats'],
     queryFn: async (): Promise<AgencyStats> => {
       const response = await apiClient.get('/agency/stats');
-      return response.data;
+      return response.data?.data || {
+        totalCampaigns: 0,
+        activeCampaigns: 0,
+        totalSpend: 0,
+        totalRevenue: 0,
+        teamMembers: 0,
+        clientCount: 0,
+        trends: {
+          campaigns: 0,
+          spend: 0,
+          revenue: 0,
+          members: 0
+        }
+      };
     },
     staleTime: 5 * 60 * 1000,
+    retry: 3,
+    retryDelay: 1000,
   });
 
   // Fetch campaigns
-  const { data: campaigns, isLoading: campaignsLoading } = useQuery({
+  const { data: campaigns = [], isLoading: campaignsLoading, error: campaignsError } = useQuery({
     queryKey: ['agency-campaigns', searchQuery, filterStatus],
     queryFn: async (): Promise<Campaign[]> => {
       const response = await apiClient.get('/agency/campaigns', {
         params: { search: searchQuery, status: filterStatus },
       });
-      return response.data;
+      return response.data?.data?.campaigns || [];
     },
     staleTime: 2 * 60 * 1000,
+    retry: 3,
+    retryDelay: 1000,
   });
 
   // Fetch team members
-  const { data: teamMembers, isLoading: teamLoading } = useQuery({
+  const { data: teamMembers = [], isLoading: teamLoading, error: teamError } = useQuery({
     queryKey: ['agency-team'],
     queryFn: async (): Promise<TeamMember[]> => {
       const response = await apiClient.get('/agency/team');
-      return response.data;
+      return response.data?.data?.teamMembers || [];
     },
     staleTime: 5 * 60 * 1000,
+    retry: 3,
+    retryDelay: 1000,
   });
 
   // Fetch clients
-  const { data: clients, isLoading: clientsLoading } = useQuery({
+  const { data: clients = [], isLoading: clientsLoading, error: clientsError } = useQuery({
     queryKey: ['agency-clients', searchQuery],
     queryFn: async (): Promise<Client[]> => {
       const response = await apiClient.get('/agency/clients', {
         params: { search: searchQuery },
       });
-      return response.data;
+      return response.data?.data?.clients || [];
     },
     staleTime: 5 * 60 * 1000,
+    retry: 3,
+    retryDelay: 1000,
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -194,13 +208,13 @@ const AgencyDashboard: React.FC = () => {
 
   const getCampaignActions = (campaign: Campaign) => {
     const actions = [];
-    if (campaign.status === 'active') {
+    if (campaign?.status === 'active') {
       actions.push(
         <IconButton key="pause" size="small" color="warning">
           <Pause fontSize="small" />
         </IconButton>
       );
-    } else if (campaign.status === 'paused') {
+    } else if (campaign?.status === 'paused') {
       actions.push(
         <IconButton key="play" size="small" color="success">
           <PlayArrow fontSize="small" />
@@ -220,74 +234,66 @@ const AgencyDashboard: React.FC = () => {
 
   const campaignColumns = [
     {
-      id: 'campaign',
+      id: 'name' as keyof Campaign,
       label: t('dashboard.agency.campaign'),
-      render: (row: Campaign) => (
+      render: (_value: any, row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
-            {row.name}
+            {row?.name || 'N/A'}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {t('dashboard.agency.client')}: {row.client}
+            {t('dashboard.agency.client')}: {row?.client || 'N/A'}
           </Typography>
         </Box>
       ),
     },
     {
-      id: 'status',
-      label: t('dashboard.common.status'),
-      render: (row: Campaign) => getStatusChip(row.status),
-    },
-    {
-      id: 'budget',
+      id: 'budget' as keyof Campaign,
       label: t('dashboard.agency.budget'),
-      render: (row: Campaign) => (
+      render: (_value: any, row: Campaign) => (
         <Box>
           <Typography variant="body2" fontWeight="medium">
-            ${row.budget.toLocaleString()}
-          </Typography>
-          <LinearProgress
-            variant="determinate"
-            value={(row.spent / row.budget) * 100}
-            sx={{ mt: 0.5, height: 4 }}
-          />
-          <Typography variant="caption" color="text.secondary">
-            ${row.spent.toLocaleString()} {t('dashboard.agency.spent')}
+            ${(row?.budget || 0).toLocaleString()}
           </Typography>
         </Box>
       ),
     },
     {
-      id: 'performance',
+      id: 'status' as keyof Campaign,
+      label: t('dashboard.common.status'),
+      render: (_value: any, row: Campaign) => getStatusChip(row?.status || 'draft'),
+    },
+    {
+      id: 'performance' as keyof Campaign,
       label: t('dashboard.common.performance'),
-      render: (row: Campaign) => (
+      render: (_value: any, row: Campaign) => (
         <Box>
-          {getPerformanceChip(row.performance)}
+          {getPerformanceChip(row?.performance || 'average')}
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-            {t('dashboard.agency.ctr')}: {row.ctr}% • {t('dashboard.agency.cpc')}: ${row.cpc}
+            {t('dashboard.agency.ctr')}: {row?.ctr || 0}% • {t('dashboard.agency.cpc')}: ${row?.cpc || 0}
           </Typography>
         </Box>
       ),
     },
     {
-      id: 'team',
+      id: 'assignedTo' as keyof Campaign,
       label: t('dashboard.agency.team'),
-      render: (row: Campaign) => (
+      render: (_value: any, row: Campaign) => (
         <AvatarGroup max={3} sx={{ justifyContent: 'flex-start' }}>
-          {row.assignedTo.map((member, index) => (
+          {(row?.assignedTo || []).map((member, index) => (
             <Avatar key={index} sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>
-              {member.charAt(0)}
+              {member?.charAt(0) || '?'}
             </Avatar>
           ))}
         </AvatarGroup>
       ),
     },
     {
-      id: 'actions',
+      id: 'id' as keyof Campaign,
       label: t('dashboard.common.actions'),
-      render: (row: Campaign) => (
+      render: (_value: any, row: Campaign) => (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
-          {getCampaignActions(row)}
+          {row ? getCampaignActions(row) : null}
         </Box>
       ),
     },
@@ -295,58 +301,58 @@ const AgencyDashboard: React.FC = () => {
 
   const teamColumns = [
     {
-      id: 'member',
+      id: 'name' as keyof TeamMember,
       label: t('dashboard.agency.teamMember'),
-      render: (row: TeamMember) => (
+      render: (_value: any, row: TeamMember) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
-            {row.name.charAt(0)}
+          <Avatar src={row?.avatar} sx={{ width: 32, height: 32 }}>
+            {row?.name?.charAt(0) || '?'}
           </Avatar>
           <Box>
             <Typography variant="body2" fontWeight="medium">
-              {row.name}
+              {row?.name || 'N/A'}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {row.email}
+              {row?.email || 'N/A'}
             </Typography>
           </Box>
         </Box>
       ),
     },
     {
-      id: 'role',
+      id: 'role' as keyof TeamMember,
       label: t('dashboard.common.role'),
-      render: (row: TeamMember) => (
-        <Chip size="small" label={row.role} variant="outlined" />
+      render: (_value: any, row: TeamMember) => (
+        <Chip size="small" label={row?.role || 'N/A'} variant="outlined" />
       ),
     },
     {
-      id: 'campaigns',
+      id: 'activeCampaigns' as keyof TeamMember,
       label: t('dashboard.agency.activeCampaigns'),
-      render: (row: TeamMember) => (
-        <Typography variant="body2">{row.activeCampaigns}</Typography>
+      render: (_value: any, row: TeamMember) => (
+        <Typography variant="body2">{row?.activeCampaigns || 0}</Typography>
       ),
     },
     {
-      id: 'performance',
+      id: 'performance' as keyof TeamMember,
       label: t('dashboard.common.performance'),
-      render: (row: TeamMember) => (
+      render: (_value: any, row: TeamMember) => (
         <Box sx={{ width: 100 }}>
           <LinearProgress
             variant="determinate"
-            value={row.performance}
-            color={row.performance >= 80 ? 'success' : row.performance >= 60 ? 'warning' : 'error'}
+            value={row?.performance || 0}
+            color={(row?.performance || 0) >= 80 ? 'success' : (row?.performance || 0) >= 60 ? 'warning' : 'error'}
           />
           <Typography variant="caption" color="text.secondary">
-            {row.performance}%
+            {row?.performance || 0}%
           </Typography>
         </Box>
       ),
     },
     {
-      id: 'status',
+      id: 'status' as keyof TeamMember,
       label: t('dashboard.common.status'),
-      render: (row: TeamMember) => getStatusChip(row.status),
+      render: (_value: any, row: TeamMember) => getStatusChip(row?.status || 'inactive'),
     },
   ];
 
@@ -406,7 +412,7 @@ const AgencyDashboard: React.FC = () => {
             value={stats?.totalCampaigns || 0}
             icon={<Campaign />}
             trend={{
-              value: stats?.trends.campaigns || 0,
+              value: stats?.trends?.campaigns || 0,
               label: t('dashboard.common.vsLastMonth'),
             }}
             color="primary"
@@ -427,7 +433,7 @@ const AgencyDashboard: React.FC = () => {
             value={`$${(stats?.totalSpend || 0).toLocaleString()}`}
             icon={<AttachMoney />}
             trend={{
-              value: stats?.trends.spend || 0,
+              value: stats?.trends?.spend || 0,
               label: t('dashboard.common.vsLastMonth'),
             }}
             color="warning"
@@ -439,7 +445,7 @@ const AgencyDashboard: React.FC = () => {
             value={`$${(stats?.totalRevenue || 0).toLocaleString()}`}
             icon={<TrendingUp />}
             trend={{
-              value: stats?.trends.revenue || 0,
+              value: stats?.trends?.revenue || 0,
               label: t('dashboard.common.vsLastMonth'),
             }}
             color="success"
@@ -467,7 +473,7 @@ const AgencyDashboard: React.FC = () => {
                 <AvatarGroup max={5}>
                   {teamMembers?.slice(0, 5).map((member) => (
                     <Avatar key={member.id} src={member.avatar} sx={{ width: 32, height: 32 }}>
-                      {member.name.charAt(0)}
+                      {member.name?.charAt(0) || '?'}
                     </Avatar>
                   ))}
                 </AvatarGroup>
@@ -489,7 +495,7 @@ const AgencyDashboard: React.FC = () => {
                 {t('dashboard.agency.activeClients')}
               </Typography>
               <Typography variant="body2" color="success.main" sx={{ mt: 1 }}>
-                +{stats?.trends.members || 0}% {t('dashboard.agency.growthThisMonth')}
+                +{stats?.trends?.members || 0}% {t('dashboard.agency.growthThisMonth')}
               </Typography>
             </CardContent>
           </Card>
@@ -544,7 +550,7 @@ const AgencyDashboard: React.FC = () => {
                 />
               </Box>
               <DataTable
-                data={campaigns || []}
+                data={(campaigns || []).filter(campaign => campaign && campaign.id)}
                 columns={campaignColumns}
                 loading={campaignsLoading}
                 pagination={{
@@ -567,13 +573,13 @@ const AgencyDashboard: React.FC = () => {
                 </Button>
               </Box>
               <DataTable
-                data={teamMembers || []}
+                data={(teamMembers || []).filter(member => member && member.id && member.name)}
                 columns={teamColumns}
                 loading={teamLoading}
                 pagination={{
                   page: 0,
                   rowsPerPage: 10,
-                  total: teamMembers?.length || 0,
+                  total: (teamMembers && teamMembers.length) || 0,
                   onPageChange: () => {},
                   onRowsPerPageChange: () => {}
                 }}
@@ -620,12 +626,12 @@ const AgencyDashboard: React.FC = () => {
                         </Box>
                         <LinearProgress
                           variant="determinate"
-                          value={client.satisfaction}
-                          color={client.satisfaction >= 80 ? 'success' : client.satisfaction >= 60 ? 'warning' : 'error'}
+                          value={client?.satisfaction || 0}
+                          color={(client?.satisfaction || 0) >= 80 ? 'success' : (client?.satisfaction || 0) >= 60 ? 'warning' : 'error'}
                           sx={{ mb: 1 }}
                         />
                         <Typography variant="caption" color="text.secondary">
-                          {t('dashboard.agency.satisfaction')}: {client.satisfaction}%
+                          {t('dashboard.agency.satisfaction')}: {client?.satisfaction || 0}%
                         </Typography>
                       </CardContent>
                     </Card>

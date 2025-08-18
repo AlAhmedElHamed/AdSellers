@@ -497,7 +497,7 @@ export class PerformanceMonitoringService {
   // Send report to analytics
   private async sendReportToAnalytics(report: PerformanceReport): Promise<void> {
     try {
-      await fetch('/api/analytics/performance', {
+      await fetch('/api/v1/analytics/performance', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

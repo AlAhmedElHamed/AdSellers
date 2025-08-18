@@ -57,8 +57,7 @@ export const targetingSchema = z.object({
       message: 'Minimum age must be less than or equal to maximum age',
     }),
   gender: z.enum(['all', 'male', 'female', 'non-binary']).default('all'),
-  locations: z.array(locationSchema)
-    .min(1, 'At least one location must be selected'),
+  locations: z.array(locationSchema).default([]),
   interests: z.array(interestSchema).default([]),
   behaviors: z.array(behaviorSchema).default([]),
   languages: z.array(z.string()).default([]),
@@ -69,6 +68,11 @@ export const targetingSchema = z.object({
 
 // Main campaign schema
 export const campaignFormSchema = z.object({
+  // AI Selection fields
+  aiMode: z.enum(['ai-generate', 'manual-ai-suggest']).optional(),
+  useAIGeneration: z.boolean().optional().default(false),
+  useAISuggestions: z.boolean().optional().default(false),
+
   // Basic Information
   name: z.string()
     .min(1, 'Campaign name is required')
@@ -79,7 +83,7 @@ export const campaignFormSchema = z.object({
     .max(500, 'Description must be less than 500 characters')
     .optional(),
   
-  team: z.string().optional(),
+  projectId: z.string().optional(),
   
   assignedTo: z.string().optional(),
   
@@ -117,6 +121,9 @@ export const campaignFormSchema = z.object({
   
   // Status
   status: campaignStatusSchema.default('draft'),
+  
+  // Team ID (for backend submission)
+  teamId: z.string().optional(),
 }).refine((data) => {
   // Validate end date is after start date
   if (data.endDate) {
@@ -174,9 +181,12 @@ export type Targeting = z.infer<typeof targetingSchema>;
 
 // Default form values
 export const defaultCampaignFormValues: Partial<CampaignFormData> = {
+  aiMode: undefined,
+  useAIGeneration: false,
+  useAISuggestions: false,
   name: '',
   description: '',
-  team: '',
+  projectId: '',
   assignedTo: '',
   tags: [],
   platform: undefined,
@@ -197,24 +207,35 @@ export const defaultCampaignFormValues: Partial<CampaignFormData> = {
     excludeMobile: false,
   },
   status: 'draft',
+  teamId: undefined,
 };
 
 // Validation helpers
 export const validateStep = (step: number, data: Partial<CampaignFormData>) => {
   const errors: string[] = [];
   
+  // Debug logging
+  console.log(`🔍 Validating step ${step}:`, data);
+  
   switch (step) {
-    case 0: // Basic Information
+    case 0: // AI Selection
+      if (!data.aiMode) errors.push('AI mode selection is required');
+      break;
+      
+    case 1: // Basic Information
       if (!data.name?.trim()) errors.push('Campaign name is required');
       if (data.name && data.name.length < 3) errors.push('Campaign name must be at least 3 characters');
       break;
       
-    case 1: // Platform & Objective
+    case 2: // Platform Selection
       if (!data.platform) errors.push('Platform selection is required');
+      break;
+      
+    case 3: // Campaign Objective
       if (!data.objective) errors.push('Campaign objective is required');
       break;
       
-    case 2: // Budget & Schedule
+    case 4: // Budget & Schedule
       if (!data.budget || data.budget < 10) errors.push('Minimum budget is $10');
       if (!data.dailyBudget || data.dailyBudget < 5) errors.push('Minimum daily budget is $5');
       if (!data.startDate) errors.push('Start date is required');
@@ -233,19 +254,53 @@ export const validateStep = (step: number, data: Partial<CampaignFormData>) => {
       }
       break;
       
-    case 3: // Targeting
-      if (!data.targeting?.locations?.length) {
-        errors.push('At least one location must be selected');
-      }
+    case 5: // Targeting
+      console.log('🎯 Targeting validation - data.targeting:', data.targeting);
+      console.log('🎯 Targeting locations:', data.targeting?.locations);
+      console.log('🎯 Targeting ageRange:', data.targeting?.ageRange);
       
-      if (data.targeting?.ageRange) {
-        const [min, max] = data.targeting.ageRange;
-        if (min > max) errors.push('Minimum age must be less than or equal to maximum age');
-        if (min < 13 || max > 65) errors.push('Age range must be between 13 and 65');
+      // Check if we're in AI mode (has targetingMode and campaignDescription)
+      const isAIMode = (data as any).targetingMode === 'ai';
+      const campaignDescription = (data as any).campaignDescription;
+      
+      if (isAIMode) {
+        // AI mode validation
+        if (!campaignDescription?.trim()) {
+          errors.push('Campaign description is required for AI targeting');
+        } else if (campaignDescription.trim().length < 5) {
+          errors.push('Campaign description must be at least 5 characters for AI targeting');
+        }
+        
+        // In AI mode, we don't require manual targeting fields to be filled
+        // The AI will generate them
+      } else {
+        // Manual mode validation (existing logic)
+        // Location selection is now optional for better UX
+        if (data.targeting?.locations?.length) {
+          console.log('✅ Locations found:', data.targeting.locations.length);
+        } else {
+          console.log('ℹ️ No locations selected (optional)');
+        }
+        
+        if (data.targeting?.ageRange) {
+          const [min, max] = data.targeting.ageRange;
+          console.log('🎯 Age range validation:', { min, max });
+          if (min > max) {
+            console.log('❌ Invalid age range: min > max');
+            errors.push('Minimum age must be less than or equal to maximum age');
+          }
+          if (min < 13 || max > 65) {
+            console.log('❌ Age range out of bounds');
+            errors.push('Age range must be between 13 and 65');
+          }
+        } else {
+          console.log('❌ No age range found');
+        }
       }
       break;
   }
   
+  console.log(`🔍 Step ${step} validation errors:`, errors);
   return errors;
 };
 

@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Grid,
-  Typography,
   Card,
   CardContent,
-  Button,
-  Chip,
-  IconButton,
-  Menu,
-  MenuItem,
-  Tab,
-  Tabs,
+  Typography,
+  Grid,
   FormControl,
   InputLabel,
   Select,
+  MenuItem,
   SelectChangeEvent,
+  Button,
+  IconButton,
+  Chip,
+  Autocomplete,
   TextField,
+  Tab,
+  Tabs,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -25,25 +26,25 @@ import {
   TableHead,
   TableRow,
   Divider,
+  Menu,
 } from '@mui/material';
 import {
   TrendingUp,
   TrendingDown,
+  Timeline,
+  Assessment,
+  Insights,
+  Analytics as AnalyticsIcon,
+  FilterList,
+  Download,
+  Refresh,
   AttachMoney,
   Visibility,
   Mouse,
   ShoppingCart,
   Speed,
-  Assessment,
   FileDownload,
-  FilterList,
-  DateRange,
   MoreVert,
-  Refresh,
-  Timeline,
-  BarChart,
-  PieChart,
-  ShowChart,
 } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -52,11 +53,8 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import {
   LineChart,
   Line,
-  AreaChart,
-  Area,
-  BarChart as RechartsBarChart,
-  Bar,
   PieChart as RechartsPieChart,
+  Pie,
   Cell,
   XAxis,
   YAxis,
@@ -67,7 +65,7 @@ import {
 } from 'recharts';
 import StatsCard from '../../components/common/StatsCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import SearchBar from '../../components/common/SearchBar';
+
 import { apiClient } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
 
@@ -166,6 +164,13 @@ interface CreativeData {
   performance: 'excellent' | 'good' | 'average' | 'poor';
 }
 
+interface Agency {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+}
+
 interface AnalyticsFilters {
   dateRange: string;
   startDate: Date | null;
@@ -173,6 +178,7 @@ interface AnalyticsFilters {
   platform: string;
   campaign: string;
   metric: string;
+  agency: Agency | null;
 }
 
 const Analytics: React.FC = () => {
@@ -185,17 +191,55 @@ const Analytics: React.FC = () => {
     platform: '',
     campaign: '',
     metric: 'spend',
+    agency: null,
   });
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
+  // Fetch agencies for autocomplete
+  const { data: agencies = [] } = useQuery<Agency[]>({
+    queryKey: ['agencies'],
+    queryFn: async (): Promise<Agency[]> => {
+      const response = await apiClient.get('/admin/agencies');
+      return response.data.data.agencies || [];
+    },
+    enabled: user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'tech_support',
+  });
+
   // Fetch analytics data
   const { data: analytics, isLoading, refetch } = useQuery({
-    queryKey: ['analytics', filters],
+    queryKey: ['analytics', filters, user?.role],
     queryFn: async (): Promise<AnalyticsData> => {
-      const response = await apiClient.get('/analytics', {
-        params: filters,
+      // Use different endpoints based on user role and agency selection
+      let endpoint;
+      if (user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'tech_support') {
+        // If admin has selected a specific agency, get that agency's analytics
+        endpoint = filters.agency ? '/agency/analytics' : '/admin/analytics';
+      } else {
+        endpoint = '/agency/analytics';
+      }
+      
+      // Debug logging
+      console.log('🔍 Analytics Debug:', {
+        userRole: user?.role,
+        selectedAgency: filters.agency?.name || 'System-wide',
+        selectedEndpoint: endpoint,
+        isAdmin: user?.role === 'admin',
+        isSuperAdmin: user?.role === 'super_admin',
+        isTechSupport: user?.role === 'tech_support'
       });
-      return response.data;
+      
+      const response = await apiClient.get(endpoint, {
+        params: {
+          dateRange: filters.dateRange,
+          startDate: filters.startDate,
+          endDate: filters.endDate,
+          platform: filters.platform,
+          campaign: filters.campaign,
+          metric: filters.metric,
+          agencyId: filters.agency?.id, // Pass agency ID for filtering
+        },
+      });
+      return response.data.data;
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -214,6 +258,10 @@ const Analytics: React.FC = () => {
 
   const handleFilterChange = (field: keyof AnalyticsFilters, value: any) => {
     setFilters(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleAgencyChange = (_event: any, newValue: Agency | null) => {
+    setFilters(prev => ({ ...prev, agency: newValue }));
   };
 
   const getPerformanceChip = (performance: string) => {
@@ -256,11 +304,22 @@ const Analytics: React.FC = () => {
         <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box>
             <Typography variant="h4" gutterBottom>
-              Analytics Dashboard
+              {filters.agency ? `${filters.agency.name} - Analytics` : 'Analytics Dashboard'}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Comprehensive performance insights across all your campaigns.
+              {filters.agency 
+                ? `Performance insights for ${filters.agency.name}`
+                : 'Comprehensive performance insights across all your campaigns.'}
             </Typography>
+            {filters.agency && (
+              <Chip 
+                size="small" 
+                label="Agency View" 
+                color="primary" 
+                sx={{ mt: 1 }}
+                onDelete={() => handleAgencyChange(null, null)}
+              />
+            )}
           </Box>
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button
@@ -300,8 +359,44 @@ const Analytics: React.FC = () => {
         {/* Filters */}
         <Card sx={{ mb: 4 }}>
           <CardContent>
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={2}>
+            <Grid container spacing={3} alignItems="center">
+              {/* Agency Search - First field, only show for admin roles */}
+              {(user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'tech_support') && (
+                <Grid size={{ xs: 12, sm: 12, md: 6, lg: 4 }}>
+                  <Autocomplete
+                    size="small"
+                    options={agencies}
+                    getOptionLabel={(option) => option.name}
+                    value={filters.agency}
+                    onChange={handleAgencyChange}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Search Agency"
+                        placeholder="Select agency to view their analytics"
+                        variant="outlined"
+                      />
+                    )}
+                    renderOption={(props, option) => (
+                      <Box component="li" {...props}>
+                        <Box>
+                          <Typography variant="body2" fontWeight="medium">
+                            {option.name}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {option.email}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    )}
+                    clearText="Clear selection (show system-wide)"
+                    noOptionsText="No agencies found"
+                  />
+                </Grid>
+              )}
+              
+              {/* Date Range */}
+              <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Date Range</InputLabel>
                   <Select
@@ -318,9 +413,11 @@ const Analytics: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
+              
+              {/* Custom Date Range Fields */}
               {filters.dateRange === 'custom' && (
                 <>
-                  <Grid item xs={12} sm={6} md={2}>
+                  <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
                     <DatePicker
                       label="Start Date"
                       value={filters.startDate}
@@ -328,7 +425,7 @@ const Analytics: React.FC = () => {
                       slotProps={{ textField: { size: 'small', fullWidth: true } }}
                     />
                   </Grid>
-                  <Grid item xs={12} sm={6} md={2}>
+                  <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
                     <DatePicker
                       label="End Date"
                       value={filters.endDate}
@@ -338,7 +435,9 @@ const Analytics: React.FC = () => {
                   </Grid>
                 </>
               )}
-              <Grid item xs={12} sm={6} md={2}>
+              
+              {/* Platform */}
+              <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Platform</InputLabel>
                   <Select
@@ -355,7 +454,9 @@ const Analytics: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} sm={6} md={2}>
+              
+              {/* Primary Metric */}
+              <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Primary Metric</InputLabel>
                   <Select
@@ -379,7 +480,7 @@ const Analytics: React.FC = () => {
 
         {/* Key Metrics */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Total Spend"
               value={formatCurrency(analytics?.overview.totalSpend || 0)}
@@ -391,7 +492,7 @@ const Analytics: React.FC = () => {
               color="primary"
             />
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Impressions"
               value={formatNumber(analytics?.overview.totalImpressions || 0)}
@@ -403,7 +504,7 @@ const Analytics: React.FC = () => {
               color="info"
             />
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Clicks"
               value={formatNumber(analytics?.overview.totalClicks || 0)}
@@ -415,7 +516,7 @@ const Analytics: React.FC = () => {
               color="secondary"
             />
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Conversions"
               value={formatNumber(analytics?.overview.totalConversions || 0)}
@@ -432,7 +533,7 @@ const Analytics: React.FC = () => {
 
         {/* Performance Metrics */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -459,7 +560,7 @@ const Analytics: React.FC = () => {
               </CardContent>
             </Card>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -486,7 +587,7 @@ const Analytics: React.FC = () => {
               </CardContent>
             </Card>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -502,7 +603,7 @@ const Analytics: React.FC = () => {
               </CardContent>
             </Card>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
@@ -564,7 +665,7 @@ const Analytics: React.FC = () => {
                   Platform Performance Comparison
                 </Typography>
                 <Grid container spacing={3}>
-                  <Grid item xs={12} md={6}>
+                  <Grid gridColumn={{ xs: 'span 12', md: 'span 6' }}>
                     <Box sx={{ height: 300 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <RechartsPieChart>
@@ -577,7 +678,7 @@ const Analytics: React.FC = () => {
                             outerRadius={80}
                             label
                           >
-                            {analytics?.platformData?.map((entry, index) => (
+                            {analytics?.platformData?.map((_entry, index) => (
                               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                           </Pie>
@@ -587,7 +688,7 @@ const Analytics: React.FC = () => {
                       </ResponsiveContainer>
                     </Box>
                   </Grid>
-                  <Grid item xs={12} md={6}>
+                  <Grid gridColumn={{ xs: 'span 12', md: 'span 6' }}>
                     <TableContainer component={Paper} variant="outlined">
                       <Table size="small">
                         <TableHead>
@@ -745,7 +846,7 @@ const Analytics: React.FC = () => {
                 </Typography>
                 <Grid container spacing={2}>
                   {analytics?.creativeData?.map((creative) => (
-                    <Grid item xs={12} sm={6} md={4} key={creative.id}>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={creative.id}>
                       <Card variant="outlined">
                         <CardContent>
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>

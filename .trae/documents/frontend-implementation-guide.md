@@ -807,7 +807,7 @@ const router = createBrowserRouter([
 
 **API Integration:**
 ```typescript
-// GET /api/v1/dashboard/superadmin/overview
+// GET /api/v1/superadmin/dashboard/overview
 interface SuperAdminOverview {
   systemHealth: SystemHealth;
   userMetrics: UserMetrics;

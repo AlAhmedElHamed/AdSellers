@@ -36,6 +36,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { UserRoleType } from '../../types/auth';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
+import Logo from '../../components/common/Logo';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -169,7 +170,7 @@ const Register: React.FC = () => {
       >
         <CardContent sx={{ p: 4 }}>
           <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <PersonAdd sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+            <Logo size="medium" variant="full" sx={{ mb: 3 }} />
             <Typography variant="h4" component="h1" gutterBottom>
               {t('auth.register.title')}
             </Typography>

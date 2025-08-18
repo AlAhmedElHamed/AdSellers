@@ -1,59 +1,50 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Grid,
   Typography,
   Card,
   CardContent,
-  Button,
+  Grid,
   Chip,
-  IconButton,
-  Menu,
-  MenuItem,
-  Tab,
-  Tabs,
+  Button,
   Avatar,
-  LinearProgress,
-  Divider,
   List,
   ListItem,
   ListItemText,
   ListItemAvatar,
-  Paper,
-  Alert,
+  Divider,
+  IconButton,
+  Menu,
+  MenuItem,
   Tooltip,
+  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tab,
+  Tabs,
+  Alert,
 } from '@mui/material';
 import {
   ArrowBack,
   Edit,
+  MoreVert,
   PlayArrow,
   Pause,
   Stop,
+  Visibility,
+  Assessment,
+  Error,
+  Warning,
+  Info,
   ContentCopy,
   Share,
-  MoreVert,
-  TrendingUp,
-  TrendingDown,
   AttachMoney,
-  Visibility,
   Mouse,
   ShoppingCart,
-  Speed,
-  Timeline,
-  Assessment,
-  Warning,
-  CheckCircle,
-  Error,
-  Info,
-  Schedule,
-  Group,
-  Campaign as CampaignIcon,
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -176,7 +167,7 @@ const CampaignDetails: React.FC = () => {
     },
   });
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setCurrentTab(newValue);
   };
 
@@ -214,7 +205,7 @@ const CampaignDetails: React.FC = () => {
     return <Chip color={color} label={label} />;
   };
 
-  const getAlertIcon = (type: string, severity: string) => {
+  const getAlertIcon = (_type: string, severity: string) => {
     const icons = {
       high: <Error color="error" />,
       medium: <Warning color="warning" />,
@@ -347,7 +338,7 @@ const CampaignDetails: React.FC = () => {
 
       {/* Key Metrics */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Budget Utilization"
             value={`${((campaign.spent / campaign.budget) * 100).toFixed(1)}%`}
@@ -356,7 +347,7 @@ const CampaignDetails: React.FC = () => {
             color="primary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Impressions"
             value={campaign.impressions.toLocaleString()}
@@ -364,7 +355,7 @@ const CampaignDetails: React.FC = () => {
             color="info"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Click-Through Rate"
             value={`${campaign.ctr}%`}
@@ -373,7 +364,7 @@ const CampaignDetails: React.FC = () => {
             color="secondary"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatsCard
             title="Conversions"
             value={campaign.conversions}
@@ -387,14 +378,14 @@ const CampaignDetails: React.FC = () => {
 
       {/* Performance Overview */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 Performance Overview
               </Typography>
               <Grid container spacing={2}>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                   <Box sx={{ textAlign: 'center' }}>
                     <Typography variant="h4" color="primary">
                       ${campaign.cpc}
@@ -404,7 +395,7 @@ const CampaignDetails: React.FC = () => {
                     </Typography>
                   </Box>
                 </Grid>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                   <Box sx={{ textAlign: 'center' }}>
                     <Typography variant="h4" color="secondary">
                       ${campaign.cpm}
@@ -414,7 +405,7 @@ const CampaignDetails: React.FC = () => {
                     </Typography>
                   </Box>
                 </Grid>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                   <Box sx={{ textAlign: 'center' }}>
                     <Typography variant="h4" color="success.main">
                       {campaign.roas}x
@@ -424,7 +415,7 @@ const CampaignDetails: React.FC = () => {
                     </Typography>
                   </Box>
                 </Grid>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                   <Box sx={{ textAlign: 'center' }}>
                     <Typography variant="h4" color="warning.main">
                       ${campaign.dailyBudget}
@@ -438,7 +429,7 @@ const CampaignDetails: React.FC = () => {
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -519,7 +510,7 @@ const CampaignDetails: React.FC = () => {
               </Typography>
               <Grid container spacing={2}>
                 {campaign.creatives.map((creative) => (
-                  <Grid item xs={12} sm={6} md={4} key={creative.id}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={creative.id}>
                     <Card variant="outlined">
                       <CardContent>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>
@@ -563,7 +554,7 @@ const CampaignDetails: React.FC = () => {
                 Campaign Settings
               </Typography>
               <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Card variant="outlined">
                     <CardContent>
                       <Typography variant="subtitle1" gutterBottom>
@@ -596,7 +587,7 @@ const CampaignDetails: React.FC = () => {
                     </CardContent>
                   </Card>
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <Card variant="outlined">
                     <CardContent>
                       <Typography variant="subtitle1" gutterBottom>

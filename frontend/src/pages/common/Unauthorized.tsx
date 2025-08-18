@@ -33,7 +33,16 @@ const Unauthorized: React.FC = () => {
   const handleGoHome = () => {
     // Navigate to appropriate dashboard based on user role
     if (user?.role) {
-      navigate(`/dashboard/${user.role.replace('_', '-')}`);
+      const roleRedirectMap: Record<string, string> = {
+        super_admin: '/superadmin/overview',
+        admin: '/admin/overview',
+        tech_support: '/support/overview',
+        agency: '/agency/overview',
+        media_buyer: '/mediabuyer/campaigns',
+      };
+      
+      const redirectPath = roleRedirectMap[user.role] || '/';
+      navigate(redirectPath);
     } else {
       navigate('/');
     }
@@ -118,7 +127,7 @@ const Unauthorized: React.FC = () => {
                 Current user: <strong>{user.name}</strong>
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Role: <strong>{user.role.replace('_', ' ').toUpperCase()}</strong>
+                Role: <strong>{user.role ? user.role.replace('_', ' ').toUpperCase() : 'Unknown'}</strong>
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Attempted to access: <strong>{from}</strong>

@@ -1,0 +1,1185 @@
+openapi: 3.1.0
+info:
+  title: AdSellers API (Campaigns, Agency, MediaBuyer)
+  version: 1.0.0
+  description: |
+    Contracts generated from backend route implementations in:
+    - src/routes/campaigns.ts
+    - src/routes/agency.ts
+    - src/routes/mediabuyer.ts
+servers:
+  - url: http://localhost:{port}/api/v1
+    variables:
+      port:
+        default: '3000'
+  - url: /api/v1
+
+tags:
+  - name: Campaigns
+  - name: Agency
+  - name: MediaBuyer
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          nullable: true
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          const: false
+        message:
+          type: string
+
+    Pagination:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        pages: { type: integer }
+
+    CampaignCreate:
+      type: object
+      properties:
+        name: { type: string, minLength: 3 }
+        description: { type: string, nullable: true }
+        platform: { type: string }
+        budget: { type: number, nullable: true }
+        startDate: { type: string, format: date-time, nullable: true }
+        endDate: { type: string, format: date-time, nullable: true }
+        status: { type: string, nullable: true }
+        settings: { type: string, nullable: true }
+        teamId: { type: string, nullable: true }
+      required: [name, platform]
+    CampaignUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 3 }
+        description: { type: string, nullable: true }
+        platform: { type: string, nullable: true }
+        budget: { type: number, nullable: true }
+        startDate: { type: string, format: date-time, nullable: true }
+        endDate: { type: string, format: date-time, nullable: true }
+        status: { type: string, nullable: true }
+        settings: { type: string, nullable: true }
+        teamId: { type: string, nullable: true }
+
+    UserSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, nullable: true }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        email: { type: string, format: email, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+    Team:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email, nullable: true }
+        description: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+
+    Campaign:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        platform: { type: string, nullable: true }
+        status: { type: string, nullable: true }
+        teamId: { type: string, nullable: true }
+        userId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+        totalSpend: { type: number, nullable: true }
+        totalRevenue: { type: number, nullable: true }
+        roas: { type: number, nullable: true }
+        ctr: { type: number, nullable: true }
+        cpm: { type: number, nullable: true }
+        cpc: { type: number, nullable: true }
+        conversions: { type: number, nullable: true }
+        user:
+          $ref: '#/components/schemas/UserSummary'
+        team:
+          $ref: '#/components/schemas/Team'
+      additionalProperties: true
+
+    AdSet:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, nullable: true }
+        campaignId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+        impressions: { type: number, nullable: true }
+        clicks: { type: number, nullable: true }
+        _count:
+          type: object
+          properties:
+            creatives: { type: integer, nullable: true }
+        campaign:
+          type: object
+          properties:
+            id: { type: string }
+            name: { type: string }
+            status: { type: string, nullable: true }
+
+    Lead:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string }
+        campaignId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    CampaignPerformance:
+      type: object
+      additionalProperties: true
+    CampaignMetricsSummary:
+      type: object
+      additionalProperties: true
+    CampaignTrends:
+      type: object
+      additionalProperties: true
+    BudgetUtilization:
+      type: object
+      additionalProperties: true
+    TopPerformingCampaigns:
+      type: array
+      items:
+        type: object
+        additionalProperties: true
+    CampaignInsights:
+      type: object
+      additionalProperties: true
+
+    AgencyStats:
+      type: object
+      properties:
+        totalCampaigns: { type: integer }
+        activeCampaigns: { type: integer }
+        totalSpend: { type: number }
+        totalRevenue: { type: number }
+        avgRoas: { type: number }
+        teamMembers: { type: integer }
+        clientCount: { type: integer }
+    AgencyCampaignsResponse:
+      type: object
+      properties:
+        campaigns:
+          type: array
+          items: { $ref: '#/components/schemas/Campaign' }
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    AgencyTeamMember:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        role: { type: string, nullable: true }
+        user: { $ref: '#/components/schemas/UserSummary' }
+        team: { $ref: '#/components/schemas/Team' }
+        activeCampaigns: { type: integer }
+    AgencyTeamResponse:
+      type: object
+      properties:
+        teamMembers:
+          type: array
+          items: { $ref: '#/components/schemas/AgencyTeamMember' }
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    AgencyClient:
+      allOf:
+        - $ref: '#/components/schemas/Team'
+        - type: object
+          properties:
+            totalSpend: { type: number }
+            totalRevenue: { type: number }
+            activeCampaigns: { type: integer }
+            status: { type: string }
+    AgencyClientsResponse:
+      type: object
+      properties:
+        clients:
+          type: array
+          items: { $ref: '#/components/schemas/AgencyClient' }
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    AgencyAnalytics:
+      type: object
+      additionalProperties: true
+
+    HelpCategory:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        icon: { type: string }
+        count: { type: integer }
+    HelpArticle:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        excerpt: { type: string }
+        category: { type: string }
+        readTime: { type: string }
+        views: { type: integer }
+    HelpFAQ:
+      type: object
+      properties:
+        id: { type: integer }
+        question: { type: string }
+        answer: { type: string }
+        category: { type: string }
+    HelpResponse:
+      type: object
+      properties:
+        articles:
+          type: array
+          items: { $ref: '#/components/schemas/HelpArticle' }
+        faqs:
+          type: array
+          items: { $ref: '#/components/schemas/HelpFAQ' }
+        categories:
+          type: array
+          items: { $ref: '#/components/schemas/HelpCategory' }
+
+    MediaBuyerStats:
+      type: object
+      properties:
+        totalCampaigns: { type: integer }
+        activeCampaigns: { type: integer }
+        totalSpend: { type: number }
+        totalRevenue: { type: number }
+        avgRoas: { type: number }
+        avgCtr: { type: number }
+        avgCpm: { type: number }
+        avgCpc: { type: number }
+        totalLeads: { type: integer }
+        qualifiedLeads: { type: integer }
+        totalLeadValue: { type: number }
+        totalImpressions: { type: integer }
+        totalClicks: { type: integer }
+        adSetsCount: { type: integer }
+    MediaBuyerPerformance:
+      type: object
+      properties:
+        timeframe: { type: string }
+        overall:
+          type: object
+          additionalProperties: true
+        campaigns:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    MediaBuyerAlert:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        severity: { type: string }
+        title: { type: string }
+        message: { type: string }
+        campaignId: { type: string }
+        campaignName: { type: string }
+        createdAt: { type: string, format: date-time }
+        isRead: { type: boolean }
+    MediaBuyerOptimization:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string }
+        priority: { type: string }
+        title: { type: string }
+        description: { type: string }
+        campaignId: { type: string }
+        campaignName: { type: string }
+        potentialImpact:
+          type: object
+          additionalProperties: true
+        estimatedCost: { type: number }
+        confidence: { type: number }
+        createdAt: { type: string, format: date-time }
+        status: { type: string }
+
+paths:
+  /campaigns:
+    get:
+      tags: [Campaigns]
+      summary: List campaigns (current user scope)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: teamId
+          schema: { type: string }
+        - in: query
+          name: platform
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: startDate
+          schema: { type: string, format: date-time }
+        - in: query
+          name: endDate
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Campaign list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Campaign' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    post:
+      tags: [Campaigns]
+      summary: Create a campaign
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignCreate' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Campaign' }
+        '400': { description: Validation error }
+        '401': { description: Unauthorized }
+
+  /campaigns/{id}:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign by id
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Campaign' }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+    put:
+      tags: [Campaigns]
+      summary: Update campaign
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CampaignUpdate' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Campaign' }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+    delete:
+      tags: [Campaigns]
+      summary: Delete campaign
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+        '401': { description: Unauthorized }
+        '404': { description: Not found }
+
+  /campaigns/{id}/performance:
+    get:
+      tags: [Campaigns]
+      summary: Campaign performance metrics
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: startDate
+          schema: { type: string, format: date-time }
+        - in: query
+          name: endDate
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/CampaignPerformance' }
+        '401': { description: Unauthorized }
+
+  /campaigns/metrics/summary:
+    get:
+      tags: [Campaigns]
+      summary: Dashboard metrics summary
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, default: week }
+        - in: query
+          name: teamId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/CampaignMetricsSummary' }
+
+  /campaigns/analytics/trends:
+    get:
+      tags: [Campaigns]
+      summary: Performance trends
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, default: week }
+        - in: query
+          name: metric
+          schema: { type: string, default: impressions }
+        - in: query
+          name: teamId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/CampaignTrends' }
+
+  /campaigns/budget/utilization:
+    get:
+      tags: [Campaigns]
+      summary: Budget utilization
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, default: month }
+        - in: query
+          name: teamId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/BudgetUtilization' }
+
+  /campaigns/analytics/top-performing:
+    get:
+      tags: [Campaigns]
+      summary: Top performing campaigns
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 5 }
+        - in: query
+          name: metric
+          schema: { type: string, default: roas }
+        - in: query
+          name: timeframe
+          schema: { type: string, default: week }
+        - in: query
+          name: teamId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/TopPerformingCampaigns' }
+
+  /campaigns/insights:
+    get:
+      tags: [Campaigns]
+      summary: Campaign insights and recommendations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: campaignId
+          schema: { type: string }
+        - in: query
+          name: teamId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/CampaignInsights' }
+
+  /agency/stats:
+    get:
+      tags: [Agency]
+      summary: Agency dashboard stats
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, default: week }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/AgencyStats' }
+        '401': { description: Unauthorized }
+
+  /agency/campaigns:
+    get:
+      tags: [Agency]
+      summary: List agency campaigns
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/AgencyCampaignsResponse' }
+    post:
+      tags: [Agency]
+      summary: Create campaign in agency
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+
+  /agency/campaigns/{id}:
+    get:
+      tags: [Agency]
+      summary: Get campaign details by id (within agency)
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/Campaign' }
+        '404': { description: Not found }
+    put:
+      tags: [Agency]
+      summary: Update agency campaign
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+    delete:
+      tags: [Agency]
+      summary: Delete agency campaign
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+        '404': { description: Not found }
+
+  /agency/team:
+    get:
+      tags: [Agency]
+      summary: List team members
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: role
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/AgencyTeamResponse' }
+
+  /agency/clients:
+    get:
+      tags: [Agency]
+      summary: List clients
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/AgencyClientsResponse' }
+
+  /agency/analytics:
+    get:
+      tags: [Agency]
+      summary: Agency analytics (optionally by agencyId for admins)
+      description: Requires roles: agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: dateRange
+          schema: { type: string, default: last_30_days }
+        - in: query
+          name: platform
+          schema: { type: string, default: '' }
+        - in: query
+          name: metric
+          schema: { type: string, default: spend }
+        - in: query
+          name: agencyId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/AgencyAnalytics' }
+
+  /agency/help:
+    get:
+      tags: [Agency]
+      summary: Help center data
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/HelpResponse' }
+
+  /mediabuyer/stats:
+    get:
+      tags: [MediaBuyer]
+      summary: Media buyer dashboard stats
+      description: Requires roles: media_buyer, agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, default: week }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MediaBuyerStats' }
+
+  /mediabuyer/campaigns:
+    get:
+      tags: [MediaBuyer]
+      summary: List media buyer campaigns
+      description: Requires roles: media_buyer, agency, admin, or super_admin
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      campaigns:
+                        type: array
+                        items: { $ref: '#/components/schemas/Campaign' }
+                      pagination:
+                        $ref: '#/components/schemas/Pagination'
+    post:
+      tags: [MediaBuyer]
+      summary: Create campaign (media buyer)
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+
+  /mediabuyer/campaigns/{id}:
+    put:
+      tags: [MediaBuyer]
+      summary: Update campaign (media buyer-owned)
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+
+  /mediabuyer/adsets:
+    get:
+      tags: [MediaBuyer]
+      summary: List ad sets
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: campaignId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      adSets:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdSet' }
+                      pagination:
+                        $ref: '#/components/schemas/Pagination'
+    post:
+      tags: [MediaBuyer]
+      summary: Create ad set
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+
+  /mediabuyer/adsets/{id}:
+    put:
+      tags: [MediaBuyer]
+      summary: Update ad set
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessResponse' }
+
+  /mediabuyer/leads:
+    get:
+      tags: [MediaBuyer]
+      summary: List leads
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: campaignId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      leads:
+                        type: array
+                        items: { $ref: '#/components/schemas/Lead' }
+                      pagination:
+                        $ref: '#/components/schemas/Pagination'
+
+  /mediabuyer/performance:
+    get:
+      tags: [MediaBuyer]
+      summary: Performance metrics (aggregate + by campaign)
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      parameters:
+        - in: query
+          name: timeframe
+          schema: { type: string, enum: [day, week, month, quarter], default: week }
+        - in: query
+          name: campaignId
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/MediaBuyerPerformance' }
+
+  /mediabuyer/alerts:
+    get:
+      tags: [MediaBuyer]
+      summary: Alerts and notifications
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MediaBuyerAlert' }
+
+  /mediabuyer/optimizations:
+    get:
+      tags: [MediaBuyer]
+      summary: Optimization suggestions
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MediaBuyerOptimization' }
+
+  /mediabuyer/users:
+    get:
+      tags: [MediaBuyer]
+      summary: Users accessible to media buyer
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/UserSummary' }
+
+  /mediabuyer/teams:
+    get:
+      tags: [MediaBuyer]
+      summary: Teams accessible to media buyer
+      security: [{ bearerAuth: [] }]
+      x-roles: [media_buyer, agency, admin, super_admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Team' }

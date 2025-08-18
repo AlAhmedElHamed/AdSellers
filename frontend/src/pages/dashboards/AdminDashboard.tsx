@@ -101,7 +101,7 @@ const AdminDashboard: React.FC = () => {
     queryKey: ['admin-stats'],
     queryFn: async (): Promise<AdminStats> => {
       const response = await apiClient.get('/admin/stats');
-      return response.data;
+      return response.data.data; // Extract data from the success wrapper
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -110,10 +110,10 @@ const AdminDashboard: React.FC = () => {
   const { data: users, isLoading: usersLoading } = useQuery({
     queryKey: ['admin-users', searchQuery, filterStatus],
     queryFn: async (): Promise<User[]> => {
-      const response = await apiClient.get('/admin/users', {
+      const response = await apiClient.get('/admin/users/directory', {
         params: { search: searchQuery, status: filterStatus },
       });
-      return response.data;
+      return response.data.data?.users || [];
     },
     staleTime: 2 * 60 * 1000,
   });
@@ -125,7 +125,7 @@ const AdminDashboard: React.FC = () => {
       const response = await apiClient.get('/admin/agencies', {
         params: { search: searchQuery, status: filterStatus },
       });
-      return response.data;
+      return response.data.data || []; // Extract data from the success wrapper
     },
     staleTime: 2 * 60 * 1000,
   });
@@ -135,7 +135,7 @@ const AdminDashboard: React.FC = () => {
     queryKey: ['pending-approvals'],
     queryFn: async (): Promise<PendingApproval[]> => {
       const response = await apiClient.get('/admin/approvals/pending');
-      return response.data;
+      return response.data.data || []; // Extract data from the success wrapper
     },
     staleTime: 1 * 60 * 1000,
   });
@@ -177,56 +177,73 @@ const AdminDashboard: React.FC = () => {
     {
       id: 'user',
       label: t('dashboard.admin.user'),
-      render: (row: User) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
-            {row.name.charAt(0)}
-          </Avatar>
-          <Box>
-            <Typography variant="body2" fontWeight="medium">
-              {row.name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {row.email}
-            </Typography>
+      render: (row: User) => {
+        if (!row) return <Typography variant="body2">-</Typography>;
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
+              {row.name?.charAt(0) || '?'}
+            </Avatar>
+            <Box>
+              <Typography variant="body2" fontWeight="medium">
+                {row.name || 'Unknown'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {row.email || 'No email'}
+              </Typography>
+            </Box>
           </Box>
-        </Box>
-      ),
+        );
+      },
     },
     {
       id: 'role',
       label: t('dashboard.common.role'),
-      render: (row: User) => (
-        <Chip size="small" label={row.role} variant="outlined" />
-      ),
+      render: (row: User) => {
+        if (!row?.role) return <Typography variant="body2">-</Typography>;
+        return <Chip size="small" label={row.role} variant="outlined" />;
+      },
     },
     {
       id: 'status',
       label: t('dashboard.common.status'),
-      render: (row: User) => getStatusChip(row.status),
+      render: (row: User) => {
+        if (!row?.status) return <Typography variant="body2">-</Typography>;
+        return getStatusChip(row.status);
+      },
     },
     {
       id: 'lastLogin',
       label: t('dashboard.admin.lastLogin'),
-      render: (row: User) => (
-        <Typography variant="body2" color="text.secondary">
-          {new Date(row.lastLogin).toLocaleDateString()}
-        </Typography>
-      ),
+      render: (row: User) => {
+        if (!row?.lastLogin) return <Typography variant="body2" color="text.secondary">Never</Typography>;
+        try {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              {new Date(row.lastLogin).toLocaleDateString()}
+            </Typography>
+          );
+        } catch (error) {
+          return <Typography variant="body2" color="text.secondary">Invalid Date</Typography>;
+        }
+      },
     },
     {
       id: 'actions',
       label: t('dashboard.common.actions'),
-      render: (row: User) => (
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <IconButton size="small">
-            <Edit fontSize="small" />
-          </IconButton>
-          <IconButton size="small" color="error">
-            <Block fontSize="small" />
-          </IconButton>
-        </Box>
-      ),
+      render: (row: User) => {
+        if (!row) return <Typography variant="body2">-</Typography>;
+        return (
+          <Box component="div" sx={{ display: 'flex', gap: 1 }}>
+            <IconButton size="small">
+              <Edit fontSize="small" />
+            </IconButton>
+            <IconButton size="small" color="error">
+              <Block fontSize="small" />
+            </IconButton>
+          </Box>
+        );
+      },
     },
   ];
 
@@ -234,53 +251,71 @@ const AdminDashboard: React.FC = () => {
     {
       id: 'agency',
       label: t('dashboard.admin.agency'),
-      render: (row: Agency) => (
-        <Box>
-          <Typography variant="body2" fontWeight="medium">
-            {row.name}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {t('dashboard.admin.owner')}: {row.owner}
-          </Typography>
-        </Box>
-      ),
+      render: (row: Agency) => {
+        if (!row) return <Typography variant="body2">-</Typography>;
+        return (
+          <Box component="div">
+            <Typography variant="body2" fontWeight="medium" component="span">
+              {row.name || 'Unknown Agency'}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }}>
+              {t('dashboard.admin.owner')}: {row.owner || 'Unknown'}
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       id: 'status',
       label: t('dashboard.common.status'),
-      render: (row: Agency) => getStatusChip(row.status),
+      render: (row: Agency) => {
+        if (!row?.status) return <Typography variant="body2">-</Typography>;
+        return getStatusChip(row.status);
+      },
     },
     {
       id: 'members',
       label: t('dashboard.admin.members'),
-      render: (row: Agency) => (
-        <Typography variant="body2">{row.memberCount}</Typography>
-      ),
+      render: (row: Agency) => {
+        if (!row || typeof row.memberCount !== 'number') return <Typography variant="body2">-</Typography>;
+        return <Typography variant="body2">{row.memberCount}</Typography>;
+      },
     },
     {
       id: 'campaigns',
       label: t('dashboard.admin.campaigns'),
-      render: (row: Agency) => (
-        <Typography variant="body2">{row.campaignCount}</Typography>
-      ),
+      render: (row: Agency) => {
+        if (!row || typeof row.campaignCount !== 'number') return <Typography variant="body2">-</Typography>;
+        return <Typography variant="body2">{row.campaignCount}</Typography>;
+      },
     },
     {
       id: 'revenue',
       label: t('dashboard.admin.revenue'),
-      render: (row: Agency) => (
-        <Typography variant="body2" fontWeight="medium">
-          ${row.revenue.toLocaleString()}
-        </Typography>
-      ),
+      render: (row: Agency) => {
+        if (!row || typeof row.revenue !== 'number') return <Typography variant="body2">-</Typography>;
+        try {
+          return (
+            <Typography variant="body2" fontWeight="medium">
+              ${row.revenue.toLocaleString()}
+            </Typography>
+          );
+        } catch (error) {
+          return <Typography variant="body2">$0</Typography>;
+        }
+      },
     },
     {
       id: 'actions',
       label: t('dashboard.common.actions'),
-      render: (row: Agency) => (
-        <IconButton size="small">
-          <MoreVert fontSize="small" />
-        </IconButton>
-      ),
+      render: (row: Agency) => {
+        if (!row) return <Typography variant="body2">-</Typography>;
+        return (
+          <IconButton size="small">
+            <MoreVert fontSize="small" />
+          </IconButton>
+        );
+      },
     },
   ];
 
@@ -398,11 +433,11 @@ const AdminDashboard: React.FC = () => {
                     <ListItemText
                       primary={approval.title}
                       secondary={
-                        <Box>
-                          <Typography variant="body2" color="text.secondary">
+                        <Box component="span">
+                          <Typography variant="body2" color="text.secondary" component="span">
                             {approval.description}
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" color="text.secondary" component="span" sx={{ display: 'block' }}>
                             {t('dashboard.admin.submittedBy')} {approval.submittedBy} • {new Date(approval.submittedAt).toLocaleDateString()}
                           </Typography>
                         </Box>
@@ -455,13 +490,13 @@ const AdminDashboard: React.FC = () => {
                 />
               </Box>
               <DataTable
-                data={users || []}
+                data={(users || []).filter(user => user && user.id && user.name)}
                 columns={userColumns}
                 loading={usersLoading}
                 pagination={{
                   page: 0,
                   rowsPerPage: 10,
-                  total: users?.length || 0,
+                  total: (users || []).filter(user => user && user.id && user.name).length,
                   onPageChange: () => {},
                   onRowsPerPageChange: () => {}
                 }}
@@ -483,13 +518,13 @@ const AdminDashboard: React.FC = () => {
                 />
               </Box>
               <DataTable
-                data={agencies || []}
+                data={(agencies || []).filter(agency => agency && agency.id && agency.name)}
                 columns={agencyColumns}
                 loading={agenciesLoading}
                 pagination={{
                   page: 0,
                   rowsPerPage: 10,
-                  total: agencies?.length || 0,
+                  total: (agencies || []).filter(agency => agency && agency.id && agency.name).length,
                   onPageChange: () => {},
                   onRowsPerPageChange: () => {}
                 }}

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import recommendationsRouter from './ai/recommendations';
 import creativeRouter from './ai/creative';
 import decisionsRouter from './ai/decisions';
+import projectsRouter from './projects';
 import { logger } from '../../../utils/logger';
 
 const router = Router();
@@ -17,6 +18,9 @@ router.use((req, res, next) => {
   });
   next();
 });
+
+// Projects Routes
+router.use('/projects', projectsRouter);
 
 // AI Routes
 router.use('/ai/recommendations', recommendationsRouter);
@@ -40,6 +44,16 @@ router.get('/docs', (req, res) => {
     message: 'AdSellers AI API v1 Documentation',
     version: '1.0.0',
     endpoints: {
+      projects: {
+        description: 'Project management endpoints',
+        endpoints: [
+          'GET /projects',
+          'POST /projects',
+          'GET /projects/:id',
+          'PUT /projects/:id',
+          'DELETE /projects/:id'
+        ]
+      },
       ai: {
         recommendations: {
           description: 'AI-powered campaign recommendations',
@@ -120,6 +134,7 @@ router.use('*', (req, res) => {
     availableEndpoints: [
       '/api/v1/health',
       '/api/v1/docs',
+      '/api/v1/projects/*',
       '/api/v1/ai/recommendations/*',
       '/api/v1/ai/creative/*',
       '/api/v1/ai/decisions/*'

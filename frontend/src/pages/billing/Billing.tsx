@@ -24,10 +24,7 @@ import {
   DialogContent,
   DialogActions,
   TextField,
-  FormControl,
-  InputLabel,
-  Select,
-  SelectChangeEvent,
+
   Alert,
   LinearProgress,
   Divider,
@@ -40,22 +37,18 @@ import {
 } from '@mui/material';
 import {
   CreditCard,
-  Receipt,
+
   Download,
   MoreVert,
   Add,
   Edit,
   Delete,
-  Payment,
+
   AccountBalance,
-  TrendingUp,
+
   Warning,
   CheckCircle,
-  Schedule,
-  AttachMoney,
-  Notifications,
-  Security,
-  History,
+
   Settings,
   Upgrade,
   Star,
@@ -64,33 +57,36 @@ import {
   CorporateFare,
 } from '@mui/icons-material';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import StatsCard from '../../components/common/StatsCard';
+
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { apiClient } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
 
 interface BillingData {
-  subscription: {
+  currentPlan: {
     id: string;
-    plan: string;
-    status: 'active' | 'past_due' | 'canceled' | 'trialing';
-    current_period_start: string;
-    current_period_end: string;
-    cancel_at_period_end: boolean;
-    trial_end?: string;
-    amount: number;
+    name: string;
+    price: number;
     currency: string;
     interval: 'month' | 'year';
     features: string[];
   };
+  subscription: {
+    id: string;
+    status: 'active' | 'past_due' | 'canceled' | 'trialing';
+    currentPeriodStart: string;
+    currentPeriodEnd: string;
+    cancelAtPeriodEnd: boolean;
+    trialEnd?: string;
+  };
   usage: {
     campaigns: { used: number; limit: number };
     users: { used: number; limit: number };
-    api_calls: { used: number; limit: number };
+    apiCalls: { used: number; limit: number };
     storage: { used: number; limit: number };
   };
   paymentMethods: PaymentMethod[];
@@ -163,14 +159,13 @@ interface Plan {
 }
 
 const Billing: React.FC = () => {
-  const { user } = useAuthStore();
   const queryClient = useQueryClient();
   const [currentTab, setCurrentTab] = useState(0);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [addPaymentOpen, setAddPaymentOpen] = useState(false);
   const [changePlanOpen, setChangePlanOpen] = useState(false);
   const [cancelSubscriptionOpen, setCancelSubscriptionOpen] = useState(false);
-  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+
 
   // Fetch billing data
   const { data: billingData, isLoading } = useQuery({
@@ -191,29 +186,9 @@ const Billing: React.FC = () => {
     },
   });
 
-  // Add payment method mutation
-  const addPaymentMethodMutation = useMutation({
-    mutationFn: async (paymentData: any) => {
-      const response = await apiClient.post('/billing/payment-methods', paymentData);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['billing'] });
-      setAddPaymentOpen(false);
-    },
-  });
 
-  // Change plan mutation
-  const changePlanMutation = useMutation({
-    mutationFn: async (planId: string) => {
-      const response = await apiClient.post('/billing/change-plan', { plan_id: planId });
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['billing'] });
-      setChangePlanOpen(false);
-    },
-  });
+
+
 
   // Cancel subscription mutation
   const cancelSubscriptionMutation = useMutation({
@@ -227,7 +202,7 @@ const Billing: React.FC = () => {
     },
   });
 
-  const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setCurrentTab(newValue);
   };
 
@@ -237,6 +212,18 @@ const Billing: React.FC = () => {
 
   const handleMenuClose = () => {
     setAnchorEl(null);
+  };
+
+  // Utility functions
+  const getUsagePercentage = (used: number, limit: number): number => {
+    if (limit === 0) return 0;
+    return Math.min((used / limit) * 100, 100);
+  };
+
+  const getUsageColor = (percentage: number): 'primary' | 'warning' | 'error' => {
+    if (percentage >= 90) return 'error';
+    if (percentage >= 75) return 'warning';
+    return 'primary';
   };
 
   const getStatusColor = (status: string) => {
@@ -271,15 +258,7 @@ const Billing: React.FC = () => {
     return new Date(dateString).toLocaleDateString();
   };
 
-  const getUsagePercentage = (used: number, limit: number) => {
-    return Math.min((used / limit) * 100, 100);
-  };
 
-  const getUsageColor = (percentage: number) => {
-    if (percentage >= 90) return 'error';
-    if (percentage >= 75) return 'warning';
-    return 'success';
-  };
 
   if (isLoading) {
     return <LoadingSpinner variant="circular" size="large" message="Loading billing information..." />;
@@ -336,7 +315,7 @@ const Billing: React.FC = () => {
 
         {/* Subscription Overview */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid item xs={12} md={8}>
+          <Grid size={{ xs: 12, md: 8 }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 3 }}>
@@ -346,11 +325,11 @@ const Billing: React.FC = () => {
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                       <Typography variant="h4">
-                        {billingData?.subscription.plan || 'Professional'}
+                        {billingData?.currentPlan?.name || 'Professional'}
                       </Typography>
                       <Chip
-                        label={billingData?.subscription.status || 'active'}
-                        color={getStatusColor(billingData?.subscription.status || 'active') as any}
+                        label={billingData?.subscription?.status || 'active'}
+                        color={getStatusColor(billingData?.subscription?.status || 'active') as any}
                         size="small"
                       />
                     </Box>
@@ -358,41 +337,41 @@ const Billing: React.FC = () => {
                   <Box sx={{ textAlign: 'right' }}>
                     <Typography variant="h4">
                       {formatCurrency(
-                        billingData?.subscription.amount || 0,
-                        billingData?.subscription.currency
+                        billingData?.currentPlan?.price || 0,
+                        billingData?.currentPlan?.currency
                       )}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      per {billingData?.subscription.interval || 'month'}
+                      per {billingData?.currentPlan?.interval || 'month'}
                     </Typography>
                   </Box>
                 </Box>
                 <Divider sx={{ my: 2 }} />
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant="body2" color="text.secondary">
                       Current Period
                     </Typography>
                     <Typography variant="body1">
-                      {formatDate(billingData?.subscription.current_period_start || '')} -{' '}
-                      {formatDate(billingData?.subscription.current_period_end || '')}
+                      {formatDate(billingData?.subscription?.currentPeriodStart || '')} -{' '}
+                      {formatDate(billingData?.subscription?.currentPeriodEnd || '')}
                     </Typography>
                   </Grid>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography variant="body2" color="text.secondary">
                       Next Billing Date
                     </Typography>
                     <Typography variant="body1">
-                      {formatDate(billingData?.subscription.current_period_end || '')}
+                      {formatDate(billingData?.subscription?.currentPeriodEnd || '')}
                     </Typography>
                   </Grid>
                 </Grid>
-                {billingData?.subscription.trial_end && (
+                {billingData?.subscription?.trialEnd && (
                   <Alert severity="info" sx={{ mt: 2 }}>
-                    Your trial ends on {formatDate(billingData.subscription.trial_end)}
+                    Trial ends on {formatDate(billingData?.subscription?.trialEnd || '')}
                   </Alert>
                 )}
-                {billingData?.subscription.cancel_at_period_end && (
+                {billingData?.subscription?.cancelAtPeriodEnd && (
                   <Alert severity="warning" sx={{ mt: 2 }}>
                     Your subscription will be canceled at the end of the current period.
                   </Alert>
@@ -400,7 +379,7 @@ const Billing: React.FC = () => {
               </CardContent>
             </Card>
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
@@ -410,19 +389,19 @@ const Billing: React.FC = () => {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Campaigns</Typography>
                     <Typography variant="body2">
-                      {billingData?.usage.campaigns.used || 0} / {billingData?.usage.campaigns.limit || 0}
+                      {billingData?.usage?.campaigns?.used || 0} / {billingData?.usage?.campaigns?.limit || 0}
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
                     value={getUsagePercentage(
-                      billingData?.usage.campaigns.used || 0,
-                      billingData?.usage.campaigns.limit || 1
+                      billingData?.usage?.campaigns?.used || 0,
+                      billingData?.usage?.campaigns?.limit || 1
                     )}
                     color={getUsageColor(
                       getUsagePercentage(
-                        billingData?.usage.campaigns.used || 0,
-                        billingData?.usage.campaigns.limit || 1
+                        billingData?.usage?.campaigns?.used || 0,
+                        billingData?.usage?.campaigns?.limit || 1
                       )
                     ) as any}
                     sx={{ mb: 2 }}
@@ -432,19 +411,19 @@ const Billing: React.FC = () => {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Team Members</Typography>
                     <Typography variant="body2">
-                      {billingData?.usage.users.used || 0} / {billingData?.usage.users.limit || 0}
+                      {billingData?.usage?.users?.used || 0} / {billingData?.usage?.users?.limit || 0}
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
                     value={getUsagePercentage(
-                      billingData?.usage.users.used || 0,
-                      billingData?.usage.users.limit || 1
+                      billingData?.usage?.users?.used || 0,
+                      billingData?.usage?.users?.limit || 1
                     )}
                     color={getUsageColor(
                       getUsagePercentage(
-                        billingData?.usage.users.used || 0,
-                        billingData?.usage.users.limit || 1
+                        billingData?.usage?.users?.used || 0,
+                        billingData?.usage?.users?.limit || 1
                       )
                     ) as any}
                     sx={{ mb: 2 }}
@@ -454,20 +433,20 @@ const Billing: React.FC = () => {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">API Calls</Typography>
                     <Typography variant="body2">
-                      {(billingData?.usage.api_calls.used || 0).toLocaleString()} /{' '}
-                      {(billingData?.usage.api_calls.limit || 0).toLocaleString()}
+                      {(billingData?.usage?.apiCalls?.used || 0).toLocaleString()} /{' '}
+                      {(billingData?.usage?.apiCalls?.limit || 0).toLocaleString()}
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
                     value={getUsagePercentage(
-                      billingData?.usage.api_calls.used || 0,
-                      billingData?.usage.api_calls.limit || 1
+                      billingData?.usage?.apiCalls?.used || 0,
+                      billingData?.usage?.apiCalls?.limit || 1
                     )}
                     color={getUsageColor(
                       getUsagePercentage(
-                        billingData?.usage.api_calls.used || 0,
-                        billingData?.usage.api_calls.limit || 1
+                        billingData?.usage?.apiCalls?.used || 0,
+                        billingData?.usage?.apiCalls?.limit || 1
                       )
                     ) as any}
                     sx={{ mb: 2 }}
@@ -477,20 +456,20 @@ const Billing: React.FC = () => {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">Storage</Typography>
                     <Typography variant="body2">
-                      {((billingData?.usage.storage.used || 0) / 1024 / 1024 / 1024).toFixed(1)} GB /{' '}
-                      {((billingData?.usage.storage.limit || 0) / 1024 / 1024 / 1024).toFixed(0)} GB
+                      {((billingData?.usage?.storage?.used || 0) / 1024 / 1024 / 1024).toFixed(1)} GB /{' '}
+                      {((billingData?.usage?.storage?.limit || 0) / 1024 / 1024 / 1024).toFixed(0)} GB
                     </Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"
                     value={getUsagePercentage(
-                      billingData?.usage.storage.used || 0,
-                      billingData?.usage.storage.limit || 1
+                      billingData?.usage?.storage?.used || 0,
+                      billingData?.usage?.storage?.limit || 1
                     )}
                     color={getUsageColor(
                       getUsagePercentage(
-                        billingData?.usage.storage.used || 0,
-                        billingData?.usage.storage.limit || 1
+                        billingData?.usage?.storage?.used || 0,
+                        billingData?.usage?.storage?.limit || 1
                       )
                     ) as any}
                   />
@@ -536,7 +515,7 @@ const Billing: React.FC = () => {
                 </Box>
                 <Grid container spacing={2}>
                   {billingData?.paymentMethods?.map((method) => (
-                    <Grid item xs={12} sm={6} md={4} key={method.id}>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={method.id}>
                       <Card variant="outlined">
                         <CardContent>
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>
@@ -676,8 +655,8 @@ const Billing: React.FC = () => {
                   Available Plans
                 </Typography>
                 <Grid container spacing={3}>
-                  {plans?.map((plan) => (
-                    <Grid item xs={12} md={4} key={plan.id}>
+                  {(Array.isArray(plans) ? plans : [])?.map((plan) => (
+                    <Grid size={{ xs: 12, md: 6 }} key={plan.id}>
                       <Card
                         variant={plan.popular ? 'elevation' : 'outlined'}
                         sx={{
@@ -704,7 +683,7 @@ const Billing: React.FC = () => {
                         <CardContent sx={{ textAlign: 'center', pt: plan.popular ? 4 : 2 }}>
                           <Box sx={{ mb: 2 }}>
                             {plan.enterprise ? (
-                  <CorporateFare color="primary" sx={{ fontSize: 40 }} />
+                              <CorporateFare color="primary" sx={{ fontSize: 40 }} />
                             ) : plan.name === 'Professional' ? (
                               <Diamond color="primary" sx={{ fontSize: 40 }} />
                             ) : plan.name === 'Business' ? (
@@ -729,9 +708,9 @@ const Billing: React.FC = () => {
                             variant={plan.popular ? 'contained' : 'outlined'}
                             fullWidth
                             sx={{ mb: 2 }}
-                            disabled={billingData?.subscription.plan === plan.name}
+                            disabled={billingData?.currentPlan?.name === plan.name}
                           >
-                            {billingData?.subscription.plan === plan.name ? 'Current Plan' : 'Select Plan'}
+                            {billingData?.currentPlan?.name === plan.name ? 'Current Plan' : 'Select Plan'}
                           </Button>
                           <List dense>
                             {plan.features.map((feature, index) => (
@@ -768,10 +747,10 @@ const Billing: React.FC = () => {
                 sx={{ mb: 2 }}
               />
               <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid item xs={6}>
+                <Grid size={6}>
                   <TextField fullWidth label="Expiry Date" placeholder="MM/YY" />
                 </Grid>
-                <Grid item xs={6}>
+                <Grid size={6}>
                   <TextField fullWidth label="CVC" placeholder="123" />
                 </Grid>
               </Grid>
@@ -799,13 +778,13 @@ const Billing: React.FC = () => {
           <DialogTitle>Change Subscription Plan</DialogTitle>
           <DialogContent>
             <Grid container spacing={2} sx={{ pt: 2 }}>
-              {plans?.map((plan) => (
-                <Grid item xs={12} sm={6} md={4} key={plan.id}>
+              {(Array.isArray(plans) ? plans : [])?.map((plan) => (
+                <Grid size={{ xs: 12, sm: 6, md: 4 }} key={plan.id}>
                   <Card
-                    variant={billingData?.subscription.plan === plan.name ? 'elevation' : 'outlined'}
+                    variant={billingData?.currentPlan?.name === plan.name ? 'elevation' : 'outlined'}
                     sx={{
                       cursor: 'pointer',
-                      ...(billingData?.subscription.plan === plan.name && {
+                      ...(billingData?.currentPlan?.name === plan.name && {
                         border: 2,
                         borderColor: 'primary.main',
                       }),
@@ -821,7 +800,7 @@ const Billing: React.FC = () => {
                       <Typography variant="body2" color="text.secondary">
                         per {plan.interval}
                       </Typography>
-                      {billingData?.subscription.plan === plan.name && (
+                      {billingData?.currentPlan?.name === plan.name && (
                         <Chip label="Current" color="primary" size="small" sx={{ mt: 1 }} />
                       )}
                     </CardContent>

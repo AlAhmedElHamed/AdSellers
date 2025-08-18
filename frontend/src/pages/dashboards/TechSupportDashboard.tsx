@@ -107,7 +107,7 @@ const TechSupportDashboard: React.FC = () => {
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery({
     queryKey: ['support-stats'],
     queryFn: async (): Promise<SupportStats> => {
-      const response = await apiClient.get('/support/stats');
+      const response = await apiClient.get('/techsupport/stats');
       return response.data;
     },
     staleTime: 2 * 60 * 1000,
@@ -117,7 +117,7 @@ const TechSupportDashboard: React.FC = () => {
   const { data: tickets, isLoading: ticketsLoading } = useQuery({
     queryKey: ['support-tickets', searchQuery, filterStatus],
     queryFn: async (): Promise<SupportTicket[]> => {
-      const response = await apiClient.get('/support/tickets', {
+      const response = await apiClient.get('/techsupport/tickets', {
         params: { search: searchQuery, status: filterStatus },
       });
       return response.data;
@@ -129,7 +129,7 @@ const TechSupportDashboard: React.FC = () => {
   const { data: metrics, isLoading: metricsLoading } = useQuery({
     queryKey: ['system-metrics'],
     queryFn: async (): Promise<SystemMetric[]> => {
-      const response = await apiClient.get('/support/metrics');
+      const response = await apiClient.get('/techsupport/system');
       return response.data;
     },
     staleTime: 30 * 1000, // 30 seconds
@@ -139,7 +139,7 @@ const TechSupportDashboard: React.FC = () => {
   const { data: articles, isLoading: articlesLoading } = useQuery({
     queryKey: ['kb-articles'],
     queryFn: async (): Promise<KnowledgeBaseArticle[]> => {
-      const response = await apiClient.get('/support/knowledge-base');
+      const response = await apiClient.get('/techsupport/knowledge-base');
       return response.data;
     },
     staleTime: 10 * 60 * 1000,

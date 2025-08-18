@@ -75,7 +75,13 @@ export const authenticate = async (
     logger.info('👤 User loaded successfully', {
       userId: user.id,
       email: user.email,
-      roles: user.userRoles?.map(ur => ur.role?.name)
+      userRoles: user.userRoles?.map(ur => ({
+        roleId: ur.role?.id,
+        roleName: ur.role?.name
+      })),
+      primaryRole: user.userRoles?.[0]?.role?.name || 'unknown',
+      totalRoles: user.userRoles?.length || 0,
+      teamMemberships: user.teamMemberships?.length || 0
     });
 
     // Note: isActive field not implemented in current schema
@@ -88,8 +94,22 @@ export const authenticate = async (
       throw new AppError('Email verification required', 401);
     }
 
+    // Transform user object to match frontend expectations
+    const transformedUser = {
+      ...user,
+      role: user.userRoles?.[0]?.role?.name || 'unknown',
+      teams: user.teamMemberships?.map(tm => ({
+        ...tm.team,
+        role: tm.role
+      })) || [],
+      // Keep userRoles for authorization middleware
+      userRoles: user.userRoles,
+      // Keep teamMemberships for agency routes
+      teamMemberships: user.teamMemberships
+    };
+
     // Attach user and token to request
-    (req as TypedRequestUser).user = user;
+    (req as TypedRequestUser).user = transformedUser;
     (req as TypedRequestUser).token = token;
 
     logger.debug('User authenticated successfully', {
@@ -173,14 +193,32 @@ export const authorize = (...roles: string[]) => {
     
     const typedReq = req as TypedRequestUser;
 
-    const userRoles = typedReq.user.userRoles?.map((ur: any) => ur.role.name) || [];
+    // Enhanced role checking with multiple fallbacks
+    const userRoles = typedReq.user.userRoles?.map((ur: any) => ur.role?.name).filter(Boolean) || [];
+    const primaryRole = (typedReq.user as any).role || typedReq.user.userRoles?.[0]?.role?.name;
+    
+    // Check if user has any of the required roles
     const hasRole = roles.some(role => userRoles.includes(role));
+    
+    // Enhanced logging for debugging
+    logger.info('🔍 Role authorization check', {
+      userId: typedReq.user.id,
+      email: typedReq.user.email,
+      requiredRoles: roles,
+      userRoles,
+      primaryRole,
+      hasRole,
+      authorizationResult: hasRole ? 'ALLOWED' : 'DENIED'
+    });
 
     if (!hasRole) {
-      logger.warn('Authorization failed - insufficient role', {
+      logger.warn('❌ Authorization failed - insufficient role', {
         userId: typedReq.user.id,
+        email: typedReq.user.email,
         requiredRoles: roles,
-        userRoles
+        userRoles,
+        primaryRole,
+        reason: 'User does not have any of the required roles'
       });
       next(new AppError('Insufficient permissions', 403));
       return;

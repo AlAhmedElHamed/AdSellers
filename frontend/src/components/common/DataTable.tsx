@@ -86,6 +86,8 @@ const DataTable = <T extends Record<string, any>>({
   emptyMessage = 'No data available',
   getRowId = (row) => row.id,
 }: DataTableProps<T>) => {
+  // Ensure data is always an array
+  const safeData = Array.isArray(data) ? data : [];
   const [selected, setSelected] = useState<string[]>([]);
   const [actionAnchorEl, setActionAnchorEl] = useState<{
     element: HTMLElement;
@@ -94,7 +96,7 @@ const DataTable = <T extends Record<string, any>>({
 
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      const newSelected = data.map(getRowId);
+      const newSelected = safeData.map(getRowId);
       setSelected(newSelected);
       onSelectionChange?.(newSelected);
     } else {
@@ -142,14 +144,29 @@ const DataTable = <T extends Record<string, any>>({
   const isSelected = (id: string) => selected.indexOf(id) !== -1;
 
   const renderCell = (column: Column<T>, row: T) => {
+    // Safety check: if row is undefined or null, return empty cell
+    if (!row) {
+      return '-';
+    }
+    
     const value = row[column.id];
     
     if (column.render) {
-      return column.render(value, row);
+      try {
+        return column.render(value, row);
+      } catch (error) {
+        console.warn('DataTable render error:', error);
+        return '-';
+      }
     }
     
     if (column.format) {
-      return column.format(value, row);
+      try {
+        return column.format(value, row);
+      } catch (error) {
+        console.warn('DataTable format error:', error);
+        return '-';
+      }
     }
     
     // Default rendering for common data types
@@ -212,8 +229,8 @@ const DataTable = <T extends Record<string, any>>({
                 <TableCell padding="checkbox">
                   <Checkbox
                     color="primary"
-                    indeterminate={selected.length > 0 && selected.length < data.length}
-                    checked={data.length > 0 && selected.length === data.length}
+                    indeterminate={selected.length > 0 && selected.length < safeData.length}
+                    checked={safeData.length > 0 && selected.length === safeData.length}
                     onChange={handleSelectAllClick}
                     inputProps={{
                       'aria-label': 'select all items',
@@ -258,7 +275,7 @@ const DataTable = <T extends Record<string, any>>({
             <LoadingSkeleton />
           ) : (
             <TableBody>
-              {data.length === 0 ? (
+              {safeData.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={
@@ -273,7 +290,7 @@ const DataTable = <T extends Record<string, any>>({
                   </TableCell>
                 </TableRow>
               ) : (
-                data.map((row) => {
+                safeData.map((row) => {
                   const rowId = getRowId(row);
                   const isItemSelected = isSelected(rowId);
                   const labelId = `enhanced-table-checkbox-${rowId}`;

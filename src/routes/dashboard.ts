@@ -698,8 +698,8 @@ router.get('/:role/top-campaigns', asyncHandler(async (req: Request, res: Respon
         status: true,
         totalSpend: true,
         totalRevenue: true,
-        impressions: true,
-        clicks: true,
+        // impressions: true, // Field not available in current schema
+        // clicks: true, // Field not available in current schema
         conversions: true,
         ctr: true,
         roas: true

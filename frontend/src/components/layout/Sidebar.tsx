@@ -36,10 +36,18 @@ import {
   AccountBalance,
   Assessment,
   Speed,
+  ManageAccounts,
+  AttachMoney,
+  Shield,
+  Api,
+  Insights,
+  CloudSync,
+  FolderOpen,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { UserRoleType, hasPermission } from '../../types/auth';
+import Logo from '../common/Logo';
 
 interface SidebarProps {
   onItemClick?: () => void;
@@ -159,96 +167,270 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
         },
       ],
     },
+    // Core Features Group
     {
-      id: 'campaigns',
-      label: t('navigation.campaigns'),
+      id: 'core-features',
+      label: 'Core Features',
       icon: <Campaign />,
-      path: getRoleBasedPath('/campaigns'),
-      roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-      permissions: ['campaign:read'],
-    },
-    {
-      id: 'analytics',
-      label: t('navigation.analytics'),
-      icon: <Analytics />,
-      path: getRoleBasedPath('/analytics'),
-      roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-      permissions: ['analytics:read'],
-    },
-    {
-      id: 'ai-assistant',
-      label: t('navigation.aiAssistant'),
-      icon: <SmartToy />,
-      path: getRoleBasedPath('/ai-assistant'),
-      roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
-    },
-    {
-      id: 'users',
-      label: t('navigation.userManagement'),
-      icon: <People />,
-      path: getRoleBasedPath('/users'),
-      roles: ['super_admin', 'admin', 'tech_support', 'media_buyer'],
-      permissions: ['user:read'],
-    },
-    {
-      id: 'teams',
-      label: t('navigation.teamManagement'),
-      icon: <Group />,
-      path: getRoleBasedPath('/teams'),
-      roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
-      permissions: ['team:read'],
-    },
-    {
-      id: 'billing',
-      label: t('navigation.billing'),
-      icon: <Payment />,
-      path: getRoleBasedPath('/billing'),
-      roles: ['super_admin', 'admin', 'agency'],
-      permissions: ['billing:read'],
-    },
-    {
-      id: 'reports',
-      label: t('navigation.reports'),
-      icon: <Assessment />,
-      path: getRoleBasedPath('/reports'),
-      roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
-    },
-    {
-      id: 'system',
-      label: t('navigation.system'),
-      icon: <Storage />,
       children: [
         {
-          id: 'system-health',
-          label: t('navigation.systemHealth'),
-          icon: <Security />,
-          path: getRoleBasedPath('/system/health'),
-          roles: ['super_admin', 'tech_support', 'agency', 'media_buyer'],
-          permissions: ['system:read'],
+          id: 'projects',
+          label: t('navigation.projects'),
+          icon: <FolderOpen />,
+          path: getRoleBasedPath('/projects'),
+          roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
         },
         {
-          id: 'performance-monitoring',
-          label: t('navigation.performanceMonitor'),
-          icon: <Speed />,
-          path: getRoleBasedPath('/system/performance'),
-          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
-          permissions: ['system:read'],
+          id: 'campaigns',
+          label: t('navigation.campaigns'),
+          icon: <Campaign />,
+          path: getRoleBasedPath('/campaigns'),
+          roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
+          permissions: ['campaign:read'],
         },
         {
-          id: 'audit-logs',
-          label: t('navigation.auditLogs'),
-          icon: <Security />,
-          path: getRoleBasedPath('/system/audit'),
-          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
-          permissions: ['audit:read'],
+          id: 'analytics',
+          label: t('navigation.analytics'),
+          icon: <Analytics />,
+          path: getRoleBasedPath('/analytics'),
+          roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
+          permissions: ['analytics:read'],
+        },
+        {
+          id: 'ai-assistant',
+          label: t('navigation.aiAssistant'),
+          icon: <SmartToy />,
+          path: getRoleBasedPath('/ai-assistant'),
+          roles: ['super_admin', 'admin', 'agency', 'media_buyer'],
+        },
+      ],
+    },
+    // Standard Management Group
+    {
+      id: 'standard-management',
+      label: 'Management',
+      icon: <People />,
+      children: [
+        {
+          id: 'users',
+          label: t('navigation.userManagement'),
+          icon: <People />,
+          path: getRoleBasedPath('/users'),
+          roles: ['super_admin', 'admin', 'tech_support', 'media_buyer'],
+          permissions: ['user:read'],
+        },
+        {
+          id: 'teams',
+          label: t('navigation.teamManagement'),
+          icon: <Group />,
+          path: getRoleBasedPath('/teams'),
+          roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
+          permissions: ['team:read'],
         },
         {
           id: 'notifications',
           label: t('navigation.notifications'),
           icon: <Notifications />,
-          path: getRoleBasedPath('/system/notifications'),
-          roles: ['super_admin', 'admin', 'tech_support', 'agency', 'media_buyer'],
-          permissions: ['system:read'],
+          path: getRoleBasedPath('/notifications'),
+          roles: ['super_admin', 'admin'],
+          permissions: ['notification:manage'],
+        },
+        {
+          id: 'billing',
+          label: t('navigation.billing'),
+          icon: <Payment />,
+          path: getRoleBasedPath('/billing'),
+          roles: ['super_admin', 'admin', 'agency'],
+          permissions: ['billing:read'],
+        },
+        {
+          id: 'reports',
+          label: t('navigation.reports'),
+          icon: <Assessment />,
+          path: getRoleBasedPath('/reports'),
+          roles: ['super_admin', 'admin', 'agency', 'tech_support', 'media_buyer'],
+        },
+      ],
+    },
+    // Enhanced SuperAdmin-specific navigation sections
+    {
+      id: 'platform-management',
+      label: t('navigation.platformManagement'),
+      icon: <ManageAccounts />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'organizations',
+          label: t('navigation.organizations'),
+          icon: <Business />,
+          path: '/superadmin/platform/organizations',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'global-users',
+          label: t('navigation.globalUsers'),
+          icon: <People />,
+          path: '/superadmin/platform/users',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'roles-permissions',
+          label: t('navigation.rolesPermissions'),
+          icon: <Security />,
+          path: '/superadmin/platform/roles',
+          roles: ['super_admin'],
+        },
+      ],
+    },
+    {
+      id: 'financial-management',
+      label: t('navigation.financialManagement'),
+      icon: <AttachMoney />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'revenue-analytics',
+          label: t('navigation.revenueAnalytics'),
+          icon: <TrendingUp />,
+          path: '/superadmin/financial/revenue',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'billing-oversight',
+          label: t('navigation.billingOversight'),
+          icon: <AccountBalance />,
+          path: '/superadmin/financial/billing',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'payment-processing',
+          label: t('navigation.paymentProcessing'),
+          icon: <Payment />,
+          path: '/superadmin/financial/payments',
+          roles: ['super_admin'],
+        },
+      ],
+    },
+    {
+      id: 'system-administration',
+      label: t('navigation.systemAdministration'),
+      icon: <Settings />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'system-health',
+          label: t('navigation.systemHealth'),
+          icon: <Security />,
+          path: '/superadmin/system/health',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'system-config',
+          label: t('navigation.systemConfiguration'),
+          icon: <Settings />,
+          path: '/superadmin/system/config',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'database-admin',
+          label: t('navigation.databaseAdmin'),
+          icon: <Storage />,
+          path: '/superadmin/system/database',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'backup-recovery',
+          label: t('navigation.backupRecovery'),
+          icon: <CloudSync />,
+          path: '/superadmin/system/backup',
+          roles: ['super_admin'],
+        },
+      ],
+    },
+    {
+      id: 'security-compliance',
+      label: t('navigation.securityCompliance'),
+      icon: <Shield />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'security-dashboard',
+          label: t('navigation.securityDashboard'),
+          icon: <Security />,
+          path: '/superadmin/security/dashboard',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'compliance-reports',
+          label: t('navigation.complianceReports'),
+          icon: <Assessment />,
+          path: '/superadmin/security/compliance',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'data-protection',
+          label: t('navigation.dataProtection'),
+          icon: <Shield />,
+          path: '/superadmin/security/data-protection',
+          roles: ['super_admin'],
+        },
+      ],
+    },
+    {
+      id: 'advanced-analytics',
+      label: t('navigation.advancedAnalytics'),
+      icon: <Insights />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'cross-platform-insights',
+          label: t('navigation.crossPlatformInsights'),
+          icon: <Analytics />,
+          path: '/superadmin/analytics/insights',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'ai-performance',
+          label: t('navigation.aiPerformance'),
+          icon: <SmartToy />,
+          path: '/superadmin/analytics/ai-metrics',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'user-behavior',
+          label: t('navigation.userBehavior'),
+          icon: <People />,
+          path: '/superadmin/analytics/user-behavior',
+          roles: ['super_admin'],
+        },
+      ],
+    },
+    {
+      id: 'api-management',
+      label: t('navigation.apiManagement'),
+      icon: <Api />,
+      roles: ['super_admin'],
+      children: [
+        {
+          id: 'api-monitoring',
+          label: t('navigation.apiMonitoring'),
+          icon: <Speed />,
+          path: '/superadmin/api/monitoring',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'api-keys',
+          label: t('navigation.apiKeys'),
+          icon: <Security />,
+          path: '/superadmin/api/keys',
+          roles: ['super_admin'],
+        },
+        {
+          id: 'integrations',
+          label: t('navigation.integrations'),
+          icon: <CloudSync />,
+          path: '/superadmin/api/integrations',
+          roles: ['super_admin'],
         },
       ],
     },
@@ -371,22 +553,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
-          <Box
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: 1,
-              bgcolor: 'primary.main',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Typography variant="h6" color="primary.contrastText" fontWeight="bold">
-              A
-            </Typography>
-          </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '100%' }}>
+          <Logo size="small" variant="icon" />
           <Box>
             <Typography variant="h6" fontWeight="bold">
               AdSellers
@@ -412,7 +580,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
       
       <Box sx={{ p: 2 }}>
         <Typography variant="caption" color="text.secondary">
-          {t('common.version')} 1.0.8
+          {t('common.version')} {import.meta.env.VITE_APP_VERSION}
         </Typography>
       </Box>
     </Box>

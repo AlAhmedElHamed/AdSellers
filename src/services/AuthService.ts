@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { logger } from '../utils/logger';
 import { config } from '../config';
 import { AuthErrorCodes } from '../types/auth';
+import { JWTService } from '../utils/jwt';
 
 const prisma = new PrismaClient();
 
@@ -104,7 +105,11 @@ class AuthService {
           const tempToken = jwt.sign(
             { userId: user.id, step: '2fa_pending' },
             config.jwt.secret,
-            { expiresIn: '10m' } // 10 minutes to complete 2FA
+            { 
+              expiresIn: '10m', // 10 minutes to complete 2FA
+              issuer: config.app.name,
+              audience: config.app.url
+            }
           );
           
           return {
@@ -137,24 +142,15 @@ class AuthService {
         include: { role: true }
       });
       
-      // Generate tokens
+      // Generate tokens using JWTService for consistent audience handling
       const tokenPayload: TokenPayload = {
         userId: user.id,
         email: user.email,
         role: userRole?.role.name || 'user'
       };
       
-      const accessToken = jwt.sign(
-        tokenPayload,
-        config.jwt.secret,
-        { expiresIn: config.jwt.expiresIn }
-      );
-      
-      const refreshToken = jwt.sign(
-        { userId: user.id },
-        config.jwt.refreshSecret,
-        { expiresIn: config.jwt.refreshExpiresIn }
-      );
+      const accessToken = JWTService.generateAccessToken(tokenPayload);
+      const refreshToken = JWTService.generateRefreshToken(user.id);
       
       // Update last login
       await prisma.user.update({
@@ -300,8 +296,8 @@ class AuthService {
    */
   static async refreshToken(refreshToken: string): Promise<AuthResponse> {
     try {
-      // Verify refresh token
-      const decoded = jwt.verify(refreshToken, config.jwt.refreshSecret) as { userId: string };
+      // Verify refresh token using JWTService
+      const decoded = JWTService.verifyRefreshToken(refreshToken);
       
       // Get user
       const user = await prisma.user.findUnique({
@@ -328,18 +324,14 @@ class AuthService {
         include: { role: true }
       });
       
-      // Generate new access token
+      // Generate new access token using JWTService
       const tokenPayload: TokenPayload = {
         userId: user.id,
         email: user.email,
         role: userRole?.role.name || 'user'
       };
       
-      const accessToken = jwt.sign(
-        tokenPayload,
-        config.jwt.secret,
-        { expiresIn: config.jwt.expiresIn }
-      );
+      const accessToken = JWTService.generateAccessToken(tokenPayload);
       
       return {
         success: true,
@@ -369,7 +361,7 @@ class AuthService {
    */
   static async verifyToken(token: string): Promise<TokenPayload | null> {
     try {
-      const decoded = jwt.verify(token, config.jwt.secret) as TokenPayload;
+      const decoded = JWTService.verifyAccessToken(token);
       return decoded;
     } catch (error) {
       logger.error('Token verification error:', error);

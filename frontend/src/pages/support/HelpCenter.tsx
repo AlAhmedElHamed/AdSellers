@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -13,12 +13,10 @@ import {
   Chip,
   InputAdornment,
   List,
-  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Paper,
-  Divider,
   Avatar,
 } from '@mui/material';
 import {
@@ -26,7 +24,6 @@ import {
   ExpandMore,
   Help,
   QuestionAnswer,
-  VideoLibrary,
   Article,
   ContactSupport,
   Phone,
@@ -52,11 +49,10 @@ const HelpCenter: React.FC = () => {
   const {
     data: helpData,
     isLoading,
-    error,
   } = useQuery({
     queryKey: ['help-articles', searchTerm, selectedCategory],
     queryFn: () =>
-      apiClient.get('/support/help', {
+      apiClient.get(`/${user?.role}/help`, {
         params: {
           search: searchTerm,
           category: selectedCategory,
@@ -64,11 +60,7 @@ const HelpCenter: React.FC = () => {
       }).then(res => res.data),
   });
 
-  const articles = helpData?.articles || [];
-  const faqs = helpData?.faqs || [];
-  const categories = helpData?.categories || [];
-
-  // Sample data
+  // Use API data or fallback to sample data
   const sampleCategories = [
     { id: 'getting-started', name: 'Getting Started', icon: <School />, count: 12 },
     { id: 'campaigns', name: 'Campaign Management', icon: <Campaign />, count: 18 },
@@ -77,7 +69,9 @@ const HelpCenter: React.FC = () => {
     { id: 'settings', name: 'Account Settings', icon: <Settings />, count: 10 },
   ];
 
-  const sampleFAQs = [
+  const categories = helpData?.data?.categories || sampleCategories;
+
+  const sampleFAQs = helpData?.data?.faqs || [
     {
       id: 1,
       question: 'How do I create my first campaign?',
@@ -110,7 +104,7 @@ const HelpCenter: React.FC = () => {
     },
   ];
 
-  const sampleArticles = [
+  const sampleArticles = helpData?.data?.articles || [
     {
       id: 1,
       title: 'Complete Guide to Campaign Optimization',
@@ -208,8 +202,8 @@ const HelpCenter: React.FC = () => {
       </Box>
 
       <Grid container spacing={3}>
-        {/* Categories */}
-        <Grid item xs={12} md={3}>
+        {/* Sidebar */}
+        <Grid size={{ xs: 12, md: 3 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -283,7 +277,7 @@ const HelpCenter: React.FC = () => {
         </Grid>
 
         {/* Main Content */}
-        <Grid item xs={12} md={9}>
+        <Grid size={{ xs: 12, md: 9 }}>
           {/* Popular Articles */}
           <Card sx={{ mb: 3 }}>
             <CardContent>
@@ -293,7 +287,7 @@ const HelpCenter: React.FC = () => {
               </Typography>
               <Grid container spacing={2}>
                 {filteredArticles.map((article) => (
-                  <Grid item xs={12} md={6} key={article.id}>
+                  <Grid size={{ xs: 12, md: 6 }} key={article.id}>
                     <Paper sx={{ p: 2, height: '100%', cursor: 'pointer', '&:hover': { bgcolor: 'action.hover' } }}>
                       <Typography variant="subtitle1" gutterBottom>
                         {article.title}

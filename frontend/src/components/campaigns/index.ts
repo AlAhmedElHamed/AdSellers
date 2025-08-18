@@ -8,6 +8,7 @@ export { CampaignBulkActions } from './CampaignBulkActions';
 // Campaign Wizard Steps
 export { BasicInfoStep } from './wizard/BasicInfoStep';
 export { PlatformSelectionStep } from './wizard/PlatformSelectionStep';
+export { CampaignObjectiveStep } from './wizard/CampaignObjectiveStep';
 export { BudgetingStep } from './wizard/BudgetingStep';
 export { TargetingStep } from './wizard/TargetingStep';
 export { ReviewStep } from './wizard/ReviewStep';

@@ -48,7 +48,15 @@ import aiRoutes from './routes/ai/index';
 import { dashboardRoutes } from './routes/dashboard';
 import supportRoutes from './routes/support';
 import adminRoutes from './routes/admin';
+import { billingRoutes } from './routes/billing';
 import teamsRoutes from './routes/teams';
+import agencyRoutes from './routes/agency';
+import mediabuyerRoutes from './routes/mediabuyer';
+import techsupportRoutes from './routes/techsupport';
+import adminDashboardRoutes from './routes/admin-dashboard';
+import superadminDashboardRoutes from './routes/superadmin-dashboard';
+import superadminRoutes from './routes/superadmin';
+import reportsRoutes from './routes/reports';
 import { initializeDatabase } from './config/database';
 import { initializeRedis } from './config/redis';
 import { initializeSocketIO } from './config/socket';
@@ -157,7 +165,10 @@ app.get('/api', (req, res) => {
       googleAds: '/api/v1/google-ads',
       linkedinAds: '/api/v1/linkedin-ads',
       abTesting: '/api/v1/ab-testing',
-      security: '/api/v1/security'
+      security: '/api/v1/security',
+      agency: '/api/v1/agency',
+      mediabuyer: '/api/v1/mediabuyer',
+      techsupport: '/api/v1/techsupport'
     },
      documentation: '/api/docs'
   });
@@ -279,6 +290,37 @@ app.get('/api/docs', (req, res) => {
         detectPII: 'POST /api/v1/security/anonymization/detect-pii',
         anonymizeData: 'POST /api/v1/security/anonymization/anonymize',
         securityOverview: 'GET /api/v1/security/dashboard/overview'
+      },
+      agency: {
+        stats: 'GET /api/v1/agency/stats',
+        campaigns: 'GET /api/v1/agency/campaigns',
+        team: 'GET /api/v1/agency/team',
+        clients: 'GET /api/v1/agency/clients',
+        createCampaign: 'POST /api/v1/agency/campaigns',
+        updateCampaign: 'PUT /api/v1/agency/campaigns/:id',
+        deleteCampaign: 'DELETE /api/v1/agency/campaigns/:id'
+      },
+      mediabuyer: {
+        stats: 'GET /api/v1/mediabuyer/stats',
+        campaigns: 'GET /api/v1/mediabuyer/campaigns',
+        adsets: 'GET /api/v1/mediabuyer/adsets',
+        leads: 'GET /api/v1/mediabuyer/leads',
+        performance: 'GET /api/v1/mediabuyer/performance',
+        createCampaign: 'POST /api/v1/mediabuyer/campaigns',
+        updateCampaign: 'PUT /api/v1/mediabuyer/campaigns/:id',
+        createAdset: 'POST /api/v1/mediabuyer/adsets',
+        updateAdset: 'PUT /api/v1/mediabuyer/adsets/:id'
+      },
+      techsupport: {
+        stats: 'GET /api/v1/techsupport/stats',
+        tickets: 'GET /api/v1/techsupport/tickets',
+        system: 'GET /api/v1/techsupport/system',
+        users: 'GET /api/v1/techsupport/users',
+        logs: 'GET /api/v1/techsupport/logs',
+        createTicket: 'POST /api/v1/techsupport/tickets',
+        updateTicket: 'PUT /api/v1/techsupport/tickets/:id',
+        resetPassword: 'POST /api/v1/techsupport/users/:id/reset-password',
+        toggleUserStatus: 'POST /api/v1/techsupport/users/:id/toggle-status'
       }
     }
   });
@@ -290,6 +332,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/campaigns', campaignRoutes);
 app.use('/api/v1/leads', leadRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/billing', billingRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/2fa', twoFactorRoutes);
@@ -307,6 +350,11 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/support', supportRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/teams', teamsRoutes);
+app.use('/api/v1/agency', agencyRoutes);
+app.use('/api/v1/mediabuyer', mediabuyerRoutes);
+app.use('/api/v1/techsupport', techsupportRoutes);
+app.use('/api/v1/superadmin', superadminRoutes);
+app.use('/api/v1/reports', reportsRoutes);
 // Mount catch-all routes last
 app.use('/api/v1', apiV1Routes);
 

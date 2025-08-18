@@ -170,7 +170,7 @@ const Reports: React.FC = () => {
     {
       id: 'name',
       label: 'Report Name',
-      render: (row: any) => (
+      render: (value: any, row: any) => (
         <Typography variant="body2" fontWeight="medium">
           {row.name}
         </Typography>
@@ -179,23 +179,40 @@ const Reports: React.FC = () => {
     {
       id: 'type',
       label: 'Type',
-      render: (row: any) => (
+      render: (value: any, row: any) => (
         <Chip label={row.type} size="small" color="primary" />
       ),
     },
     {
       id: 'dateRange',
       label: 'Date Range',
-      render: (row: any) => (
-        <Typography variant="body2" color="text.secondary">
-          {format(new Date(row.startDate), 'MMM dd')} - {format(new Date(row.endDate), 'MMM dd, yyyy')}
-        </Typography>
-      ),
+      render: (value: any, row: any) => {
+        if (!row?.startDate || !row?.endDate) {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              -
+            </Typography>
+          );
+        }
+        try {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              {format(new Date(row.startDate), 'MMM dd')} - {format(new Date(row.endDate), 'MMM dd, yyyy')}
+            </Typography>
+          );
+        } catch (error) {
+          return (
+            <Typography variant="body2" color="text.secondary">
+              Invalid Date
+            </Typography>
+          );
+        }
+      },
     },
     {
       id: 'status',
       label: 'Status',
-      render: (row: any) => (
+      render: (value: any, row: any) => (
         <Chip
           label={row.status}
           size="small"
@@ -206,7 +223,7 @@ const Reports: React.FC = () => {
     {
       id: 'actions',
       label: 'Actions',
-      render: (row: any) => (
+      render: (value: any, row: any) => (
         <Box sx={{ display: 'flex', gap: 1 }}>
           <IconButton size="small">
             <FileDownload />
@@ -244,7 +261,7 @@ const Reports: React.FC = () => {
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {statsData.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
             <StatsCard {...stat} />
           </Grid>
         ))}
@@ -263,7 +280,7 @@ const Reports: React.FC = () => {
         <TabPanel value={tabValue} index={0}>
           {/* Overview Charts */}
           <Grid container spacing={3}>
-            <Grid item xs={12} md={8}>
+            <Grid size={{ xs: 12, md: 8 }}>
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
                   Revenue Trend
@@ -280,7 +297,7 @@ const Reports: React.FC = () => {
                 </ResponsiveContainer>
               </Paper>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
                   Platform Distribution
@@ -311,7 +328,7 @@ const Reports: React.FC = () => {
         <TabPanel value={tabValue} index={1}>
           {/* Performance Charts */}
           <Grid container spacing={3}>
-            <Grid item xs={12}>
+            <Grid size={12}>
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
                   Campaign Performance
@@ -336,14 +353,14 @@ const Reports: React.FC = () => {
           {/* Custom Reports */}
           <Box sx={{ mb: 3 }}>
             <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} md={4}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <SearchBar
                   value={searchTerm}
                   onChange={setSearchTerm}
                   placeholder="Search reports..."
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid size={{ xs: 12, md: 3 }}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Report Type</InputLabel>
                   <Select
@@ -358,7 +375,7 @@ const Reports: React.FC = () => {
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid size={{ xs: 12, md: 3 }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                   <DatePicker
                     label="Start Date"
@@ -368,7 +385,7 @@ const Reports: React.FC = () => {
                   />
                 </LocalizationProvider>
               </Grid>
-              <Grid item xs={12} md={2}>
+              <Grid size={{ xs: 12, md: 2 }}>
                 <Button
                   variant="outlined"
                   startIcon={<Refresh />}

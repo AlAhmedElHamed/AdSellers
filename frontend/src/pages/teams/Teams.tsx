@@ -1,30 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
+  Button,
   Card,
   CardContent,
-  Button,
+  Grid,
+  Avatar,
   Chip,
   IconButton,
   Menu,
   MenuItem,
-  Avatar,
-  AvatarGroup,
-  Grid,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
   FormControl,
   InputLabel,
   Select,
   SelectChangeEvent,
+  CircularProgress,
 } from '@mui/material';
 import {
   Add,
-  FilterList,
   MoreVert,
   Edit,
   Delete,
@@ -33,68 +27,57 @@ import {
   PersonAdd,
   Refresh,
 } from '@mui/icons-material';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../../services/api';
 import DataTable from '../../components/common/DataTable';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import SearchBar from '../../components/common/SearchBar';
 import StatsCard from '../../components/common/StatsCard';
-import { apiClient } from '../../services/api';
-import { useAuthStore } from '../../stores/authStore';
-import { toast } from 'sonner';
-import { Team } from '../../types/auth';
 
 const Teams: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState('');
+  const [filterRole, setFilterRole] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedTeam, setSelectedTeam] = useState<any>(null);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
-  const { user } = useAuthStore();
-  const queryClient = useQueryClient();
 
   // Fetch teams
   const {
     data: teamsData,
     isLoading,
-    error,
   } = useQuery({
-    queryKey: ['teams', searchTerm, filterStatus, page, rowsPerPage],
+    queryKey: ['teamMembers', searchTerm, filterRole, page, rowsPerPage],
     queryFn: () =>
-      apiClient.get('/teams', {
+      apiClient.get('/agency/team', {
         params: {
           search: searchTerm,
-          status: filterStatus,
+          role: filterRole,
           page: page + 1,
           limit: rowsPerPage,
         },
       }).then(res => res.data),
   });
 
-  const teams = teamsData?.data || [];
-  const totalTeams = teamsData?.total || 0;
+  const teamMembers = teamsData?.data?.teamMembers || [];
+  const totalMembers = teamsData?.data?.pagination?.total || 0;
 
   // Stats data
   const statsData = [
     {
-      title: 'Total Teams',
-      value: totalTeams.toString(),
+      title: 'Total Members',
+      value: totalMembers.toString(),
       icon: <Group />,
       color: 'primary' as const,
     },
     {
-      title: 'Active Teams',
-      value: teams.filter((t: any) => t.status === 'active').length.toString(),
+      title: 'Media Buyers',
+      value: teamMembers.filter((m: any) => m.role === 'mediabuyer').length.toString(),
       icon: <Business />,
       color: 'success' as const,
     },
     {
-      title: 'Total Members',
-      value: teams.reduce((acc: number, team: any) => acc + (team.memberCount || 0), 0).toString(),
+      title: 'Active Members',
+      value: teamMembers.filter((m: any) => m.status !== 'INACTIVE').length.toString(),
       icon: <PersonAdd />,
       color: 'info' as const,
     },
@@ -102,70 +85,60 @@ const Teams: React.FC = () => {
 
   const columns = [
     {
-      id: 'name',
-      label: 'Team Name',
-      render: (row: any) => (
+      id: 'user',
+      label: 'Team Member',
+      render: (_value: any, row: any) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main' }}>
-            {row.name?.charAt(0)}
+            {row.user?.name?.charAt(0) || '?'}
           </Avatar>
           <Box>
             <Typography variant="body2" fontWeight="medium">
-              {row.name}
+              {row.user?.name || 'Unknown'}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {row.description}
+              {row.user?.email || ''}
             </Typography>
           </Box>
         </Box>
       ),
     },
     {
-      id: 'members',
-      label: 'Members',
-      render: (row: any) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <AvatarGroup max={4} sx={{ '& .MuiAvatar-root': { width: 24, height: 24, fontSize: '0.75rem' } }}>
-            {row.members?.map((member: any, index: number) => (
-              <Avatar key={index} src={member.avatar}>
-                {member.name?.charAt(0)}
-              </Avatar>
-            ))}
-          </AvatarGroup>
-          <Typography variant="body2" color="text.secondary">
-            {row.memberCount || 0} members
-          </Typography>
-        </Box>
-      ),
-    },
-    {
-      id: 'status',
-      label: 'Status',
-      render: (row: any) => (
+      id: 'role',
+      label: 'Role',
+      render: (_value: any, row: any) => (
         <Chip
-          label={row.status}
+          label={row?.role || 'Member'}
+          color={'primary'}
           size="small"
-          color={row.status === 'active' ? 'success' : 'warning'}
         />
       ),
     },
     {
-      id: 'campaigns',
-      label: 'Campaigns',
-      render: (row: any) => (
+      id: 'team',
+      label: 'Team',
+      render: (_value: any, row: any) => (
         <Typography variant="body2">
-          {row.campaignCount || 0}
+          {row.team?.name || 'Unknown Team'}
+        </Typography>
+      ),
+    },
+    {
+      id: 'campaigns',
+      label: 'Active Campaigns',
+      render: (_value: any, row: any) => (
+        <Typography variant="body2">
+          {row?.activeCampaigns || 0}
         </Typography>
       ),
     },
     {
       id: 'actions',
       label: 'Actions',
-      render: (row: any) => (
+      render: (_value: any, _row: any) => (
         <IconButton
           onClick={(e) => {
             setAnchorEl(e.currentTarget);
-            setSelectedTeam(row);
           }}
         >
           <MoreVert />
@@ -175,28 +148,37 @@ const Teams: React.FC = () => {
   ];
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
   }
 
   return (
     <Box sx={{ p: 3 }}>
-      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h4" component="h1">
-          Team Management
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Box>
+          <Typography variant="h4" component="h1" fontWeight="bold">
+            Team Members
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Manage your agency team members
+          </Typography>
+        </Box>
         <Button
           variant="contained"
           startIcon={<Add />}
-          onClick={() => setCreateDialogOpen(true)}
+          onClick={() => {/* TODO: Implement add member dialog */}}
         >
-          Create Team
+          Add Member
         </Button>
       </Box>
 
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {statsData.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={4} key={index}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
             <StatsCard {...stat} />
           </Grid>
         ))}
@@ -206,35 +188,35 @@ const Teams: React.FC = () => {
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <SearchBar
                 value={searchTerm}
-                onChange={setSearchTerm}
-                placeholder="Search teams..."
+                onSearch={setSearchTerm}
+                placeholder="Search team members..."
               />
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <FormControl fullWidth size="small">
-                <InputLabel>Status</InputLabel>
+                <InputLabel>Role</InputLabel>
                 <Select
-                  value={filterStatus}
-                  onChange={(e: SelectChangeEvent) => setFilterStatus(e.target.value)}
-                  label="Status"
+                  value={filterRole}
+                  onChange={(e: SelectChangeEvent) => setFilterRole(e.target.value)}
+                  label="Role"
                 >
-                  <MenuItem value="">All Status</MenuItem>
-                  <MenuItem value="active">Active</MenuItem>
-                  <MenuItem value="inactive">Inactive</MenuItem>
-                  <MenuItem value="pending">Pending</MenuItem>
+                  <MenuItem value="">All Roles</MenuItem>
+                  <MenuItem value="mediabuyer">Media Buyer</MenuItem>
+                  <MenuItem value="admin">Admin</MenuItem>
+                  <MenuItem value="manager">Manager</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <Button
                 variant="outlined"
                 startIcon={<Refresh />}
                 onClick={() => {
                   setSearchTerm('');
-                  setFilterStatus('');
+                  setFilterRole('');
                 }}
                 fullWidth
               >
@@ -245,20 +227,21 @@ const Teams: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Teams Table */}
+      {/* Team Members Table */}
       <Card>
         <DataTable
+          data={teamMembers}
           columns={columns}
-          data={teams}
+          loading={isLoading}
           pagination={{
             page,
             rowsPerPage,
-            total: totalTeams,
+            total: totalMembers,
             onPageChange: setPage,
             onRowsPerPageChange: setRowsPerPage,
           }}
           selectable
-          onSelectionChange={setSelectedTeams}
+          onSelectionChange={() => {/* TODO: Implement bulk actions */}}
         />
       </Card>
 
@@ -270,19 +253,20 @@ const Teams: React.FC = () => {
       >
         <MenuItem
           onClick={() => {
-            setEditDialogOpen(true);
             setAnchorEl(null);
+            // TODO: Implement edit member dialog
           }}
         >
-          <Edit sx={{ mr: 1 }} /> Edit
+          <Edit sx={{ mr: 1 }} /> Edit Member
         </MenuItem>
         <MenuItem
           onClick={() => {
-            // Handle delete
             setAnchorEl(null);
+            // TODO: Implement remove member confirmation
           }}
+          sx={{ color: 'error.main' }}
         >
-          <Delete sx={{ mr: 1 }} /> Delete
+          <Delete sx={{ mr: 1 }} /> Remove Member
         </MenuItem>
       </Menu>
     </Box>

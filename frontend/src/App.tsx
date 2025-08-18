@@ -39,16 +39,56 @@ import Users from './pages/users/Users';
 import Teams from './pages/teams/Teams';
 import Reports from './pages/reports/Reports';
 import SystemHealth from './pages/system/SystemHealth';
+import Notifications from './pages/system/Notifications';
 import HelpCenter from './pages/support/HelpCenter';
+import ContactSupport from './pages/support/ContactSupport';
+import BugReports from './pages/support/BugReports';
 import PerformanceMonitoringDashboard from './components/monitoring/PerformanceMonitoringDashboard';
+import ProjectsPage from './pages/ProjectsPage';
+
+// SuperAdmin Platform Management Pages
+import Organizations from './pages/superadmin/platform/Organizations';
+import PlatformUsers from './pages/superadmin/platform/Users';
+import RolesPermissions from './pages/superadmin/platform/RolesPermissions';
+
+// SuperAdmin Financial Management Pages
+import RevenueAnalytics from './pages/superadmin/financial/RevenueAnalytics';
+import BillingOversight from './pages/superadmin/financial/BillingOversight';
+import PaymentProcessing from './pages/superadmin/financial/PaymentProcessing';
+
+// SuperAdmin System Administration Pages
+import HealthMonitoring from './pages/superadmin/system/HealthMonitoring';
+import ConfigurationManagement from './pages/superadmin/system/ConfigurationManagement';
+import DatabaseAdministration from './pages/superadmin/system/DatabaseAdministration';
+import BackupRecovery from './pages/superadmin/system/BackupRecovery';
+
+// SuperAdmin Advanced Analytics Pages
+import CrossPlatformInsights from './pages/superadmin/analytics/CrossPlatformInsights';
+import AIPerformanceMetrics from './pages/superadmin/analytics/AIPerformanceMetrics';
+import UserBehaviorAnalytics from './pages/superadmin/analytics/UserBehaviorAnalytics';
+
+// SuperAdmin API Management Pages
+import APIMonitoring from './pages/superadmin/api/APIMonitoring';
+import APIKeyManagement from './pages/superadmin/api/APIKeyManagement';
+import IntegrationsManagement from './pages/superadmin/api/IntegrationsManagement';
 
 // Common Pages
 import Unauthorized from './pages/common/Unauthorized';
 import NotFound from './pages/common/NotFound';
 
+// Admin Notification Management
+import NotificationManagement from './pages/admin/NotificationManagement';
+
 // Auth Redirect Component
 const AuthRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
+  
+  console.log('🔄 AuthRedirect Debug:', {
+    isAuthenticated,
+    user: user ? { id: user.id, email: user.email, role: user.role } : null,
+    userType: typeof user,
+    userKeys: user ? Object.keys(user) : null
+  });
   
   if (isAuthenticated && user) {
     // Redirect to appropriate dashboard based on user role
@@ -61,6 +101,7 @@ const AuthRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     };
     
     const redirectPath = roleRedirectMap[user.role] || '/mediabuyer/campaigns';
+    console.log('🎯 AuthRedirect: Redirecting to', redirectPath, 'for role', user.role);
     return <Navigate to={redirectPath} replace />;
   }
   
@@ -101,7 +142,7 @@ function App() {
 
   return (
     <EnhancedErrorBoundary
-      fallback={(error, retry) => (
+      fallback={(_error, retry) => (
         <div style={{ 
           padding: '2rem', 
           textAlign: 'center',
@@ -114,7 +155,7 @@ function App() {
           <h1>Application Error</h1>
           <p>Something went wrong. Please try refreshing the page.</p>
           <button 
-            onClick={() => retry()}
+            onClick={retry}
             style={{
               padding: '0.5rem 1rem',
               marginTop: '1rem',
@@ -243,8 +284,146 @@ function App() {
                       <Route
                         path="/mediabuyer/campaigns"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <MediaBuyerDashboard />
+                          </ProtectedRoute>
+                        }
+                      />
+                      
+                      {/* SuperAdmin Platform Management Routes */}
+                      <Route
+                        path="/superadmin/platform/organizations"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <Organizations />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/platform/users"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <PlatformUsers />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/platform/roles"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <RolesPermissions />
+                          </ProtectedRoute>
+                        }
+                      />
+                      
+                      {/* SuperAdmin Financial Management Routes */}
+                      <Route
+                        path="/superadmin/financial/revenue"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <RevenueAnalytics />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/financial/billing"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <BillingOversight />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/financial/payments"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <PaymentProcessing />
+                          </ProtectedRoute>
+                        }
+                      />
+                      
+                      {/* SuperAdmin System Administration Routes */}
+                      <Route
+                        path="/superadmin/system/health"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <HealthMonitoring />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/system/config"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <ConfigurationManagement />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/system/database"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <DatabaseAdministration />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/system/backup"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <BackupRecovery />
+                          </ProtectedRoute>
+                        }
+                      />
+                      
+                      {/* SuperAdmin Advanced Analytics Routes */}
+                      <Route
+                        path="/superadmin/analytics/insights"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <CrossPlatformInsights />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/analytics/ai-metrics"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <AIPerformanceMetrics />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/analytics/user-behavior"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <UserBehaviorAnalytics />
+                          </ProtectedRoute>
+                        }
+                      />
+                      
+                      {/* SuperAdmin API Management Routes */}
+                      <Route
+                        path="/superadmin/api/monitoring"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <APIMonitoring />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/api/keys"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <APIKeyManagement />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/superadmin/api/integrations"
+                        element={
+                          <ProtectedRoute requiredRoles={['super_admin']}>
+                            <IntegrationsManagement />
                           </ProtectedRoute>
                         }
                       />
@@ -374,6 +553,14 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
+                      <Route
+                        path="/admin/projects"
+                        element={
+                          <ProtectedRoute requiredRoles={['admin']}>
+                            <ProjectsPage />
+                          </ProtectedRoute>
+                        }
+                      />
                       
                       {/* Role-based Feature Routes - Agency */}
                       <Route
@@ -416,12 +603,60 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
+                      <Route
+                        path="/agency/teams"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <Teams />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/agency/reports"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <Reports />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/agency/help"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <HelpCenter />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/agency/contact"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <HelpCenter />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/agency/bugs"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <HelpCenter />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/agency/projects"
+                        element={
+                          <ProtectedRoute requiredRoles={['agency']}>
+                            <ProjectsPage />
+                          </ProtectedRoute>
+                        }
+                      />
                       
                       {/* Role-based Feature Routes - Media Buyer */}
                       <Route
                         path="/mediabuyer/campaigns"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']} requiredPermissions={['campaign:read']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']} requiredPermissions={['campaign:read']}>
                             <CampaignsList />
                           </ProtectedRoute>
                         }
@@ -429,7 +664,7 @@ function App() {
                       <Route
                         path="/mediabuyer/campaigns/:id"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']} requiredPermissions={['campaign:read']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']} requiredPermissions={['campaign:read']}>
                             <CampaignDetails />
                           </ProtectedRoute>
                         }
@@ -437,7 +672,7 @@ function App() {
                       <Route
                         path="/mediabuyer/analytics"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']} requiredPermissions={['analytics:read']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']} requiredPermissions={['analytics:read']}>
                             <Analytics />
                           </ProtectedRoute>
                         }
@@ -445,8 +680,16 @@ function App() {
                       <Route
                         path="/mediabuyer/ai-assistant"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <AIAssistant />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/mediabuyer/projects"
+                        element={
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
+                            <ProjectsPage />
                           </ProtectedRoute>
                         }
                       />
@@ -573,6 +816,30 @@ function App() {
                         }
                       />
                       <Route
+                        path="/admin/help"
+                        element={
+                          <ProtectedRoute requiredRoles={['admin']}>
+                            <HelpCenter />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/admin/contact"
+                        element={
+                          <ProtectedRoute requiredRoles={['admin']}>
+                            <ContactSupport />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/admin/bugs"
+                        element={
+                          <ProtectedRoute requiredRoles={['admin']}>
+                            <BugReports />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
                         path="/admin/system/health"
                         element={
                           <ProtectedRoute requiredRoles={['admin']}>
@@ -596,39 +863,49 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
+                       <Route
+                         path="/admin/system/notifications"
+                         element={
+                           <ProtectedRoute requiredRoles={['admin']} requiredPermissions={['notification:manage']}>
+                             <NotificationManagement />
+                           </ProtectedRoute>
+                         }
+                       />
+                       
+                      {/* SuperAdmin notification management */}
                       <Route
-                        path="/admin/system/notifications"
+                        path="/superadmin/system/notifications"
                         element={
-                          <ProtectedRoute requiredRoles={['admin']}>
-                            <PerformanceMonitoringDashboard />
+                          <ProtectedRoute requiredRoles={['super_admin']} requiredPermissions={['notification:manage']}>
+                            <NotificationManagement />
                           </ProtectedRoute>
                         }
                       />
-                      <Route
-                        path="/admin/support/help"
-                        element={
-                          <ProtectedRoute requiredRoles={['admin']}>
-                            <HelpCenter />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/admin/support/contact"
-                        element={
-                          <ProtectedRoute requiredRoles={['admin']}>
-                            <HelpCenter />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/admin/support/bugs"
-                        element={
-                          <ProtectedRoute requiredRoles={['admin']}>
-                            <HelpCenter />
-                          </ProtectedRoute>
-                        }
-                      />
-                      
+                       <Route
+                         path="/admin/support/help"
+                         element={
+                           <ProtectedRoute requiredRoles={['admin']}>
+                             <HelpCenter />
+                           </ProtectedRoute>
+                         }
+                       />
+                       <Route
+                         path="/admin/support/contact"
+                         element={
+                           <ProtectedRoute requiredRoles={['admin']}>
+                             <ContactSupport />
+                           </ProtectedRoute>
+                         }
+                       />
+                       <Route
+                         path="/admin/support/bugs"
+                         element={
+                           <ProtectedRoute requiredRoles={['admin']}>
+                             <BugReports />
+                           </ProtectedRoute>
+                         }
+                       />
+                       
                       {/* Support role-based routes */}
                       <Route
                         path="/support/system/health"
@@ -658,7 +935,7 @@ function App() {
                         path="/support/system/notifications"
                         element={
                           <ProtectedRoute requiredRoles={['tech_support']}>
-                            <PerformanceMonitoringDashboard />
+                            <Notifications />
                           </ProtectedRoute>
                         }
                       />
@@ -740,7 +1017,7 @@ function App() {
                         path="/agency/system/notifications"
                         element={
                           <ProtectedRoute requiredRoles={['agency']}>
-                            <PerformanceMonitoringDashboard />
+                            <Notifications />
                           </ProtectedRoute>
                         }
                       />
@@ -776,28 +1053,28 @@ function App() {
                           </ProtectedRoute>
                         }
                       />
-                      <Route
-                        path="/agency/support/contact"
-                        element={
-                          <ProtectedRoute requiredRoles={['agency']}>
-                            <HelpCenter />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/agency/support/bugs"
-                        element={
-                          <ProtectedRoute requiredRoles={['agency']}>
-                            <HelpCenter />
-                          </ProtectedRoute>
-                        }
-                      />
+                       <Route
+                         path="/agency/support/contact"
+                         element={
+                           <ProtectedRoute requiredRoles={['agency']}>
+                             <ContactSupport />
+                           </ProtectedRoute>
+                         }
+                       />
+                       <Route
+                         path="/agency/support/bugs"
+                         element={
+                           <ProtectedRoute requiredRoles={['agency']}>
+                             <BugReports />
+                           </ProtectedRoute>
+                         }
+                       />
                       
                       {/* Media Buyer role-based routes */}
                       <Route
                         path="/mediabuyer/system/health"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <SystemHealth />
                           </ProtectedRoute>
                         }
@@ -805,7 +1082,7 @@ function App() {
                       <Route
                         path="/mediabuyer/system/performance"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <PerformanceMonitoringDashboard />
                           </ProtectedRoute>
                         }
@@ -813,7 +1090,7 @@ function App() {
                       <Route
                         path="/mediabuyer/system/audit"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']} requiredPermissions={['audit:read']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']} requiredPermissions={['audit:read']}>
                             <PerformanceMonitoringDashboard />
                           </ProtectedRoute>
                         }
@@ -821,15 +1098,15 @@ function App() {
                       <Route
                         path="/mediabuyer/system/notifications"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
-                            <PerformanceMonitoringDashboard />
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
+                            <Notifications />
                           </ProtectedRoute>
                         }
                       />
                       <Route
                         path="/mediabuyer/users"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <Users />
                           </ProtectedRoute>
                         }
@@ -837,7 +1114,7 @@ function App() {
                       <Route
                         path="/mediabuyer/teams"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <Teams />
                           </ProtectedRoute>
                         }
@@ -845,7 +1122,7 @@ function App() {
                       <Route
                         path="/mediabuyer/reports"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <Reports />
                           </ProtectedRoute>
                         }
@@ -853,7 +1130,7 @@ function App() {
                       <Route
                         path="/mediabuyer/support/help"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <HelpCenter />
                           </ProtectedRoute>
                         }
@@ -861,7 +1138,7 @@ function App() {
                       <Route
                         path="/mediabuyer/support/contact"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <HelpCenter />
                           </ProtectedRoute>
                         }
@@ -869,7 +1146,7 @@ function App() {
                       <Route
                         path="/mediabuyer/support/bugs"
                         element={
-                          <ProtectedRoute requiredRoles={['media_buyer']}>
+                          <ProtectedRoute requiredRoles={['media_buyer', 'agency']}>
                             <HelpCenter />
                           </ProtectedRoute>
                         }

@@ -240,7 +240,7 @@ export class GDPRComplianceService {
 
       // Generate export file
       const exportPath = await this.generateExportFile(userId, userData);
-      const downloadUrl = `/api/v1/gdpr/export/${requestId}/download`;
+      const downloadUrl = `/gdpr/export/${requestId}/download`;
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
       // Update request with completion details

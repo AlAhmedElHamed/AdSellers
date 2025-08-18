@@ -1,19 +1,55 @@
 import { apiClient } from './api';
 import { DashboardMetrics, TimeSeriesData, CampaignPerformance, AdPerformance, DashboardFilters } from '../hooks/useDashboardData';
 
-// Dashboard Service Class
+// Role-aware Dashboard Service Class
 class DashboardService {
-  private baseUrl = '/api/analytics';
+  private baseUrl = '/api/v1';
 
-  // Get overview metrics
-  async getMetrics(filters?: DashboardFilters): Promise<DashboardMetrics> {
+  // Get role-specific endpoint based on user role
+  private getRoleEndpoint(userRole: string): string {
+    switch (userRole) {
+      case 'admin':
+      case 'super_admin':
+        return `${this.baseUrl}/admin`;
+      case 'media_buyer':
+        return `${this.baseUrl}/mediabuyer`;
+      case 'tech_support':
+        return `${this.baseUrl}/techsupport`;
+      case 'agency':
+        return `${this.baseUrl}/agency`;
+      default:
+        console.warn(`Unknown user role: ${userRole}, defaulting to analytics`);
+        return `${this.baseUrl}/analytics`;
+    }
+  }
+
+  // Get overview metrics based on user role
+  async getMetrics(userRole: string, filters?: DashboardFilters): Promise<DashboardMetrics> {
     try {
-      const { data } = await apiClient.get(`${this.baseUrl}/metrics`, {
+      const roleEndpoint = this.getRoleEndpoint(userRole);
+      let endpoint = '';
+      
+      // Use role-specific endpoints
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        endpoint = `${roleEndpoint}/stats`;
+      } else if (userRole === 'media_buyer') {
+        endpoint = `${roleEndpoint}/stats`;
+      } else if (userRole === 'tech_support') {
+        endpoint = `${roleEndpoint}/stats`;
+      } else if (userRole === 'agency') {
+        endpoint = `${roleEndpoint}/dashboard`;
+      } else {
+        endpoint = `${this.baseUrl}/analytics/metrics`;
+      }
+
+      console.log(`🔍 Fetching metrics for role ${userRole} from: ${endpoint}`);
+      
+      const { data } = await apiClient.get(endpoint, {
         params: filters,
       });
       return data;
     } catch (error) {
-      console.error('Error fetching dashboard metrics:', error);
+      console.error(`Error fetching dashboard metrics for role ${userRole}:`, error);
       throw error;
     }
   }
@@ -31,15 +67,31 @@ class DashboardService {
     }
   }
 
-  // Get campaign performance data
-  async getCampaignPerformance(filters?: DashboardFilters): Promise<CampaignPerformance[]> {
+  // Get campaign performance data based on user role
+  async getCampaignPerformance(userRole: string, filters?: DashboardFilters): Promise<CampaignPerformance[]> {
     try {
-      const { data } = await apiClient.get(`${this.baseUrl}/campaigns`, {
+      const roleEndpoint = this.getRoleEndpoint(userRole);
+      let endpoint = '';
+      
+      // Use role-specific endpoints
+      if (userRole === 'media_buyer') {
+        endpoint = `${roleEndpoint}/campaigns`;
+      } else if (userRole === 'agency') {
+        endpoint = `${roleEndpoint}/campaigns`;
+      } else if (userRole === 'admin' || userRole === 'super_admin') {
+        endpoint = `${this.baseUrl}/campaigns`;
+      } else {
+        endpoint = `${this.baseUrl}/campaigns`;
+      }
+
+      console.log(`🔍 Fetching campaigns for role ${userRole} from: ${endpoint}`);
+      
+      const { data } = await apiClient.get(endpoint, {
         params: filters,
       });
       return data;
     } catch (error) {
-      console.error('Error fetching campaign performance:', error);
+      console.error(`Error fetching campaign performance for role ${userRole}:`, error);
       throw error;
     }
   }

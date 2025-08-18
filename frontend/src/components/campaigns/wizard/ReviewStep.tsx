@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import {
   Campaign as CampaignIcon,
-  Platform as PlatformIcon,
+  Computer as PlatformIcon,
   AttachMoney as MoneyIcon,
   Schedule as ScheduleIcon,
   People as PeopleIcon,
@@ -30,6 +30,8 @@ import {
 } from '@mui/icons-material';
 import { useFormContext } from 'react-hook-form';
 import { format } from 'date-fns';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../../../lib/api-client';
 
 interface ReviewStepProps {
   onEditStep: (step: number) => void;
@@ -56,6 +58,12 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
   const { watch } = useFormContext();
   
   const formData = watch();
+  
+  // Fetch projects for displaying project name
+  const { data: projects = [] } = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => apiClient.get('/agency/clients').then(res => res.data),
+  });
   const {
     name,
     description,
@@ -66,7 +74,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
     startDate,
     endDate,
     targeting = {},
-    team,
+    projectId,
     assignedTo,
     tags = [],
   } = formData;
@@ -99,7 +107,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
     if (!budget || budget < 10) issues.push('Minimum budget is $10');
     if (!dailyBudget || dailyBudget < 5) issues.push('Minimum daily budget is $5');
     if (!startDate) issues.push('Start date is required');
-    if (!targeting.locations?.length) issues.push('At least one location must be selected');
+    // Location selection is now optional for better UX
     
     const audienceSize = getAudienceSize();
     if (audienceSize < 1000) issues.push('Audience size is too small (minimum 1,000)');
@@ -140,15 +148,36 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
   const duration = calculateDuration();
   const estimatedReach = Math.round((dailyBudget || 0) * 100);
   const estimatedCPM = platform === 'linkedin' ? 8 : platform === 'tiktok' ? 3 : 5;
+  
+  // Find project name by ID
+  const selectedProject = projects.find((project: any) => project.id === projectId);
+  const projectName = selectedProject ? selectedProject.name : null;
 
   return (
-    <Box>
-      <Typography variant="h6" gutterBottom>
-        Review & Launch Campaign
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Review all campaign details before launching. You can edit any section by clicking the edit button.
-      </Typography>
+    <Box sx={{ maxWidth: '100%' }}>
+      {/* Step Title */}
+      <Box sx={{ mb: 6 }}>
+        <Typography 
+          variant="h4" 
+          sx={{ 
+            fontWeight: 700, 
+            color: '#2D3748',
+            mb: 1,
+            fontSize: '28px'
+          }}
+        >
+          Review & Launch Campaign
+        </Typography>
+        <Typography 
+          variant="body1" 
+          sx={{ 
+            color: 'grey.600',
+            fontSize: '16px'
+          }}
+        >
+          Review all campaign details before launching. You can edit any section by clicking the edit button
+        </Typography>
+      </Box>
 
       {/* Validation Issues */}
       {validationIssues.length > 0 && (
@@ -191,12 +220,31 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
       <Grid container spacing={3}>
         {/* Basic Information */}
         <Grid item xs={12} md={6}>
-          <Card variant="outlined">
+          <Card 
+            variant="outlined" 
+            sx={{ 
+              border: '2px solid #E2E8F0',
+              borderRadius: 3,
+              '&:hover': {
+                borderColor: '#FF8A65',
+                boxShadow: '0 4px 15px rgba(255, 138, 101, 0.1)',
+              },
+            }}
+          >
             <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <CampaignIcon color="primary" sx={{ mr: 1 }} />
-                  <Typography variant="h6">Basic Information</Typography>
+                  <CampaignIcon sx={{ mr: 2, color: '#FF8A65' }} />
+                  <Typography 
+                    variant="h6" 
+                    sx={{ 
+                      fontWeight: 600, 
+                      color: '#2D3748',
+                      fontSize: '18px'
+                    }}
+                  >
+                    Basic Information
+                  </Typography>
                 </Box>
                 <Tooltip title="Edit basic information">
                   <IconButton size="small" onClick={() => onEditStep(0)}>
@@ -217,7 +265,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
               
               <Box sx={{ mb: 2 }}>
                 <Typography variant="caption" color="text.secondary">
-                  Team: {team || 'Not assigned'}
+                  Project/Client: {projectName || 'Not assigned'}
                 </Typography>
                 <br />
                 <Typography variant="caption" color="text.secondary">
@@ -238,12 +286,31 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
 
         {/* Platform & Objective */}
         <Grid item xs={12} md={6}>
-          <Card variant="outlined">
+          <Card 
+            variant="outlined" 
+            sx={{ 
+              border: '2px solid #E2E8F0',
+              borderRadius: 3,
+              '&:hover': {
+                borderColor: '#FF8A65',
+                boxShadow: '0 4px 15px rgba(255, 138, 101, 0.1)',
+              },
+            }}
+          >
             <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <PlatformIcon color="primary" sx={{ mr: 1 }} />
-                  <Typography variant="h6">Platform & Objective</Typography>
+                  <PlatformIcon sx={{ mr: 2, color: '#FF8A65' }} />
+                  <Typography 
+                    variant="h6" 
+                    sx={{ 
+                      fontWeight: 600, 
+                      color: '#2D3748',
+                      fontSize: '18px'
+                    }}
+                  >
+                    Platform & Objective
+                  </Typography>
                 </Box>
                 <Tooltip title="Edit platform and objective">
                   <IconButton size="small" onClick={() => onEditStep(1)}>
@@ -277,12 +344,31 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
 
         {/* Budget & Schedule */}
         <Grid item xs={12} md={6}>
-          <Card variant="outlined">
+          <Card 
+            variant="outlined" 
+            sx={{ 
+              border: '2px solid #E2E8F0',
+              borderRadius: 3,
+              '&:hover': {
+                borderColor: '#FF8A65',
+                boxShadow: '0 4px 15px rgba(255, 138, 101, 0.1)',
+              },
+            }}
+          >
             <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <MoneyIcon color="primary" sx={{ mr: 1 }} />
-                  <Typography variant="h6">Budget & Schedule</Typography>
+                  <MoneyIcon sx={{ mr: 2, color: '#FF8A65' }} />
+                  <Typography 
+                    variant="h6" 
+                    sx={{ 
+                      fontWeight: 600, 
+                      color: '#2D3748',
+                      fontSize: '18px'
+                    }}
+                  >
+                    Budget & Schedule
+                  </Typography>
                 </Box>
                 <Tooltip title="Edit budget and schedule">
                   <IconButton size="small" onClick={() => onEditStep(2)}>
@@ -331,12 +417,31 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
 
         {/* Targeting Summary */}
         <Grid item xs={12} md={6}>
-          <Card variant="outlined">
+          <Card 
+            variant="outlined" 
+            sx={{ 
+              border: '2px solid #E2E8F0',
+              borderRadius: 3,
+              '&:hover': {
+                borderColor: '#FF8A65',
+                boxShadow: '0 4px 15px rgba(255, 138, 101, 0.1)',
+              },
+            }}
+          >
             <CardContent>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <PeopleIcon color="primary" sx={{ mr: 1 }} />
-                  <Typography variant="h6">Audience Targeting</Typography>
+                  <PeopleIcon sx={{ mr: 2, color: '#FF8A65' }} />
+                  <Typography 
+                    variant="h6" 
+                    sx={{ 
+                      fontWeight: 600, 
+                      color: '#2D3748',
+                      fontSize: '18px'
+                    }}
+                  >
+                    Audience Targeting
+                  </Typography>
                 </Box>
                 <Tooltip title="Edit targeting">
                   <IconButton size="small" onClick={() => onEditStep(3)}>
@@ -383,11 +488,30 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({ onEditStep }) => {
 
         {/* Performance Estimates */}
         <Grid item xs={12}>
-          <Card variant="outlined" sx={{ bgcolor: 'primary.50' }}>
+          <Card 
+            variant="outlined" 
+            sx={{ 
+              border: '2px solid #E2E8F0',
+              borderRadius: 3,
+              '&:hover': {
+                borderColor: '#FF8A65',
+                boxShadow: '0 4px 15px rgba(255, 138, 101, 0.1)',
+              },
+            }}
+          >
             <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <TrendingIcon color="primary" sx={{ mr: 1 }} />
-                <Typography variant="h6">Performance Estimates</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                <TrendingIcon sx={{ mr: 2, color: '#FF8A65' }} />
+                <Typography 
+                  variant="h6" 
+                  sx={{ 
+                    fontWeight: 600, 
+                    color: '#2D3748',
+                    fontSize: '18px'
+                  }}
+                >
+                  Performance Estimates
+                </Typography>
               </Box>
               
               <Grid container spacing={3}>

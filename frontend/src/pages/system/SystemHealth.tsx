@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   Box,
   Typography,
@@ -14,8 +14,6 @@ import {
   ListItemIcon,
   ListItemText,
   ListItemSecondaryAction,
-  IconButton,
-  Paper,
   Divider,
 } from '@mui/material';
 import {
@@ -27,16 +25,11 @@ import {
   Storage,
   Memory,
   Speed,
-  NetworkCheck,
-  Security,
-  CloudQueue,
   Timeline,
   MonitorHeart,
 } from '@mui/icons-material';
 import { useQuery } from '@tanstack/react-query';
 import {
-  LineChart,
-  Line,
   AreaChart,
   Area,
   XAxis,
@@ -49,21 +42,17 @@ import {
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatsCard from '../../components/common/StatsCard';
 import { apiClient } from '../../services/api';
-import { useAuthStore } from '../../stores/authStore';
-import { format } from 'date-fns';
 
 const SystemHealth: React.FC = () => {
-  const { user } = useAuthStore();
 
   // Fetch system health data
   const {
     data: healthData,
     isLoading,
-    error,
     refetch,
   } = useQuery({
     queryKey: ['system-health'],
-    queryFn: () => apiClient.get('/system/health').then(res => res.data),
+    queryFn: () => apiClient.get('/admin/system/health').then(res => res.data.data),
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
@@ -182,7 +171,7 @@ const SystemHealth: React.FC = () => {
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {statsData.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
             <StatsCard {...stat} />
           </Grid>
         ))}
@@ -190,7 +179,7 @@ const SystemHealth: React.FC = () => {
 
       <Grid container spacing={3}>
         {/* Services Status */}
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -225,7 +214,7 @@ const SystemHealth: React.FC = () => {
         </Grid>
 
         {/* Resource Usage */}
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -284,7 +273,7 @@ const SystemHealth: React.FC = () => {
         </Grid>
 
         {/* Performance Chart */}
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>

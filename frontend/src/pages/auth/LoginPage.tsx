@@ -8,12 +8,10 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  Container,
   Link,
   InputAdornment,
   IconButton,
   Divider,
-  Stack,
 } from '@mui/material';
 import {
   Email,
@@ -33,6 +31,7 @@ import { LoginCredentials } from '../../types/auth';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useThemeContext } from '../../contexts/ThemeContext';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
+import Logo from '../../components/common/Logo';
 
 type LoginFormData = {
   email: string;
@@ -158,7 +157,7 @@ export const LoginPage: React.FC = () => {
       >
         <CardContent sx={{ p: 4 }}>
           <Box sx={{ textAlign: 'center', mb: 4 }}>
-            <LoginIcon sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
+            <Logo size="medium" variant="full" sx={{ mb: 3 }} />
             <Typography variant="h4" component="h1" gutterBottom fontWeight="bold">
               {t('auth.login.title')}
             </Typography>

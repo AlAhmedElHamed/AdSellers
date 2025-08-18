@@ -66,6 +66,7 @@ model User {
   socialAccounts        SocialAccount[]
   
   // Business Entities
+  projects              Project[]
   campaigns             Campaign[]
   leads                 Lead[]
   abTests               AbTest[]
@@ -158,6 +159,7 @@ model Team {
   currentUsers User[]   @relation("UserCurrentTeam")
   
   // Business Entities
+  projects    Project[]
   campaigns   Campaign[]
   leads       Lead[]
   budgets     Budget[]
@@ -233,8 +235,10 @@ model Campaign {
   // Relationships
   userId      String
   teamId      String?
+  projectId   String?
   user        User      @relation(fields: [userId], references: [id])
   team        Team?     @relation(fields: [teamId], references: [id])
+  project     Project?  @relation(fields: [projectId], references: [id])
   
   // Campaign Assets
   assets      CampaignAsset[]
@@ -700,7 +704,32 @@ model Setting {
   @@map("settings")
 }
 
-// AI Website Analysis Models
+// Project Management Models
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  clientName  String?
+  status      String    @default("active") // active, completed, archived
+  color       String?   // Hex color for UI display
+  tags        String?   // JSON array of tags
+  
+  // Relationships
+  userId      String
+  teamId      String?
+  user        User      @relation(fields: [userId], references: [id])
+  team        Team?     @relation(fields: [teamId], references: [id])
+  
+  // Related campaigns
+  campaigns   Campaign[]
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@map("projects")
+}
+
+// AI & Website Analysis Models
 model AiWebsiteAnalysis {
   id                      String   @id @default(cuid())
   url                     String

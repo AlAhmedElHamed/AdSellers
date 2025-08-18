@@ -26,6 +26,13 @@ export interface TypedRequestUser<T = any> extends Request {
   body: T;
 }
 
+export interface AuthenticatedRequest extends Request {
+  user: User & {
+    role: string;
+    userRoles?: Array<{ role: { id: string; name: string } }>;
+  };
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

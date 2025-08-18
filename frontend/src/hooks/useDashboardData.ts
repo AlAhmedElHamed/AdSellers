@@ -87,7 +87,7 @@ const dashboardApi = {
 
   // Get campaign performance
   getCampaignPerformance: async (filters?: DashboardFilters): Promise<CampaignPerformance[]> => {
-    const { data } = await apiClient.get('/analytics/campaigns', {
+    const { data } = await apiClient.get('/campaigns/analytics/trends', {
       params: filters,
     });
     return data;
@@ -103,7 +103,7 @@ const dashboardApi = {
 
   // Get top performing campaigns
   getTopCampaigns: async (limit = 10, metric = 'revenue'): Promise<CampaignPerformance[]> => {
-    const { data } = await apiClient.get('/analytics/campaigns/top', {
+    const { data } = await apiClient.get('/campaigns/analytics/top-performing', {
       params: { limit, metric },
     });
     return data;

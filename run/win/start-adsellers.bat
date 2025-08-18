@@ -16,7 +16,9 @@ echo.
 
 echo Step 1: Starting Backend Server...
 cd /d "%PROJECT_ROOT%"
-start "AdSellers Backend" cmd /k "npm run dev"
+:: Set log file to run/logs directory
+set "LOG_FILE=run/logs/app.log"
+start "AdSellers Backend" cmd /k "set LOG_FILE=run/logs/app.log && npm run dev"
 
 echo Step 2: Waiting 5 seconds for backend to initialize...
 timeout /t 5 /nobreak >nul

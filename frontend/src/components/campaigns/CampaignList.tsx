@@ -52,6 +52,7 @@ import { format, isAfter, isBefore } from 'date-fns';
 import { apiClient } from '../../services/api/apiClient';
 import { Campaign, CampaignFilters, CampaignStatus } from '../../types/campaign';
 import { CampaignWizard } from './CampaignWizard';
+import { useAuthStore } from '../../stores/authStore';
 
 interface CampaignListProps {
   teamId?: string;
@@ -78,6 +79,7 @@ export const CampaignList: React.FC<CampaignListProps> = ({
   teamId,
   showCreateButton = true,
 }) => {
+  const { user } = useAuthStore();
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedCampaigns, setSelectedCampaigns] = useState<string[]>([]);
@@ -106,17 +108,34 @@ export const CampaignList: React.FC<CampaignListProps> = ({
     error,
   } = useQuery({
     queryKey: ['campaigns', filters, page, rowsPerPage],
-    queryFn: () => apiClient.get('/campaigns', {
-      params: {
-        ...filters,
-        page: page + 1,
-        limit: rowsPerPage,
-      },
-    }).then(res => res.data),
+    queryFn: () => {
+      // Use role-specific endpoints
+      const endpoint = user?.role === 'agency' ? '/agency/campaigns' : 
+                      user?.role === 'mediabuyer' ? '/mediabuyer/campaigns' : 
+                      '/campaigns';
+      
+      return apiClient.get(endpoint, {
+        params: {
+          ...filters,
+          page: page + 1,
+          limit: rowsPerPage,
+        },
+      }).then(res => {
+        // Debug logging for CampaignList component
+        console.log('🔍 CampaignList API Response:', {
+          status: res.status,
+          data: res.data,
+          dataKeys: Object.keys(res.data || {}),
+          campaigns: res.data?.data?.campaigns,
+          campaignsCount: res.data?.data?.campaigns?.length || 0
+        });
+        return res.data;
+      });
+    },
   });
 
-  const campaigns = campaignsResponse?.data || [];
-  const totalCount = campaignsResponse?.total || 0;
+  const campaigns = campaignsResponse?.data?.campaigns || campaignsResponse?.data || [];
+  const totalCount = campaignsResponse?.data?.pagination?.total || campaignsResponse?.total || 0;
 
   // Mutations
   const updateCampaignMutation = useMutation({
@@ -212,7 +231,7 @@ export const CampaignList: React.FC<CampaignListProps> = ({
         campaign.status,
         campaign.budget,
         campaign.startDate,
-        `${campaign.performance?.impressions || 0} impressions`,
+        `${campaign.impressions || 0} impressions`,
       ].join(','))
     ].join('\n');
 
@@ -247,11 +266,13 @@ export const CampaignList: React.FC<CampaignListProps> = ({
   }, [campaigns, filters]);
 
   const getPerformanceIndicator = (campaign: Campaign) => {
-    const performance = campaign.performance;
-    if (!performance) return null;
+    const clicks = campaign.clicks || campaign.performance?.clicks || 0;
+    const impressions = campaign.impressions || campaign.performance?.impressions || 0;
+    
+    if (!impressions) return null;
 
-    const ctr = performance.clicks && performance.impressions 
-      ? (performance.clicks / performance.impressions) * 100 
+    const ctr = clicks && impressions 
+      ? (clicks / impressions) * 100 
       : 0;
     
     const isGoodPerformance = ctr > 2; // 2% CTR threshold
@@ -512,10 +533,10 @@ export const CampaignList: React.FC<CampaignListProps> = ({
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ fontSize: '1.2rem', mr: 1 }}>
-                          {platformIcons[campaign.platform] || '📱'}
+                          {platformIcons[campaign.platform || ''] || '📱'}
                         </Box>
                         <Typography variant="body2">
-                          {campaign.platform.charAt(0).toUpperCase() + campaign.platform.slice(1)}
+                          {campaign.platform ? campaign.platform.charAt(0).toUpperCase() + campaign.platform.slice(1) : 'Unknown'}
                         </Typography>
                       </Box>
                     </TableCell>

@@ -229,7 +229,7 @@ async function main() {
     }
   })
 
-  // Add media buyer as team member
+  // Add media buyer as team member with proper role
   await prisma.teamMember.upsert({
     where: {
       teamId_userId: {
@@ -241,21 +241,60 @@ async function main() {
     create: {
       teamId: sampleTeam.id,
       userId: mediaBuyerUser.id,
-      role: 'member'
+      role: 'media_buyer'
+    }
+  })
+  
+  // Add agency user as team owner
+  await prisma.teamMember.upsert({
+    where: {
+      teamId_userId: {
+        teamId: sampleTeam.id,
+        userId: agencyUser.id
+      }
+    },
+    update: {},
+    create: {
+      teamId: sampleTeam.id,
+      userId: agencyUser.id,
+      role: 'owner'
     }
   })
 
-  // Set current team for agency owner
-  await prisma.user.update({
-    where: { id: agencyUser.id },
-    data: { currentTeamId: sampleTeam.id }
-  })
+  // Add all test users as team members to enable unified testing
+  const testUsers = [
+    { user: agencyUser, role: 'owner' },
+    { user: mediaBuyerUser, role: 'member' },
+    { user: superAdminUser, role: 'admin' },
+    { user: adminUser, role: 'admin' },
+    { user: techSupportUser, role: 'member' }
+  ]
 
-  // Set current team for media buyer
-  await prisma.user.update({
-    where: { id: mediaBuyerUser.id },
-    data: { currentTeamId: sampleTeam.id }
-  })
+  for (const { user, role } of testUsers) {
+    await prisma.teamMember.upsert({
+      where: {
+        teamId_userId: {
+          teamId: sampleTeam.id,
+          userId: user.id
+        }
+      },
+      update: {},
+      create: {
+        teamId: sampleTeam.id,
+        userId: user.id,
+        role: role
+      }
+    })
+  }
+
+  // Set current team for all test users
+  const allTestUsers = [agencyUser, mediaBuyerUser, superAdminUser, adminUser, techSupportUser]
+  for (const user of allTestUsers) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { currentTeamId: sampleTeam.id }
+    })
+  }
 
   console.log('✅ Team and members created')
 
@@ -357,9 +396,12 @@ async function main() {
 
   console.log('✅ Additional users created')
 
-  // Create sample campaigns with comprehensive realistic data for all dashboards
+  // Create comprehensive campaigns ensuring proper distribution across teams and roles
   const campaigns = []
-  const campaignData = [
+  
+  // Create 27 campaigns for the main agency team to match overview stats
+  const mainTeamCampaigns = [
+    // Agency Owner campaigns (10 campaigns)
     {
       name: 'Summer Sale 2024 - Meta',
       platform: 'meta',
@@ -372,12 +414,485 @@ async function main() {
       conversions: 187,
       ctr: 3.0,
       roas: 3.04,
-      status: 'active',
+      status: 'ACTIVE',
       startDate: new Date('2024-07-01'),
       endDate: new Date('2024-08-31'),
       teamId: sampleTeam.id,
       userId: agencyUser.id
     },
+    {
+      name: 'Holiday Promotion - Meta',
+      platform: 'meta',
+      budget: 12000.00,
+      dailyBudget: 387.10,
+      totalSpend: 8750.20,
+      totalRevenue: 26250.60,
+      impressions: 300000,
+      clicks: 9000,
+      conversions: 525,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-01'),
+      endDate: new Date('2024-12-31'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Spring Collection - TikTok',
+      platform: 'tiktok',
+      budget: 7500.00,
+      dailyBudget: 250.00,
+      totalSpend: 5625.75,
+      totalRevenue: 16877.25,
+      impressions: 225000,
+      clicks: 6750,
+      conversions: 338,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-03-01'),
+      endDate: new Date('2024-04-30'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Back to School - Snapchat',
+      platform: 'snapchat',
+      budget: 4000.00,
+      dailyBudget: 133.33,
+      totalSpend: 3200.40,
+      totalRevenue: 12801.60,
+      impressions: 160000,
+      clicks: 4800,
+      conversions: 240,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-08-01'),
+      endDate: new Date('2024-09-15'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Valentine\'s Day Special - Meta',
+      platform: 'meta',
+      budget: 3500.00,
+      dailyBudget: 116.67,
+      totalSpend: 2975.25,
+      totalRevenue: 8925.75,
+      impressions: 140000,
+      clicks: 4200,
+      conversions: 210,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-02-01'),
+      endDate: new Date('2024-02-28'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Mother\'s Day Campaign - TikTok',
+      platform: 'tiktok',
+      budget: 2800.00,
+      dailyBudget: 93.33,
+      totalSpend: 2520.60,
+      totalRevenue: 7561.80,
+      impressions: 126000,
+      clicks: 3780,
+      conversions: 189,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-05-01'),
+      endDate: new Date('2024-05-31'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Father\'s Day Promo - Meta',
+      platform: 'meta',
+      budget: 3200.00,
+      dailyBudget: 106.67,
+      totalSpend: 2880.80,
+      totalRevenue: 8642.40,
+      impressions: 144000,
+      clicks: 4320,
+      conversions: 216,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-06-01'),
+      endDate: new Date('2024-06-30'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Labor Day Weekend - Snapchat',
+      platform: 'snapchat',
+      budget: 1800.00,
+      dailyBudget: 60.00,
+      totalSpend: 1620.90,
+      totalRevenue: 6483.60,
+      impressions: 81000,
+      clicks: 2430,
+      conversions: 122,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-09-01'),
+      endDate: new Date('2024-09-30'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Halloween Special - TikTok',
+      platform: 'tiktok',
+      budget: 4200.00,
+      dailyBudget: 140.00,
+      totalSpend: 3780.30,
+      totalRevenue: 11340.90,
+      impressions: 189000,
+      clicks: 5670,
+      conversions: 284,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'COMPLETED',
+      startDate: new Date('2024-10-01'),
+      endDate: new Date('2024-10-31'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    {
+      name: 'Cyber Monday Deals - Meta',
+      platform: 'meta',
+      budget: 9500.00,
+      dailyBudget: 316.67,
+      totalSpend: 7125.50,
+      totalRevenue: 21376.50,
+      impressions: 285000,
+      clicks: 8550,
+      conversions: 428,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-11-25'),
+      endDate: new Date('2024-12-05'),
+      teamId: sampleTeam.id,
+      userId: agencyUser.id
+    },
+    // Media Buyer campaigns (17 campaigns)
+    {
+      name: 'Q1 Lead Generation - Meta',
+      platform: 'meta',
+      budget: 6000.00,
+      dailyBudget: 200.00,
+      totalSpend: 5450.30,
+      totalRevenue: 21801.20,
+      impressions: 180000,
+      clicks: 5400,
+      conversions: 327,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-01-01'),
+      endDate: new Date('2024-03-31'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Brand Awareness Q2 - TikTok',
+      platform: 'tiktok',
+      budget: 4500.00,
+      dailyBudget: 150.00,
+      totalSpend: 4050.75,
+      totalRevenue: 8101.50,
+      impressions: 202500,
+      clicks: 6075,
+      conversions: 304,
+      ctr: 3.0,
+      roas: 2.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-04-01'),
+      endDate: new Date('2024-06-30'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Product Demo Campaign - Snapchat',
+      platform: 'snapchat',
+      budget: 3000.00,
+      dailyBudget: 100.00,
+      totalSpend: 2700.45,
+      totalRevenue: 10801.80,
+      impressions: 135000,
+      clicks: 4050,
+      conversions: 203,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-07-01'),
+      endDate: new Date('2024-09-30'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Retargeting Campaign - Meta',
+      platform: 'meta',
+      budget: 2500.00,
+      dailyBudget: 83.33,
+      totalSpend: 2250.25,
+      totalRevenue: 6750.75,
+      impressions: 112500,
+      clicks: 3375,
+      conversions: 169,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-08-15'),
+      endDate: new Date('2024-11-15'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Lookalike Audience Test - TikTok',
+      platform: 'tiktok',
+      budget: 1800.00,
+      dailyBudget: 60.00,
+      totalSpend: 1620.30,
+      totalRevenue: 4860.90,
+      impressions: 81000,
+      clicks: 2430,
+      conversions: 122,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'PAUSED',
+      startDate: new Date('2024-09-01'),
+      endDate: new Date('2024-12-01'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Interest Targeting - Meta',
+      platform: 'meta',
+      budget: 3500.00,
+      dailyBudget: 116.67,
+      totalSpend: 3150.50,
+      totalRevenue: 9451.50,
+      impressions: 157500,
+      clicks: 4725,
+      conversions: 236,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-10-01'),
+      endDate: new Date('2024-12-31'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Video Creative Test - Snapchat',
+      platform: 'snapchat',
+      budget: 2200.00,
+      dailyBudget: 73.33,
+      totalSpend: 1980.60,
+      totalRevenue: 7922.40,
+      impressions: 99000,
+      clicks: 2970,
+      conversions: 149,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-11-01'),
+      endDate: new Date('2024-12-31'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Conversion Optimization - TikTok',
+      platform: 'tiktok',
+      budget: 4000.00,
+      dailyBudget: 133.33,
+      totalSpend: 3600.80,
+      totalRevenue: 7201.60,
+      impressions: 180000,
+      clicks: 5400,
+      conversions: 270,
+      ctr: 3.0,
+      roas: 2.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-11-15'),
+      endDate: new Date('2025-02-15'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Mobile App Install - Meta',
+      platform: 'meta',
+      budget: 5500.00,
+      dailyBudget: 183.33,
+      totalSpend: 4950.75,
+      totalRevenue: 14852.25,
+      impressions: 247500,
+      clicks: 7425,
+      conversions: 371,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-01'),
+      endDate: new Date('2025-03-01'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Cross-Platform Test - Snapchat',
+      platform: 'snapchat',
+      budget: 1500.00,
+      dailyBudget: 50.00,
+      totalSpend: 1350.25,
+      totalRevenue: 5401.00,
+      impressions: 67500,
+      clicks: 2025,
+      conversions: 101,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'DRAFT',
+      startDate: new Date('2025-01-01'),
+      endDate: new Date('2025-03-31'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Seasonal Targeting - TikTok',
+      platform: 'tiktok',
+      budget: 3200.00,
+      dailyBudget: 106.67,
+      totalSpend: 2880.40,
+      totalRevenue: 5760.80,
+      impressions: 144000,
+      clicks: 4320,
+      conversions: 216,
+      ctr: 3.0,
+      roas: 2.0,
+      status: 'PAUSED',
+      startDate: new Date('2024-12-15'),
+      endDate: new Date('2025-03-15'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Geographic Expansion - Meta',
+      platform: 'meta',
+      budget: 7000.00,
+      dailyBudget: 233.33,
+      totalSpend: 6300.70,
+      totalRevenue: 18902.10,
+      impressions: 315000,
+      clicks: 9450,
+      conversions: 473,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-11-01'),
+      endDate: new Date('2025-01-31'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Age Group Testing - Snapchat',
+      platform: 'snapchat',
+      budget: 2800.00,
+      dailyBudget: 93.33,
+      totalSpend: 2520.80,
+      totalRevenue: 10083.20,
+      impressions: 126000,
+      clicks: 3780,
+      conversions: 189,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-01'),
+      endDate: new Date('2025-02-28'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Creative Rotation - TikTok',
+      platform: 'tiktok',
+      budget: 3800.00,
+      dailyBudget: 126.67,
+      totalSpend: 3420.60,
+      totalRevenue: 6841.20,
+      impressions: 171000,
+      clicks: 5130,
+      conversions: 257,
+      ctr: 3.0,
+      roas: 2.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-10'),
+      endDate: new Date('2025-03-10'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Budget Optimization - Meta',
+      platform: 'meta',
+      budget: 4500.00,
+      dailyBudget: 150.00,
+      totalSpend: 4050.25,
+      totalRevenue: 12150.75,
+      impressions: 202500,
+      clicks: 6075,
+      conversions: 304,
+      ctr: 3.0,
+      roas: 3.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-15'),
+      endDate: new Date('2025-03-15'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Audience Insights - Snapchat',
+      platform: 'snapchat',
+      budget: 2000.00,
+      dailyBudget: 66.67,
+      totalSpend: 1800.40,
+      totalRevenue: 7201.60,
+      impressions: 90000,
+      clicks: 2700,
+      conversions: 135,
+      ctr: 3.0,
+      roas: 4.0,
+      status: 'ACTIVE',
+      startDate: new Date('2024-12-20'),
+      endDate: new Date('2025-03-20'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    },
+    {
+      name: 'Performance Tracking - TikTok',
+      platform: 'tiktok',
+      budget: 2600.00,
+      dailyBudget: 86.67,
+      totalSpend: 2340.30,
+      totalRevenue: 4680.60,
+      impressions: 117000,
+      clicks: 3510,
+      conversions: 176,
+      ctr: 3.0,
+      roas: 2.0,
+      status: 'DRAFT',
+      startDate: new Date('2025-01-15'),
+      endDate: new Date('2025-04-15'),
+      teamId: sampleTeam.id,
+      userId: mediaBuyerUser.id
+    }
+  ]
+  
+  // Additional campaigns for other teams
+  const otherTeamCampaigns = [
     {
       name: 'Black Friday Campaign - TikTok',
       platform: 'tiktok',
@@ -390,7 +905,7 @@ async function main() {
       conversions: 321,
       ctr: 3.0,
       roas: 3.0,
-      status: 'active',
+      status: 'ACTIVE',
       startDate: new Date('2024-11-01'),
       endDate: new Date('2024-11-30'),
       teamId: teams[0].id,
@@ -408,65 +923,11 @@ async function main() {
       conversions: 145,
       ctr: 3.0,
       roas: 4.0,
-      status: 'completed',
+      status: 'COMPLETED',
       startDate: new Date('2024-06-15'),
       endDate: new Date('2024-07-15'),
       teamId: teams[1].id,
       userId: createdUsers[1].id
-    },
-    {
-      name: 'Holiday Promotion - Meta',
-      platform: 'meta',
-      budget: 12000.00,
-      dailyBudget: 387.10,
-      totalSpend: 8750.20,
-      totalRevenue: 26250.60,
-      impressions: 300000,
-      clicks: 9000,
-      conversions: 525,
-      ctr: 3.0,
-      roas: 3.0,
-      status: 'active',
-      startDate: new Date('2024-12-01'),
-      endDate: new Date('2024-12-31'),
-      teamId: teams[2].id,
-      userId: agencyUser.id
-    },
-    {
-      name: 'Brand Awareness - TikTok',
-      platform: 'tiktok',
-      budget: 4500.00,
-      dailyBudget: 145.16,
-      totalSpend: 4125.80,
-      totalRevenue: 8251.60,
-      impressions: 150000,
-      clicks: 4500,
-      conversions: 206,
-      ctr: 3.0,
-      roas: 2.0,
-      status: 'paused',
-      startDate: new Date('2024-10-01'),
-      endDate: new Date('2024-10-31'),
-      teamId: teams[3].id,
-      userId: createdUsers[1].id
-    },
-    {
-      name: 'Q4 Retargeting - Meta',
-      platform: 'meta',
-      budget: 6000.00,
-      dailyBudget: 200.00,
-      totalSpend: 5450.30,
-      totalRevenue: 21801.20,
-      impressions: 180000,
-      clicks: 5400,
-      conversions: 327,
-      ctr: 3.0,
-      roas: 4.0,
-      status: 'active',
-      startDate: new Date('2024-10-15'),
-      endDate: new Date('2024-12-15'),
-      teamId: sampleTeam.id,
-      userId: mediaBuyerUser.id
     },
     {
       name: 'New Year Launch - Snapchat',
@@ -480,13 +941,15 @@ async function main() {
       conversions: 112,
       ctr: 3.0,
       roas: 3.0,
-      status: 'draft',
+      status: 'DRAFT',
       startDate: new Date('2025-01-01'),
       endDate: new Date('2025-01-31'),
       teamId: teams[0].id,
       userId: createdUsers[0].id
     }
   ]
+  
+  const campaignData = [...mainTeamCampaigns, ...otherTeamCampaigns]
 
   for (const campData of campaignData) {
     const campaign = await prisma.campaign.create({

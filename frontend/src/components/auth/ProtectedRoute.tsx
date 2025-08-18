@@ -22,6 +22,30 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { user, isAuthenticated, isLoading } = useAuthStore();
   const location = useLocation();
 
+  // Debug logging
+  console.log('🔐 ProtectedRoute Debug:', {
+    path: location.pathname,
+    isAuthenticated,
+    isLoading,
+    user: user ? { email: user.email, role: user.role } : null,
+    requiredRoles,
+    requiredPermissions,
+    requiresDashboardAccess
+  });
+
+  // Force authentication check for notifications routes
+  if (location.pathname.includes('/notifications') && !isLoading) {
+    console.log('🔔 Notifications route detected, forcing auth check...');
+    
+    // If we have a token but no user, try to refresh auth state
+    const token = localStorage.getItem('accessToken');
+    if (token && !user && isAuthenticated) {
+      console.log('⚠️ Token exists but no user data, this may cause redirect issues');
+    }
+  }
+
+
+
   // Show loading spinner while checking authentication
   if (isLoading) {
     return (
@@ -45,6 +69,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Redirect to login if not authenticated
   if (!isAuthenticated || !user) {
+    console.log('🚫 Authentication failed, redirecting to login:', {
+      isAuthenticated,
+      hasUser: !!user,
+      path: location.pathname,
+      fallbackPath
+    });
     return (
       <Navigate
         to={fallbackPath}

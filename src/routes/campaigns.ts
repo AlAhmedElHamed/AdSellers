@@ -203,4 +203,97 @@ router.get('/insights', authenticate, asyncHandler(async (req: AuthenticatedRequ
   });
 }));
 
+// Draft campaign endpoints
+const draftCampaignSchema = z.object({
+  aiMode: z.string().optional(),
+  useAIGeneration: z.boolean().optional(),
+  useAISuggestions: z.boolean().optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  platform: z.string().optional(),
+  objective: z.string().optional(),
+  budget: z.number().optional(),
+  dailyBudget: z.number().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  teamId: z.string().optional(),
+  assignedTo: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  targeting: z.object({
+    ageRange: z.array(z.number()).optional(),
+    gender: z.string().optional(),
+    locations: z.array(z.any()).optional(),
+    interests: z.array(z.any()).optional(),
+    behaviors: z.array(z.any()).optional(),
+    languages: z.array(z.string()).optional(),
+    customAudiences: z.array(z.string()).optional(),
+    deviceTypes: z.string().optional(),
+    excludeMobile: z.boolean().optional(),
+  }).optional(),
+  status: z.string().optional(),
+});
+
+// Create draft campaign
+router.post('/drafts', authenticate, validateRequest(draftCampaignSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const draftData = {
+    ...req.body,
+    userId: req.user!.id,
+    status: 'draft',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  
+  const draft = await CampaignService.createDraftCampaign(draftData);
+  
+  res.status(201).json({
+    success: true,
+    data: draft
+  });
+}));
+
+// Update draft campaign
+router.put('/drafts/:id', authenticate, validateRequest(draftCampaignSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const updateData = {
+    ...req.body,
+    updatedAt: new Date(),
+  };
+  
+  const draft = await CampaignService.updateDraftCampaign(id, req.user!.id, updateData);
+  
+  res.status(200).json({
+    success: true,
+    data: draft
+  });
+}));
+
+// Get draft campaigns
+router.get('/drafts', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const drafts = await CampaignService.getDraftCampaigns(req.user!.id);
+  
+  res.status(200).json({
+    success: true,
+    data: drafts
+  });
+}));
+
+// Get draft campaign by ID
+router.get('/drafts/:id', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const draft = await CampaignService.getDraftCampaignById(id, req.user!.id);
+  
+  res.status(200).json({
+    success: true,
+    data: draft
+  });
+}));
+
+// Delete draft campaign
+router.delete('/drafts/:id', authenticate, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const result = await CampaignService.deleteDraftCampaign(id, req.user!.id);
+  
+  res.status(200).json(result);
+}));
+
 export { router as campaignRoutes };

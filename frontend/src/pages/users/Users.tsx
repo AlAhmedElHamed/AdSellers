@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -11,11 +11,6 @@ import {
   MenuItem,
   Avatar,
   Grid,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
   FormControl,
   InputLabel,
   Select,
@@ -23,7 +18,6 @@ import {
 } from '@mui/material';
 import {
   Add,
-  FilterList,
   MoreVert,
   Edit,
   Delete,
@@ -32,14 +26,22 @@ import {
   PersonAdd,
   Refresh,
 } from '@mui/icons-material';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import DataTable from '../../components/common/DataTable';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import SearchBar from '../../components/common/SearchBar';
 import StatsCard from '../../components/common/StatsCard';
 import { apiClient } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
-import { toast } from 'sonner';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  role: 'super_admin' | 'admin' | 'agency' | 'media_buyer' | 'tech_support';
+  status: 'active' | 'pending' | 'banned';
+}
 
 const Users: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,7 +50,7 @@ const Users: React.FC = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
@@ -73,8 +75,8 @@ const Users: React.FC = () => {
       }).then(res => res.data),
   });
 
-  const users = usersData?.data || [];
-  const totalUsers = usersData?.total || 0;
+  const users = usersData?.data?.users || [];
+  const totalUsers = usersData?.data?.pagination?.totalUsers || 0;
 
   // Stats data
   const statsData = [
@@ -86,13 +88,13 @@ const Users: React.FC = () => {
     },
     {
       title: 'Active Users',
-      value: users.filter((u: any) => u.status === 'active').length.toString(),
+      value: users.filter((u: User) => u.status === 'active').length.toString(),
       icon: <CheckCircle />,
       color: 'success' as const,
     },
     {
       title: 'Pending Users',
-      value: users.filter((u: any) => u.status === 'pending').length.toString(),
+      value: users.filter((u: User) => u.status === 'pending').length.toString(),
       icon: <Block />,
       color: 'warning' as const,
     },
@@ -100,55 +102,56 @@ const Users: React.FC = () => {
 
   const columns = [
     {
-      id: 'name',
+      id: 'name' as keyof User,
       label: 'Name',
-      render: (row: any) => (
+      render: (_value: any, row: User) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Avatar src={row.avatar} sx={{ width: 32, height: 32 }}>
-            {row.name?.charAt(0)}
+            {row.name?.charAt(0) || '?'}
           </Avatar>
           <Box>
             <Typography variant="body2" fontWeight="medium">
-              {row.name}
+              {row.name || 'Unknown User'}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {row.email}
+              {row.email || 'No email'}
             </Typography>
           </Box>
         </Box>
       ),
     },
     {
-      id: 'role',
+      id: 'role' as keyof User,
       label: 'Role',
-      render: (row: any) => (
+      render: (_value: any, row: User) => (
         <Chip
-          label={row.role}
+          label={row.role || 'No role'}
           size="small"
           color={row.role === 'super_admin' ? 'error' : 'primary'}
         />
       ),
     },
     {
-      id: 'status',
+      id: 'status' as keyof User,
       label: 'Status',
-      render: (row: any) => (
+      render: (_value: any, row: User) => (
         <Chip
-          label={row.status}
+          label={row.status || 'unknown'}
           size="small"
           color={row.status === 'active' ? 'success' : 'warning'}
         />
       ),
     },
     {
-      id: 'actions',
+      id: 'actions' as keyof User,
       label: 'Actions',
-      render: (row: any) => (
+      render: (_value: any, row: User) => (
         <IconButton
           onClick={(e) => {
-            setAnchorEl(e.currentTarget);
             setSelectedUser(row);
+            setAnchorEl(e.currentTarget);
           }}
+          size="small"
         >
           <MoreVert />
         </IconButton>
@@ -178,7 +181,7 @@ const Users: React.FC = () => {
       {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         {statsData.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={4} key={index}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
             <StatsCard {...stat} />
           </Grid>
         ))}
@@ -187,15 +190,15 @@ const Users: React.FC = () => {
       {/* Filters */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={6}>
+          <Grid container spacing={3} alignItems="center">
+            <Grid size={{ xs: 12, sm: 12, md: 6, lg: 5 }}>
               <SearchBar
                 value={searchTerm}
-                onChange={setSearchTerm}
+                onSearch={setSearchTerm}
                 placeholder="Search users..."
               />
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Role</InputLabel>
                 <Select
@@ -212,7 +215,7 @@ const Users: React.FC = () => {
                 </Select>
               </FormControl>
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }}>
               <Button
                 variant="outlined"
                 startIcon={<Refresh />}

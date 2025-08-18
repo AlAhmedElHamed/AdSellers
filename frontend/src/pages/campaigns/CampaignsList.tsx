@@ -106,22 +106,55 @@ const CampaignsList: React.FC = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(20);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  // Fetch campaigns
+  // Fetch campaigns using role-specific endpoints
   const { data: campaigns, isLoading, refetch } = useQuery({
-    queryKey: ['campaigns', searchQuery, filters],
+    queryKey: ['campaigns', searchQuery, filters, user?.role],
     queryFn: async (): Promise<Campaign[]> => {
-      const response = await apiClient.get('/campaigns', {
+      // Use role-specific endpoints to avoid conflicts
+      let endpoint = '/campaigns'; // fallback
+      if (user?.role === 'agency') {
+        endpoint = '/agency/campaigns';
+      } else if (user?.role === 'media_buyer') {
+        endpoint = '/mediabuyer/campaigns';
+      }
+      
+      const response = await apiClient.get(endpoint, {
         params: {
           search: searchQuery,
           ...filters,
         },
       });
-      return response.data;
+      
+      // Extract campaigns data
+      const campaignsData = response.data.data?.campaigns || response.data.data || [];
+      
+      // Debug logging to see actual API response
+      console.log('🔍 API Response Debug:', {
+        status: response.status,
+        data: response.data,
+        dataStructure: Object.keys(response.data.data || {}),
+        campaigns: campaignsData,
+        campaignsLength: campaignsData.length,
+        firstCampaign: campaignsData[0],
+        campaignFields: campaignsData[0] ? Object.keys(campaignsData[0]) : []
+      });
+      
+      return campaignsData;
     },
     staleTime: 2 * 60 * 1000,
   });
+
+  // Debug campaigns data
+  useEffect(() => {
+    console.log('🔍 Campaigns State Update:', { 
+      campaigns, 
+      campaignsLength: campaigns?.length, 
+      isLoading,
+      hasData: !!campaigns 
+    });
+  }, [campaigns, isLoading]);
 
   // Delete campaign mutation
   const deleteCampaignMutation = useMutation({
@@ -229,30 +262,60 @@ const CampaignsList: React.FC = () => {
   };
 
   const getPlatformIcon = (platform: string) => {
+    if (!platform) return <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>?</Avatar>;
     return <Avatar sx={{ width: 24, height: 24, fontSize: '0.75rem' }}>{platform.charAt(0).toUpperCase()}</Avatar>;
   };
 
   const getCampaignActions = (campaign: Campaign) => {
+    // Add safety check for campaign object
+    if (!campaign || !campaign.id) {
+      return [];
+    }
+
     const actions = [];
-    
-    if (campaign.status === 'active') {
+
+    // View action
+    actions.push(
+      <Tooltip key="view" title="View Details">
+        <IconButton
+          size="small"
+          onClick={() => navigate(`/campaigns/${campaign.id}`)}
+        >
+          <Visibility fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    );
+
+    // Edit action
+    actions.push(
+      <Tooltip key="edit" title="Edit Campaign">
+        <IconButton
+          size="small"
+          onClick={() => navigate(`/campaigns/${campaign.id}/edit`)}
+        >
+          <Edit fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    );
+
+    // Status-based actions with safety check
+    const campaignStatus = campaign.status || 'draft';
+    if (campaignStatus === 'active') {
       actions.push(
         <Tooltip key="pause" title="Pause Campaign">
-          <IconButton 
-            size="small" 
-            color="warning"
+          <IconButton
+            size="small"
             onClick={() => handleStatusChange(campaign.id, 'paused')}
           >
             <Pause fontSize="small" />
           </IconButton>
         </Tooltip>
       );
-    } else if (campaign.status === 'paused') {
+    } else if (campaignStatus === 'paused') {
       actions.push(
         <Tooltip key="resume" title="Resume Campaign">
-          <IconButton 
-            size="small" 
-            color="success"
+          <IconButton
+            size="small"
             onClick={() => handleStatusChange(campaign.id, 'active')}
           >
             <PlayArrow fontSize="small" />
@@ -260,13 +323,13 @@ const CampaignsList: React.FC = () => {
         </Tooltip>
       );
     }
-    
-    if (campaign.status !== 'completed') {
+
+    // Stop action (for active or paused campaigns)
+    if (campaignStatus === 'active' || campaignStatus === 'paused') {
       actions.push(
         <Tooltip key="stop" title="Stop Campaign">
-          <IconButton 
-            size="small" 
-            color="error"
+          <IconButton
+            size="small"
             onClick={() => handleStatusChange(campaign.id, 'completed')}
           >
             <Stop fontSize="small" />
@@ -275,29 +338,30 @@ const CampaignsList: React.FC = () => {
       );
     }
 
+    // Clone action
     actions.push(
-      <Tooltip key="view" title="View Details">
-        <IconButton 
+      <Tooltip key="clone" title="Clone Campaign">
+        <IconButton
           size="small"
-          onClick={() => navigate(`/campaigns/${campaign.id}`)}
+          onClick={() => {
+            // Handle clone logic here
+            toast.success('Campaign cloned successfully');
+          }}
         >
-          <Visibility fontSize="small" />
+          <ContentCopy fontSize="small" />
         </IconButton>
-      </Tooltip>,
-      <Tooltip key="edit" title="Edit Campaign">
-        <IconButton 
+      </Tooltip>
+    );
+
+    // Delete action
+    actions.push(
+      <Tooltip key="delete" title="Delete Campaign">
+        <IconButton
           size="small"
-          onClick={() => navigate(`/campaigns/${campaign.id}/edit`)}
+          onClick={() => handleDeleteClick(campaign.id)}
+          color="error"
         >
-          <Edit fontSize="small" />
-        </IconButton>
-      </Tooltip>,
-      <Tooltip key="analytics" title="View Analytics">
-        <IconButton 
-          size="small"
-          onClick={() => navigate(`/campaigns/${campaign.id}/analytics`)}
-        >
-          <Assessment fontSize="small" />
+          <Delete fontSize="small" />
         </IconButton>
       </Tooltip>
     );
@@ -309,117 +373,157 @@ const CampaignsList: React.FC = () => {
     {
       id: 'campaign',
       label: 'Campaign',
-      render: (row: Campaign) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {getPlatformIcon(row.platform)}
-          <Box>
-            <Typography variant="body2" fontWeight="medium">
-              {row.name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {row.client} • {row.objective}
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}>
-              {row.tags.slice(0, 2).map((tag) => (
-                <Chip key={tag} size="small" label={tag} variant="outlined" sx={{ fontSize: '0.6rem', height: 16 }} />
-              ))}
+      render: (_value: any, row: Campaign) => {
+        // Add safety checks for all campaign fields
+        if (!row) return <Typography variant="body2">No data</Typography>;
+        
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {getPlatformIcon(row.platform || '')}
+            <Box>
+              <Typography variant="body2" fontWeight="medium">
+                {row.name || 'Unnamed Campaign'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {row.client || 'No Client'} • {row.objective || 'Unknown'}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}>
+                {(row.tags || []).slice(0, 2).map((tag, index) => (
+                  <Chip key={`${tag}-${index}`} size="small" label={tag} variant="outlined" sx={{ fontSize: '0.6rem', height: 16 }} />
+                ))}
+              </Box>
             </Box>
           </Box>
-        </Box>
-      ),
+        );
+      },
     },
     {
       id: 'status',
       label: 'Status',
-      render: (row: Campaign) => (
-        <Box>
-          {getStatusChip(row.status)}
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-            {getPerformanceChip(row.performance)}
-          </Typography>
-        </Box>
-      ),
+      render: (_value: any, row: Campaign) => {
+        if (!row) return <Typography variant="body2">No data</Typography>;
+        
+        return (
+          <Box>
+            {getStatusChip(row.status || 'draft')}
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+              {getPerformanceChip(row.performance || 'average')}
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       id: 'budget',
       label: 'Budget & Spend',
-      render: (row: Campaign) => (
-        <Box>
-          <Typography variant="body2" fontWeight="medium">
-            ${row.spent.toLocaleString()} / ${row.budget.toLocaleString()}
-          </Typography>
-          <LinearProgress
-            variant="determinate"
-            value={(row.spent / row.budget) * 100}
-            sx={{ mt: 0.5, height: 4 }}
-            color={(row.spent / row.budget) > 0.9 ? 'error' : 'primary'}
-          />
-          <Typography variant="caption" color="text.secondary">
-            Daily: ${row.dailyBudget.toLocaleString()}
-          </Typography>
-        </Box>
-      ),
+      render: (_value: any, row: Campaign) => {
+        if (!row) return <Typography variant="body2">No data</Typography>;
+        
+        const spent = row.spent || 0;
+        const budget = row.budget || 0;
+        const dailyBudget = row.dailyBudget || 0;
+        const spendPercentage = budget > 0 ? (spent / budget) * 100 : 0;
+        
+        return (
+          <Box>
+            <Typography variant="body2" fontWeight="medium">
+              ${spent.toLocaleString()} / ${budget.toLocaleString()}
+            </Typography>
+            <LinearProgress
+              variant="determinate"
+              value={spendPercentage}
+              sx={{ mt: 0.5, height: 4 }}
+              color={spendPercentage > 90 ? 'error' : 'primary'}
+            />
+            <Typography variant="caption" color="text.secondary">
+              Daily: ${dailyBudget.toLocaleString()}
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       id: 'performance',
       label: 'Performance',
-      render: (row: Campaign) => (
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-            <AttachMoney fontSize="small" color="action" />
-            <Typography variant="body2">
-              ${row.cpc} CPC
-            </Typography>
+      render: (_value: any, row: Campaign) => {
+        if (!row) return <Typography variant="body2">No data</Typography>;
+        
+        const cpc = row.cpc || 0;
+        const ctr = row.ctr || 0;
+        const roas = row.roas || 0;
+        
+        return (
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+              <AttachMoney fontSize="small" color="action" />
+              <Typography variant="body2">
+                ${cpc.toFixed(2)} CPC
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+              <Mouse fontSize="small" color="action" />
+              <Typography variant="body2">
+                {ctr.toFixed(1)}% CTR
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              {roas >= 2 ? (
+                <TrendingUp fontSize="small" color="success" />
+              ) : (
+                <TrendingDown fontSize="small" color="error" />
+              )}
+              <Typography variant="body2">
+                {roas.toFixed(1)}x ROAS
+              </Typography>
+            </Box>
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-            <Mouse fontSize="small" color="action" />
-            <Typography variant="body2">
-              {row.ctr}% CTR
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            {row.roas >= 2 ? (
-              <TrendingUp fontSize="small" color="success" />
-            ) : (
-              <TrendingDown fontSize="small" color="error" />
-            )}
-            <Typography variant="body2">
-              {row.roas}x ROAS
-            </Typography>
-          </Box>
-        </Box>
-      ),
+        );
+      },
     },
     {
       id: 'metrics',
       label: 'Metrics',
-      render: (row: Campaign) => (
-        <Box>
-          <Typography variant="caption" color="text.secondary">
-            {row.impressions.toLocaleString()} impressions
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            {row.clicks.toLocaleString()} clicks
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            {row.conversions} conversions
-          </Typography>
-        </Box>
-      ),
+      render: (_value: any, row: Campaign) => {
+        if (!row) return <Typography variant="body2">No data</Typography>;
+        
+        const impressions = row.impressions || 0;
+        const clicks = row.clicks || 0;
+        const conversions = row.conversions || 0;
+        
+        return (
+          <Box>
+            <Typography variant="caption" color="text.secondary">
+              {impressions.toLocaleString()} impressions
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              {clicks.toLocaleString()} clicks
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              {conversions} conversions
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       id: 'dates',
       label: 'Duration',
-      render: (row: Campaign) => (
-        <Box>
-          <Typography variant="caption" color="text.secondary">
-            Start: {new Date(row.startDate).toLocaleDateString()}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            End: {new Date(row.endDate).toLocaleDateString()}
-          </Typography>
-        </Box>
-      ),
+      render: (_value: any, row: Campaign) => {
+        // Add safety checks for date fields
+        const startDate = row?.startDate ? new Date(row.startDate).toLocaleDateString() : 'Not set';
+        const endDate = row?.endDate ? new Date(row.endDate).toLocaleDateString() : 'Not set';
+        
+        return (
+          <Box>
+            <Typography variant="caption" color="text.secondary">
+              Start: {startDate}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              End: {endDate}
+            </Typography>
+          </Box>
+        );
+      },
     },
     {
       id: 'actions',

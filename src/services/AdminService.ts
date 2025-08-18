@@ -10,20 +10,13 @@ const prisma = new PrismaClient();
 
 export interface AdminStats {
   totalUsers: number;
+  totalAgencies: number;
+  pendingApprovals: number;
   activeUsers: number;
-  totalCampaigns: number;
-  activeCampaigns: number;
-  totalRevenue: number;
-  monthlyRevenue: number;
-  supportTickets: {
-    open: number;
-    inProgress: number;
-    resolved: number;
-  };
-  systemHealth: {
-    status: 'healthy' | 'degraded' | 'unhealthy';
-    uptime: number;
-    memoryUsage: number;
+  trends: {
+    users: number;
+    agencies: number;
+    approvals: number;
   };
 }
 
@@ -51,22 +44,16 @@ export class AdminService {
       logger.info('Getting admin statistics');
       
       // Mock data - in real implementation, this would query actual database
+      // Updated to match frontend AdminStats interface expectations
       const stats: AdminStats = {
         totalUsers: 1250,
+        totalAgencies: 85,
+        pendingApprovals: 12,
         activeUsers: 890,
-        totalCampaigns: 3420,
-        activeCampaigns: 1680,
-        totalRevenue: 125000.50,
-        monthlyRevenue: 18500.75,
-        supportTickets: {
-          open: 25,
-          inProgress: 18,
-          resolved: 156
-        },
-        systemHealth: {
-          status: 'healthy',
-          uptime: process.uptime(),
-          memoryUsage: (process.memoryUsage().heapUsed / process.memoryUsage().heapTotal) * 100
+        trends: {
+          users: 15.5,     // Growth percentage
+          agencies: 8.2,   // Growth percentage
+          approvals: -2.1  // Growth percentage (negative means decrease)
         }
       };
 

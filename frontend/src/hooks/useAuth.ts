@@ -174,8 +174,8 @@ export const useAuth = () => {
   const updateProfileMutation = useUpdateProfile();
   
   return {
-    // User state
-    user,
+    // User state - prioritize auth store user to maintain consistency
+    user: authStore.user || user,
     isAuthenticated: authStore.isAuthenticated,
     isAuthLoading: authStore.isLoading || isUserLoading,
     error: authStore.error || userError,

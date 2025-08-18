@@ -140,6 +140,126 @@ router.get(
 );
 
 /**
+ * @route GET /api/ai/analysis
+ * @desc Get AI analysis data for dashboard
+ * @access Private
+ * @query { campaign_id?: string, analysis_type?: string }
+ */
+router.get(
+  '/analysis',
+  authenticate as any,
+  aiRateLimit,
+  async (req: any, res: any) => {
+    try {
+      const { campaign_id, analysis_type = 'general' } = req.query;
+      
+      // Mock AI analysis data for the dashboard
+      const analysisData = {
+        summary: {
+          totalAnalyses: 45,
+          activeRecommendations: 12,
+          performanceScore: 87,
+          optimizationOpportunities: 8
+        },
+        recentAnalyses: [
+          {
+            id: '1',
+            type: 'Performance Analysis',
+            campaign: campaign_id || 'Summer Sale Campaign',
+            score: 92,
+            status: 'completed',
+            createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+            insights: ['CTR improved by 15%', 'CPC reduced by 8%', 'ROAS increased to 4.2x']
+          },
+          {
+            id: '2',
+            type: 'Audience Analysis',
+            campaign: 'Brand Awareness Q1',
+            score: 85,
+            status: 'completed',
+            createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+            insights: ['New high-value segment identified', 'Lookalike audience potential', 'Geographic expansion opportunity']
+          },
+          {
+            id: '3',
+            type: 'Creative Analysis',
+            campaign: 'Product Launch',
+            score: 78,
+            status: 'in_progress',
+            createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+            insights: ['Video content outperforming static', 'A/B test recommendations ready', 'Creative fatigue detected']
+          }
+        ],
+        recommendations: [
+          {
+            id: '1',
+            type: 'Optimization',
+            priority: 'high',
+            title: 'Increase Budget for Top Performing Keywords',
+            description: 'Keywords "digital marketing" and "ppc advertising" showing 40% higher ROAS',
+            impact: 'Potential 25% increase in conversions',
+            effort: 'Low',
+            status: 'pending'
+          },
+          {
+            id: '2',
+            type: 'Targeting',
+            priority: 'medium',
+            title: 'Expand to Similar Audiences',
+            description: 'Lookalike audiences based on top converters show high potential',
+            impact: 'Potential 30% increase in reach',
+            effort: 'Medium',
+            status: 'pending'
+          },
+          {
+            id: '3',
+            type: 'Creative',
+            priority: 'medium',
+            title: 'Refresh Ad Creative',
+            description: 'Current creative showing signs of fatigue after 30 days',
+            impact: 'Prevent CTR decline',
+            effort: 'High',
+            status: 'in_review'
+          }
+        ],
+        insights: {
+          performanceTrends: [
+            { metric: 'CTR', trend: 'up', change: 15, period: '7d' },
+            { metric: 'CPC', trend: 'down', change: -8, period: '7d' },
+            { metric: 'ROAS', trend: 'up', change: 12, period: '7d' },
+            { metric: 'Conversions', trend: 'up', change: 23, period: '7d' }
+          ],
+          topKeywords: [
+            { keyword: 'digital marketing', score: 95, trend: 'up' },
+            { keyword: 'ppc advertising', score: 88, trend: 'stable' },
+            { keyword: 'social media ads', score: 82, trend: 'down' }
+          ],
+          audienceInsights: [
+            { segment: '25-34 Tech Professionals', performance: 'excellent', growth: 'high' },
+            { segment: '35-44 Business Owners', performance: 'good', growth: 'medium' },
+            { segment: '25-44 Marketing Managers', performance: 'good', growth: 'low' }
+          ]
+        }
+      };
+
+      res.json({
+        success: true,
+        data: analysisData,
+        filters: { campaign_id, analysis_type },
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error) {
+      console.error('Error fetching AI analysis:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to fetch AI analysis data'
+      });
+    }
+  }
+);
+
+/**
  * @route GET /api/ai/history
  * @desc Get user's analysis history
  * @access Private
@@ -543,5 +663,321 @@ router.post(
   aiRateLimit,
   generateCollectiveIntelligence as any
 );
+
+// Campaign Suggestions API for Campaign Wizard
+/**
+ * @route POST /api/ai/campaign-suggestions
+ * @desc Generate AI-powered campaign suggestions for each step of the wizard
+ * @access Private
+ * @body { step: number, currentData: any, platform?: string, objective?: string }
+ */
+router.post(
+  '/campaign-suggestions',
+  authenticate as any,
+  aiRateLimit,
+  trackAIUsage('campaign', 'suggestions'),
+  async (req: any, res: any) => {
+    try {
+      const { step, currentData, platform, objective } = req.body;
+      
+      console.log(`🤖 Generating AI suggestions for step ${step}:`, { platform, objective, currentData });
+      
+      // Generate step-specific AI suggestions based on social media campaign best practices
+      let suggestions: any = {};
+      
+      switch (step) {
+        case 1: // Basic Information
+          suggestions = {
+            name: generateCampaignName(platform, objective, currentData),
+            description: generateCampaignDescription(platform, objective, currentData)
+          };
+          break;
+          
+        case 2: // Platform Selection (already selected, provide optimization tips)
+          suggestions = {
+            platformTips: getPlatformOptimizationTips(platform),
+            recommendedFeatures: getRecommendedPlatformFeatures(platform, objective)
+          };
+          break;
+          
+        case 3: // Campaign Objective (already selected, provide strategy)
+          suggestions = {
+            strategy: getObjectiveStrategy(objective, platform),
+            keyMetrics: getKeyMetricsForObjective(objective),
+            bestPractices: getObjectiveBestPractices(objective, platform)
+          };
+          break;
+          
+        case 4: // Budget & Schedule
+          suggestions = {
+            budget: generateBudgetRecommendations(platform, objective, currentData),
+            dailyBudget: generateDailyBudgetRecommendations(platform, objective, currentData),
+            schedule: generateScheduleRecommendations(platform, objective, currentData),
+            startDate: new Date().toISOString().split('T')[0], // Today
+            endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] // 30 days from now
+          };
+          break;
+          
+        case 5: // Audience Targeting
+          suggestions = {
+            targeting: generateAudienceTargeting(platform, objective, currentData),
+            audienceInsights: getAudienceInsights(platform, objective),
+            targetingTips: getTargetingTips(platform, objective)
+          };
+          break;
+          
+        default:
+          suggestions = {
+            message: 'AI suggestions not available for this step'
+          };
+      }
+      
+      // Add platform-specific and objective-specific enhancements
+      if (platform && objective) {
+        suggestions.platformSpecific = getPlatformSpecificSuggestions(platform, objective, step);
+        suggestions.objectiveSpecific = getObjectiveSpecificSuggestions(objective, platform, step);
+      }
+      
+      res.status(200).json({
+        success: true,
+        data: {
+          step,
+          suggestions,
+          generatedAt: new Date().toISOString(),
+          platform,
+          objective
+        }
+      });
+      
+    } catch (error) {
+      console.error('Error generating campaign suggestions:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to generate AI campaign suggestions',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  }
+);
+
+// Helper functions for AI campaign suggestions
+function generateCampaignName(platform: string, objective: string, currentData: any): string {
+  const platformNames = {
+    'facebook': 'FB',
+    'instagram': 'IG', 
+    'google': 'Google',
+    'linkedin': 'LinkedIn',
+    'twitter': 'Twitter',
+    'tiktok': 'TikTok',
+    'youtube': 'YouTube'
+  };
+  
+  const objectiveNames = {
+    'brand_awareness': 'Brand Boost',
+    'reach': 'Reach Max',
+    'traffic': 'Traffic Drive',
+    'engagement': 'Engage Pro',
+    'app_installs': 'App Growth',
+    'video_views': 'Video Viral',
+    'lead_generation': 'Lead Gen',
+    'messages': 'Message Connect',
+    'conversions': 'Convert Pro',
+    'catalog_sales': 'Sales Boost',
+    'store_traffic': 'Store Drive'
+  };
+  
+  const platformName = platformNames[platform as keyof typeof platformNames] || platform;
+  const objectiveName = objectiveNames[objective as keyof typeof objectiveNames] || objective;
+  const month = new Date().toLocaleString('default', { month: 'short' });
+  
+  return `${platformName} ${objectiveName} - ${month} ${new Date().getFullYear()}`;
+}
+
+function generateCampaignDescription(platform: string, objective: string, currentData: any): string {
+  const descriptions = {
+    'brand_awareness': `Strategic brand awareness campaign designed to increase visibility and recognition across ${platform}. Targeting high-quality audiences to build brand equity and market presence.`,
+    'reach': `Maximum reach campaign optimized to expose your brand to the largest relevant audience on ${platform}. Perfect for launching new products or expanding market presence.`,
+    'traffic': `Traffic-driving campaign focused on bringing qualified visitors to your website through ${platform}. Optimized for click-through rates and user engagement.`,
+    'engagement': `Engagement-focused campaign designed to build community and foster meaningful interactions on ${platform}. Ideal for building brand loyalty and social proof.`,
+    'conversions': `Conversion-optimized campaign targeting users most likely to complete desired actions. Leverages ${platform}'s advanced targeting to maximize ROI and drive business results.`,
+    'lead_generation': `Lead generation campaign designed to capture high-quality prospects through ${platform}. Optimized for cost-effective lead acquisition and nurturing.`
+  };
+  
+  return descriptions[objective as keyof typeof descriptions] || 
+    `Professional ${objective} campaign on ${platform} designed to achieve your marketing objectives with data-driven targeting and optimization.`;
+}
+
+function getPlatformOptimizationTips(platform: string): string[] {
+  const tips = {
+    'facebook': [
+      'Use Facebook Pixel for better conversion tracking',
+      'Leverage lookalike audiences based on your best customers',
+      'Test both feed and stories placements for optimal reach'
+    ],
+    'instagram': [
+      'Focus on high-quality visual content and storytelling',
+      'Use Instagram Shopping features for e-commerce',
+      'Leverage Instagram Reels for maximum organic reach'
+    ],
+    'google': [
+      'Implement conversion tracking for all key actions',
+      'Use responsive search ads for better performance',
+      'Leverage audience insights for refined targeting'
+    ],
+    'linkedin': [
+      'Target by job title and company size for B2B campaigns',
+      'Use LinkedIn Lead Gen Forms for higher conversion rates',
+      'Focus on professional, value-driven content'
+    ]
+  };
+  
+  return tips[platform as keyof typeof tips] || ['Optimize for your platform\'s unique features and audience behavior'];
+}
+
+function generateBudgetRecommendations(platform: string, objective: string, currentData: any): number {
+  const baseBudgets = {
+    'facebook': { min: 500, recommended: 1500 },
+    'instagram': { min: 400, recommended: 1200 },
+    'google': { min: 800, recommended: 2000 },
+    'linkedin': { min: 1000, recommended: 2500 },
+    'twitter': { min: 300, recommended: 1000 },
+    'tiktok': { min: 500, recommended: 1500 },
+    'youtube': { min: 600, recommended: 1800 }
+  };
+  
+  const platformBudget = baseBudgets[platform as keyof typeof baseBudgets] || { min: 500, recommended: 1500 };
+  
+  // Adjust based on objective
+  const objectiveMultipliers = {
+    'brand_awareness': 1.2,
+    'reach': 1.0,
+    'traffic': 0.8,
+    'engagement': 0.9,
+    'conversions': 1.5,
+    'lead_generation': 1.3
+  };
+  
+  const multiplier = objectiveMultipliers[objective as keyof typeof objectiveMultipliers] || 1.0;
+  
+  return Math.round(platformBudget.recommended * multiplier);
+}
+
+function generateDailyBudgetRecommendations(platform: string, objective: string, currentData: any): number {
+  const totalBudget = generateBudgetRecommendations(platform, objective, currentData);
+  return Math.round(totalBudget / 30); // 30-day campaign default
+}
+
+function generateAudienceTargeting(platform: string, objective: string, currentData: any): any {
+  return {
+    ageRange: [25, 54], // Most active social media demographic
+    gender: 'all',
+    locations: [
+      { name: 'United States', type: 'country' },
+      { name: 'Canada', type: 'country' },
+      { name: 'United Kingdom', type: 'country' }
+    ],
+    interests: getObjectiveInterests(objective),
+    behaviors: getObjectiveBehaviors(objective),
+    languages: ['English'],
+    deviceTypes: 'all',
+    excludeMobile: false
+  };
+}
+
+function getObjectiveInterests(objective: string): any[] {
+  const interestMap = {
+    'brand_awareness': [
+      { name: 'Digital Marketing', category: 'Business' },
+      { name: 'Online Shopping', category: 'Shopping' },
+      { name: 'Technology', category: 'Technology' }
+    ],
+    'conversions': [
+      { name: 'Online Shopping', category: 'Shopping' },
+      { name: 'E-commerce', category: 'Business' },
+      { name: 'Consumer Behavior', category: 'Business' }
+    ],
+    'traffic': [
+      { name: 'Web Development', category: 'Technology' },
+      { name: 'Digital Marketing', category: 'Business' },
+      { name: 'Content Marketing', category: 'Business' }
+    ]
+  };
+  
+  return interestMap[objective as keyof typeof interestMap] || interestMap['brand_awareness'];
+}
+
+function getObjectiveBehaviors(objective: string): any[] {
+  return [
+    { name: 'Frequent Online Shoppers', category: 'Shopping' },
+    { name: 'Technology Early Adopters', category: 'Technology' },
+    { name: 'Small Business Owners', category: 'Business' }
+  ];
+}
+
+function getPlatformSpecificSuggestions(platform: string, objective: string, step: number): any {
+  return {
+    message: `Optimized for ${platform} best practices`,
+    features: [`${platform} advanced targeting`, `${platform} conversion optimization`]
+  };
+}
+
+function getObjectiveSpecificSuggestions(objective: string, platform: string, step: number): any {
+  return {
+    message: `Tailored for ${objective} success`,
+    strategy: `Focus on ${objective} optimization techniques`
+  };
+}
+
+function getRecommendedPlatformFeatures(platform: string, objective: string): string[] {
+  return [`${platform} Pixel`, `Advanced Targeting`, `Conversion Tracking`];
+}
+
+function getObjectiveStrategy(objective: string, platform: string): string {
+  return `Implement ${objective}-focused strategy on ${platform} with data-driven optimization`;
+}
+
+function getKeyMetricsForObjective(objective: string): string[] {
+  const metrics = {
+    'brand_awareness': ['Reach', 'Impressions', 'Brand Recall'],
+    'conversions': ['Conversion Rate', 'CPA', 'ROAS'],
+    'traffic': ['CTR', 'CPC', 'Website Sessions'],
+    'engagement': ['Engagement Rate', 'Comments', 'Shares']
+  };
+  
+  return metrics[objective as keyof typeof metrics] || ['Impressions', 'Clicks', 'Conversions'];
+}
+
+function getObjectiveBestPractices(objective: string, platform: string): string[] {
+  return [
+    `Optimize for ${objective} on ${platform}`,
+    'Use A/B testing for continuous improvement',
+    'Monitor performance metrics daily'
+  ];
+}
+
+function generateScheduleRecommendations(platform: string, objective: string, currentData: any): any {
+  return {
+    duration: '30 days',
+    recommendation: 'Start immediately for optimal market timing',
+    bestDays: ['Tuesday', 'Wednesday', 'Thursday'],
+    bestTimes: ['9:00 AM', '1:00 PM', '7:00 PM']
+  };
+}
+
+function getAudienceInsights(platform: string, objective: string): any {
+  return {
+    recommendedSize: '1M - 5M people',
+    competitionLevel: 'Medium',
+    estimatedReach: '500K - 1.5M people'
+  };
+}
+
+function getTargetingTips(platform: string, objective: string): string[] {
+  return [
+    'Start broad and narrow based on performance data',
+    'Use lookalike audiences for better targeting',
+    'Exclude converted users to avoid overlap'
+  ];
+}
 
 export default router;

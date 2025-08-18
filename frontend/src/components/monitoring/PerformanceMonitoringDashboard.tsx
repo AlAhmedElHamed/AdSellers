@@ -14,7 +14,7 @@ import {
   Tab,
   LinearProgress,
   IconButton,
-  Tooltip,
+
   Dialog,
   DialogTitle,
   DialogContent,
@@ -74,9 +74,15 @@ const PerformanceMonitoringDashboard: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
   const [currentReport, setCurrentReport] = useState<any>(null);
-  const [refreshInterval, setRefreshInterval] = useState<NodeJS.Timeout | null>(null);
+
 
   useEffect(() => {
+    // Auto-start monitoring if not already active
+    if (!performanceMonitor.isMonitoringActive()) {
+      performanceMonitor.startMonitoring();
+      toast.success('Performance monitoring started automatically');
+    }
+    
     // Initialize monitoring status
     setIsMonitoring(performanceMonitor.isMonitoringActive());
     
@@ -94,7 +100,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
       }
     }, 5000);
 
-    setRefreshInterval(interval);
+
 
     return () => {
       if (interval) clearInterval(interval);
@@ -102,16 +108,12 @@ const PerformanceMonitoringDashboard: React.FC = () => {
   }, []);
 
   const loadMetrics = () => {
-    const recentMetrics = performanceMonitor.getMetrics({
-      category: undefined,
-      startTime: new Date(Date.now() - 30 * 60 * 1000), // Last 30 minutes
-      endTime: new Date(),
-    });
+    const recentMetrics = performanceMonitor.getMetrics(undefined, 100);
     setMetrics(recentMetrics);
   };
 
   const loadAlerts = () => {
-    const activeAlerts = performanceMonitor.getAlerts().filter(alert => alert.isActive);
+    const activeAlerts = performanceMonitor.getAlerts().filter(alert => !alert.acknowledged);
     setAlerts(activeAlerts);
   };
 
@@ -133,10 +135,9 @@ const PerformanceMonitoringDashboard: React.FC = () => {
 
   const handleGenerateReport = async () => {
     try {
-      const report = await performanceMonitor.generateReport({
-        startTime: new Date(Date.now() - 24 * 60 * 60 * 1000), // Last 24 hours
-        endTime: new Date(),
-        includeRecommendations: true,
+      const report = performanceMonitor.generatePerformanceReport({
+        start: new Date(Date.now() - 24 * 60 * 60 * 1000), // Last 24 hours
+        end: new Date(),
       });
       setCurrentReport(report);
       setReportDialogOpen(true);
@@ -281,12 +282,12 @@ const PerformanceMonitoringDashboard: React.FC = () => {
           </Typography>
           <Grid container spacing={2}>
             {alerts.slice(0, 3).map((alert, index) => (
-              <Grid item xs={12} md={4} key={index}>
+              <Grid size={{ xs: 12, md: 4 }} key={index}>
                 <Alert 
                   severity={getAlertSeverityColor(alert.severity) as any}
                   action={
                     <IconButton size="small" onClick={() => {
-                      performanceMonitor.dismissAlert(alert.id);
+                      performanceMonitor.acknowledgeAlert(alert.id);
                       loadAlerts();
                     }}>
                       <CheckCircle fontSize="small" />
@@ -318,7 +319,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
       <TabPanel value={tabValue} index={0}>
         <Grid container spacing={3}>
           {/* Key Metrics Cards */}
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -326,7 +327,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
                   <Typography variant="h6">Page Load Time</Typography>
                 </Box>
                 <Typography variant="h4" color="primary">
-                  {webVitals?.LCP ? formatMetricValue(webVitals.LCP, 'ms') : 'N/A'}
+                  {webVitals?.lcp ? formatMetricValue(webVitals.lcp, 'ms') : 'N/A'}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
                   {getMetricTrend('page_load_time') === 'up' && <TrendingUp color="error" />}
@@ -339,7 +340,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -347,18 +348,20 @@ const PerformanceMonitoringDashboard: React.FC = () => {
                   <Typography variant="h6">Memory Usage</Typography>
                 </Box>
                 <Typography variant="h4" color="secondary">
-                  {webVitals?.memoryUsage ? formatMetricValue(webVitals.memoryUsage, 'MB') : 'N/A'}
+                  {metrics.filter(m => m.name === 'MEMORY_USAGE').length > 0 ? 
+                    formatMetricValue(metrics.filter(m => m.name === 'MEMORY_USAGE')[0]?.value || 0, 'MB') : 'N/A'}
                 </Typography>
                 <LinearProgress 
                   variant="determinate" 
-                  value={webVitals?.memoryUsage ? Math.min((webVitals.memoryUsage / 1024 / 1024 / 100) * 100, 100) : 0}
+                  value={metrics.filter(m => m.name === 'MEMORY_USAGE').length > 0 ? 
+                    Math.min(metrics.filter(m => m.name === 'MEMORY_USAGE')[0]?.value || 0, 100) : 0}
                   sx={{ mt: 1 }}
                 />
               </CardContent>
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -375,7 +378,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Card>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -393,7 +396,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
           </Grid>
 
           {/* Performance Chart */}
-          <Grid item xs={12}>
+          <Grid size={{ xs: 12 }}>
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
@@ -421,7 +424,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
             if (typeof value !== 'number') return null;
             const status = getWebVitalStatus(key, value);
             return (
-              <Grid item xs={12} md={6} lg={4} key={key}>
+              <Grid size={{ xs: 12, md: 6, lg: 4 }} key={key}>
                 <Card>
                   <CardContent>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -473,7 +476,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
       {/* Alerts & Recommendations Tab */}
       <TabPanel value={tabValue} index={3}>
         <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
@@ -498,7 +501,7 @@ const PerformanceMonitoringDashboard: React.FC = () => {
             </Card>
           </Grid>
           
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Card>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
