@@ -31,6 +31,9 @@ import { NewBudgetStep } from './wizard/NewBudgetStep';
 import { ReviewStep } from './wizard/ReviewStep';
 import { ThankYouStep } from './wizard/ThankYouStep';
 
+// Smart Campaign Wizard
+import { SmartCampaignWizard } from './wizard/smart/SmartCampaignWizard';
+
 const steps = [
   'AI Selection',
   'Platform Selection', 
@@ -59,6 +62,7 @@ export const CampaignWizard: React.FC<CampaignWizardProps> = ({
   const [draftId, setDraftId] = useState<string | null>(null);
   const [isAIMode, setIsAIMode] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+  const [useSmartWizard, setUseSmartWizard] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -205,11 +209,12 @@ export const CampaignWizard: React.FC<CampaignWizardProps> = ({
     return () => clearInterval(interval);
   }, [form, saveDraftMutation]);
 
-  // Set AI mode when aiMode changes
+  // Set AI mode and Smart Wizard mode when aiMode changes
   useEffect(() => {
     const subscription = form.watch((data: any) => {
       if (data.aiMode) {
         setIsAIMode(data.aiMode === 'ai-generate');
+        setUseSmartWizard(data.useSmartWizard === true);
       }
     });
     return () => subscription.unsubscribe();
@@ -315,6 +320,18 @@ export const CampaignWizard: React.FC<CampaignWizardProps> = ({
   const isFirstStep = activeStep === 0;
 
   if (!open) return null;
+
+  // If Smart Campaign Wizard is selected, render it instead of the traditional wizard
+  if (useSmartWizard) {
+    return (
+      <SmartCampaignWizard
+        open={open}
+        onComplete={onComplete}
+        onCancel={onCancel}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <Box

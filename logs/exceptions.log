@@ -1,0 +1,8 @@
+2025-08-19 11:20:36:2036 [31merror[39m: [31muncaughtException: listen EADDRINUSE: address already in use :::3000[39m
+[31mError: listen EADDRINUSE: address already in use :::3000[39m
+[31m    at Server.setupListenHandle [as _listen2] (node:net:1904:16)[39m
+[31m    at listenInCluster (node:net:1961:12)[39m
+[31m    at Server.listen (node:net:2063:7)[39m
+[31m    at Function.listen (C:\Users\alahm\Desktop\Github\AdSellers\node_modules\express\lib\application.js:635:24)[39m
+[31m    at startServer (C:\Users\alahm\Desktop\Github\AdSellers\src\server.ts:420:24)[39m
+[31m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m

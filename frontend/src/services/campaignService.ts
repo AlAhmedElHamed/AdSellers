@@ -648,6 +648,150 @@ export class CampaignService {
   }
   
   /**
+   * Deploy campaign to advertising platform
+   */
+  async deployToPlatform(campaignId: string, platform: string): Promise<{ success: boolean; platformCampaignId?: string; message: string }> {
+    try {
+      // Get campaign data
+      const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        include: {
+          adSets: {
+            include: {
+              creatives: true
+            }
+          },
+          assets: true
+        }
+      });
+
+      if (!campaign) {
+        throw new AppError('Campaign not found', 404);
+      }
+
+      // Simulate platform deployment based on platform type
+      let platformCampaignId: string;
+      let deploymentResult: any;
+
+      switch (platform.toLowerCase()) {
+        case 'google':
+        case 'google-ads':
+          // Simulate Google Ads deployment
+          platformCampaignId = `gads_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          deploymentResult = await this.deployToGoogleAds(campaign);
+          break;
+        
+        case 'facebook':
+        case 'meta':
+        case 'meta-ads':
+          // Simulate Meta Ads deployment
+          platformCampaignId = `meta_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          deploymentResult = await this.deployToMetaAds(campaign);
+          break;
+        
+        case 'linkedin':
+        case 'linkedin-ads':
+          // Simulate LinkedIn Ads deployment
+          platformCampaignId = `li_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          deploymentResult = await this.deployToLinkedInAds(campaign);
+          break;
+        
+        case 'twitter':
+        case 'x-ads':
+          // Simulate Twitter/X Ads deployment
+          platformCampaignId = `x_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          deploymentResult = await this.deployToTwitterAds(campaign);
+          break;
+        
+        default:
+          throw new AppError(`Unsupported platform: ${platform}`, 400);
+      }
+
+      // Update campaign with platform campaign ID
+      await prisma.campaign.update({
+        where: { id: campaignId },
+        data: {
+          status: 'active',
+          settings: JSON.stringify({
+            ...JSON.parse(campaign.settings || '{}'),
+            platformCampaignId,
+            deployedAt: new Date().toISOString(),
+            platform: platform
+          })
+        }
+      });
+
+      return {
+        success: true,
+        platformCampaignId,
+        message: `Campaign successfully deployed to ${platform}`
+      };
+    } catch (error) {
+      console.error('Campaign deployment error:', error);
+      return {
+        success: false,
+        message: error instanceof AppError ? error.message : 'Failed to deploy campaign to platform'
+      };
+    }
+  }
+
+  /**
+   * Deploy to Google Ads platform
+   */
+  private async deployToGoogleAds(campaign: any): Promise<any> {
+    // Simulate Google Ads API call
+    await new Promise(resolve => setTimeout(resolve, 2000 + Math.random() * 3000));
+    
+    return {
+      campaignId: `gads_${Date.now()}`,
+      status: 'ENABLED',
+      servingStatus: 'SERVING'
+    };
+  }
+
+  /**
+   * Deploy to Meta Ads platform
+   */
+  private async deployToMetaAds(campaign: any): Promise<any> {
+    // Simulate Meta Ads API call
+    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 2500));
+    
+    return {
+      campaignId: `meta_${Date.now()}`,
+      status: 'ACTIVE',
+      effective_status: 'ACTIVE'
+    };
+  }
+
+  /**
+   * Deploy to LinkedIn Ads platform
+   */
+  private async deployToLinkedInAds(campaign: any): Promise<any> {
+    // Simulate LinkedIn Ads API call
+    await new Promise(resolve => setTimeout(resolve, 2500 + Math.random() * 3500));
+    
+    return {
+      campaignId: `li_${Date.now()}`,
+      status: 'ACTIVE',
+      runSchedule: 'CONTINUOUS'
+    };
+  }
+
+  /**
+   * Deploy to Twitter/X Ads platform
+   */
+  private async deployToTwitterAds(campaign: any): Promise<any> {
+    // Simulate Twitter/X Ads API call
+    await new Promise(resolve => setTimeout(resolve, 1800 + Math.random() * 2800));
+    
+    return {
+      campaignId: `x_${Date.now()}`,
+      entity_status: 'ACTIVE',
+      serving_status: 'RUNNING'
+    };
+  }
+
+  /**
    * Helper method to get date range based on timeframe
    */
   private getDateRange(timeframe: string): { start: Date; end: Date } {

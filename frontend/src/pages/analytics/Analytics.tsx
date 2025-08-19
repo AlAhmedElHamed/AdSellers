@@ -195,6 +195,51 @@ const Analytics: React.FC = () => {
   });
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
+  const isMediaBuyer = user?.role === 'media_buyer';
+
+  // Helper function to get the correct endpoint based on user role
+  const getAnalyticsEndpoint = () => {
+    console.log('User role:', user?.role, 'isMediaBuyer:', isMediaBuyer);
+    
+    if (user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'tech_support') {
+      if (filters.agency) {
+        return `/agency/analytics?agencyId=${filters.agency}`;
+      }
+      return '/admin/analytics';
+    }
+    
+    if (isMediaBuyer) {
+      return '/mediabuyer/performance';
+    }
+    
+    return '/agency/analytics';
+  };
+
+  // Helper function to get the correct overview data based on user role
+  const getOverviewData = () => {
+    if (isMediaBuyer && analytics?.overall) {
+      return {
+        totalSpend: analytics.overall.totalSpend || 0,
+        totalImpressions: analytics.overall.totalImpressions || 0,
+        totalClicks: analytics.overall.totalClicks || 0,
+        totalConversions: analytics.overall.totalLeads || 0,
+        averageCPM: analytics.overall.avgCpm || 0,
+        averageROAS: analytics.overall.avgRoas || 0,
+        averageCTR: analytics.overall.avgCtr || 0,
+        averageCPC: analytics.overall.avgCpc || 0,
+        trends: {
+          spend: 0,
+          impressions: 0,
+          clicks: 0,
+          conversions: 0,
+          ctr: 0,
+          cpc: 0
+        }
+      };
+    }
+    return analytics?.overview || {};
+  };
+
   // Fetch agencies for autocomplete
   const { data: agencies = [] } = useQuery<Agency[]>({
     queryKey: ['agencies'],
@@ -209,14 +254,7 @@ const Analytics: React.FC = () => {
   const { data: analytics, isLoading, refetch } = useQuery({
     queryKey: ['analytics', filters, user?.role],
     queryFn: async (): Promise<AnalyticsData> => {
-      // Use different endpoints based on user role and agency selection
-      let endpoint;
-      if (user?.role === 'admin' || user?.role === 'super_admin' || user?.role === 'tech_support') {
-        // If admin has selected a specific agency, get that agency's analytics
-        endpoint = filters.agency ? '/agency/analytics' : '/admin/analytics';
-      } else {
-        endpoint = '/agency/analytics';
-      }
+      const endpoint = getAnalyticsEndpoint();
       
       // Debug logging
       console.log('🔍 Analytics Debug:', {
@@ -225,7 +263,8 @@ const Analytics: React.FC = () => {
         selectedEndpoint: endpoint,
         isAdmin: user?.role === 'admin',
         isSuperAdmin: user?.role === 'super_admin',
-        isTechSupport: user?.role === 'tech_support'
+        isTechSupport: user?.role === 'tech_support',
+        isMediaBuyer: user?.role === 'media_buyer'
       });
       
       const response = await apiClient.get(endpoint, {
@@ -483,10 +522,10 @@ const Analytics: React.FC = () => {
           <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Total Spend"
-              value={formatCurrency(analytics?.overview.totalSpend || 0)}
+              value={formatCurrency(getOverviewData().totalSpend || 0)}
               icon={<AttachMoney />}
               trend={{
-                value: analytics?.overview.trends.spend || 0,
+                value: getOverviewData().trends?.spend || 0,
                 label: 'vs previous period',
               }}
               color="primary"
@@ -495,10 +534,10 @@ const Analytics: React.FC = () => {
           <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Impressions"
-              value={formatNumber(analytics?.overview.totalImpressions || 0)}
+              value={formatNumber(getOverviewData().totalImpressions || 0)}
               icon={<Visibility />}
               trend={{
-                value: analytics?.overview.trends.impressions || 0,
+                value: getOverviewData().trends?.impressions || 0,
                 label: 'vs previous period',
               }}
               color="info"
@@ -507,10 +546,10 @@ const Analytics: React.FC = () => {
           <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Clicks"
-              value={formatNumber(analytics?.overview.totalClicks || 0)}
+              value={formatNumber(getOverviewData().totalClicks || 0)}
               icon={<Mouse />}
               trend={{
-                value: analytics?.overview.trends.clicks || 0,
+                value: getOverviewData().trends?.clicks || 0,
                 label: 'vs previous period',
               }}
               color="secondary"
@@ -519,10 +558,10 @@ const Analytics: React.FC = () => {
           <Grid gridColumn={{ xs: 'span 12', sm: 'span 6', md: 'span 3' }}>
             <StatsCard
               title="Conversions"
-              value={formatNumber(analytics?.overview.totalConversions || 0)}
+              value={formatNumber(getOverviewData().totalConversions || 0)}
               icon={<ShoppingCart />}
               trend={{
-                value: analytics?.overview.trends.conversions || 0,
+                value: getOverviewData().trends?.conversions || 0,
                 label: 'vs previous period',
               }}
               color="success"
@@ -541,20 +580,20 @@ const Analytics: React.FC = () => {
                   <Typography variant="h6">Average CTR</Typography>
                 </Box>
                 <Typography variant="h4" color="primary">
-                  {formatPercentage(analytics?.overview.averageCTR || 0)}
+                  {formatPercentage(getOverviewData().averageCTR || 0)}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                  {(analytics?.overview.trends.ctr || 0) >= 0 ? (
+                  {(getOverviewData().trends?.ctr || 0) >= 0 ? (
                     <TrendingUp color="success" fontSize="small" />
                   ) : (
                     <TrendingDown color="error" fontSize="small" />
                   )}
                   <Typography
                     variant="body2"
-                    color={(analytics?.overview.trends.ctr || 0) >= 0 ? 'success.main' : 'error.main'}
+                    color={(getOverviewData().trends?.ctr || 0) >= 0 ? 'success.main' : 'error.main'}
                     sx={{ ml: 0.5 }}
                   >
-                    {Math.abs(analytics?.overview.trends.ctr || 0)}% vs previous period
+                    {Math.abs(getOverviewData().trends?.ctr || 0)}% vs previous period
                   </Typography>
                 </Box>
               </CardContent>
@@ -568,20 +607,20 @@ const Analytics: React.FC = () => {
                   <Typography variant="h6">Average CPC</Typography>
                 </Box>
                 <Typography variant="h4" color="warning.main">
-                  {formatCurrency(analytics?.overview.averageCPC || 0)}
+                  {formatCurrency(getOverviewData().averageCPC || 0)}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                  {(analytics?.overview.trends.cpc || 0) <= 0 ? (
+                  {(getOverviewData().trends?.cpc || 0) <= 0 ? (
                     <TrendingDown color="success" fontSize="small" />
                   ) : (
                     <TrendingUp color="error" fontSize="small" />
                   )}
                   <Typography
                     variant="body2"
-                    color={(analytics?.overview.trends.cpc || 0) <= 0 ? 'success.main' : 'error.main'}
+                    color={(getOverviewData().trends?.cpc || 0) <= 0 ? 'success.main' : 'error.main'}
                     sx={{ ml: 0.5 }}
                   >
-                    {Math.abs(analytics?.overview.trends.cpc || 0)}% vs previous period
+                    {Math.abs(getOverviewData().trends?.cpc || 0)}% vs previous period
                   </Typography>
                 </Box>
               </CardContent>
@@ -595,7 +634,7 @@ const Analytics: React.FC = () => {
                   <Typography variant="h6">Average CPM</Typography>
                 </Box>
                 <Typography variant="h4" color="info.main">
-                  {formatCurrency(analytics?.overview.averageCPM || 0)}
+                  {formatCurrency(getOverviewData().averageCPM || 0)}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Cost per 1,000 impressions
@@ -611,7 +650,7 @@ const Analytics: React.FC = () => {
                   <Typography variant="h6">Average ROAS</Typography>
                 </Box>
                 <Typography variant="h4" color="success.main">
-                  {(analytics?.overview.averageROAS || 0).toFixed(2)}x
+                  {(getOverviewData().averageROAS || 0).toFixed(2)}x
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Return on Ad Spend

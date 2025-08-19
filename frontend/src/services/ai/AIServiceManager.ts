@@ -11,7 +11,6 @@ import { ContentGeneratorService, AdCopyRequest, AdCopyResult } from './content/
 import { PerformanceAnalyticsService, CampaignPerformanceData, PerformanceAnalysisResult, PredictiveModelResult, OptimizationRecommendation, ROIPrediction } from './analytics/PerformanceAnalyticsService';
 import { ContinuousLearningService, PerformanceFeedback, UserBehaviorPattern, IndustryTrend, CrossClientInsight, LearningModelUpdate } from './analytics/ContinuousLearningService';
 import { logger } from '../../utils/logger';
-import { db as prisma } from '../../config/database';
 import type {
   BusinessClassification,
   BrandVoiceAnalysis,
@@ -811,36 +810,21 @@ Return as JSON with personalized headline, copy, and reasoning.
    */
   async getAnalysisById(analysisId: string, userId?: string): Promise<AIAnalysisResult | null> {
     try {
-      const whereClause: any = { id: analysisId };
+      const params = new URLSearchParams({ id: analysisId });
       if (userId) {
-        whereClause.userId = userId;
+        params.append('userId', userId);
       }
 
-      const analysis = await prisma.aiWebsiteAnalysis.findFirst({
-        where: whereClause
-      });
-
-      if (!analysis) {
-        return null;
+      const response = await fetch(`/api/ai/analysis?${params}`);
+      if (!response.ok) {
+        if (response.status === 404) {
+          return null;
+        }
+        throw new Error(`Failed to fetch analysis: ${response.statusText}`);
       }
 
-      return {
-        id: analysis.id,
-        url: analysis.url,
-        status: analysis.status as 'completed' | 'failed' | 'partial',
-        websiteContent: analysis.websiteContent ? JSON.parse(analysis.websiteContent) as WebsiteContent : undefined,
-        businessClassification: analysis.businessClassification ? JSON.parse(analysis.businessClassification) as BusinessClassification : undefined,
-        brandVoice: analysis.brandVoice ? JSON.parse(analysis.brandVoice) as BrandVoiceAnalysis : undefined,
-        competitorAnalysis: analysis.competitorAnalysis ? JSON.parse(analysis.competitorAnalysis) as CompetitiveAnalysis : undefined,
-        campaignRecommendations: analysis.campaignRecommendations ? JSON.parse(analysis.campaignRecommendations) as CampaignRecommendations : undefined,
-        // ALPHA phase results
-        advancedContentAnalysis: analysis.advancedContentAnalysis ? JSON.parse(analysis.advancedContentAnalysis) as AdvancedContentAnalysis : undefined,
-        industryBenchmark: analysis.industryBenchmark ? JSON.parse(analysis.industryBenchmark) as IndustryBenchmark : undefined,
-        smartRecommendations: analysis.smartRecommendations ? JSON.parse(analysis.smartRecommendations) as SmartRecommendationResult : undefined,
-        errors: JSON.parse(analysis.errors) as string[],
-        createdAt: analysis.createdAt,
-        processingTime: analysis.processingTime
-      };
+      const analysis = await response.json();
+      return analysis;
     } catch (error: any) {
       logger.error('Failed to get analysis by ID:', error);
       throw error;
@@ -856,26 +840,19 @@ Return as JSON with personalized headline, copy, and reasoning.
     offset: number = 0
   ): Promise<AIAnalysisResult[]> {
     try {
-      const analyses = await prisma.aiWebsiteAnalysis.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        skip: offset
+      const params = new URLSearchParams({
+        userId,
+        limit: limit.toString(),
+        offset: offset.toString()
       });
 
-      return analyses.map(analysis => ({
-        id: analysis.id,
-        url: analysis.url,
-        status: analysis.status as 'completed' | 'failed' | 'partial',
-        websiteContent: analysis.websiteContent ? JSON.parse(analysis.websiteContent) as WebsiteContent : undefined,
-        businessClassification: analysis.businessClassification ? JSON.parse(analysis.businessClassification) as BusinessClassification : undefined,
-        brandVoice: analysis.brandVoice ? JSON.parse(analysis.brandVoice) as BrandVoiceAnalysis : undefined,
-        competitorAnalysis: analysis.competitorAnalysis ? JSON.parse(analysis.competitorAnalysis) as CompetitiveAnalysis : undefined,
-        campaignRecommendations: analysis.campaignRecommendations ? JSON.parse(analysis.campaignRecommendations) as CampaignRecommendations : undefined,
-        errors: JSON.parse(analysis.errors) as string[],
-        createdAt: analysis.createdAt,
-        processingTime: analysis.processingTime
-      }));
+      const response = await fetch(`/api/ai/analysis/history?${params}`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch analysis history: ${response.statusText}`);
+      }
+
+      const analyses = await response.json();
+      return analyses;
     } catch (error: any) {
       logger.error('Failed to get user analysis history:', error);
       throw error;
@@ -890,26 +867,20 @@ Return as JSON with personalized headline, copy, and reasoning.
     userId?: string
   ): Promise<void> {
     try {
-      await prisma.aiWebsiteAnalysis.create({
-        data: {
-          id: result.id,
-          url: result.url,
-          status: result.status,
-          websiteContent: result.websiteContent ? JSON.stringify(result.websiteContent) : null,
-          businessClassification: result.businessClassification ? JSON.stringify(result.businessClassification) : null,
-          brandVoice: result.brandVoice ? JSON.stringify(result.brandVoice) : null,
-          competitorAnalysis: result.competitorAnalysis ? JSON.stringify(result.competitorAnalysis) : null,
-          campaignRecommendations: result.campaignRecommendations ? JSON.stringify(result.campaignRecommendations) : null,
-          // ALPHA phase results
-          advancedContentAnalysis: result.advancedContentAnalysis ? JSON.stringify(result.advancedContentAnalysis) : null,
-          industryBenchmark: result.industryBenchmark ? JSON.stringify(result.industryBenchmark) : null,
-          smartRecommendations: result.smartRecommendations ? JSON.stringify(result.smartRecommendations) : null,
-          errors: JSON.stringify(result.errors),
-          processingTime: result.processingTime,
-          userId: userId || null,
-          createdAt: result.createdAt
-        }
+      const response = await fetch('/api/ai/analysis', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          ...result,
+          userId
+        })
       });
+
+      if (!response.ok) {
+        throw new Error(`Failed to save analysis: ${response.statusText}`);
+      }
 
       logger.info('Analysis saved to database', {
         analysisId: result.id,

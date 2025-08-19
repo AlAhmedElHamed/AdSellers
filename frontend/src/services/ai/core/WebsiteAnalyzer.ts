@@ -1,7 +1,16 @@
-import puppeteer, { Browser, Page } from 'puppeteer';
-import * as cheerio from 'cheerio';
-import { config } from '../../../config/index';
-import { logger } from '../../../utils/logger';
+// Frontend configuration constants
+const WEBSITE_ANALYSIS_CONFIG = {
+  timeout: 30000,
+  maxContentLength: 50000,
+  userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+};
+
+// Simple console logger for frontend
+const logger = {
+  info: (message: string, data?: any) => console.log(`[INFO] ${message}`, data || ''),
+  error: (message: string, data?: any) => console.error(`[ERROR] ${message}`, data || ''),
+  warn: (message: string, data?: any) => console.warn(`[WARN] ${message}`, data || '')
+};
 
 export interface WebsiteContent {
   url: string;
@@ -57,43 +66,14 @@ export interface AnalysisError {
 }
 
 export class WebsiteAnalyzer {
-  private browser: Browser | null = null;
-  private readonly timeout = config.ai.websiteAnalysis.timeout;
-  private readonly maxContentLength = config.ai.websiteAnalysis.maxContentLength;
-  private readonly userAgent = config.ai.websiteAnalysis.userAgent;
+  private readonly timeout = WEBSITE_ANALYSIS_CONFIG.timeout;
+  private readonly maxContentLength = WEBSITE_ANALYSIS_CONFIG.maxContentLength;
+  private readonly userAgent = WEBSITE_ANALYSIS_CONFIG.userAgent;
 
   /**
-   * Initialize browser instance
-   */
-  private async initBrowser(): Promise<Browser> {
-    if (!this.browser) {
-      this.browser = await puppeteer.launch({
-        headless: 'new',
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-          '--disable-web-security',
-          '--disable-features=VizDisplayCompositor'
-        ],
-        timeout: 60000, // Increase timeout to 60 seconds
-        protocolTimeout: 60000
-      });
-    }
-    return this.browser;
-  }
-
-  /**
-   * Analyze website content
+   * Analyze website content via backend API
    */
   async analyzeWebsite(url: string): Promise<WebsiteContent | AnalysisError> {
-    const startTime = Date.now();
-    let page: Page | null = null;
-
     try {
       // Validate URL
       if (!this.isValidUrl(url)) {
@@ -108,45 +88,41 @@ export class WebsiteAnalyzer {
       // Normalize URL
       const normalizedUrl = this.normalizeUrl(url);
       
-      const browser = await this.initBrowser();
-      page = await browser.newPage();
-
-      // Set user agent and viewport
-      await page.setUserAgent(this.userAgent);
-      await page.setViewport({ width: 1920, height: 1080 });
-
-      // Set timeout and navigate
-      await page.goto(normalizedUrl, {
-        waitUntil: 'domcontentloaded',
-        timeout: this.timeout
+      // Call backend API for website analysis
+      const response = await fetch('/api/ai/website-analysis', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: normalizedUrl })
       });
 
-      // Wait for content to load
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+      }
 
-      // Get page content
-      const html = await page.content();
-      const loadTime = Date.now() - startTime;
-
-      // Parse with Cheerio
-      const $ = cheerio.load(html);
-
-      // Extract all content
-      const content = await this.extractContent($, normalizedUrl, loadTime);
+      const result = await response.json();
+      
+      if (result.error) {
+        return {
+          error: result.error,
+          code: result.code || 'API_ERROR',
+          url: normalizedUrl,
+          timestamp: new Date()
+        };
+      }
       
       logger.info('Website analysis completed', {
         url: normalizedUrl,
-        loadTime,
-        contentLength: content.performance.contentLength
+        contentLength: result.performance?.contentLength
       });
 
-      return content;
+      return result;
 
     } catch (error: any) {
       logger.error('Website analysis failed:', {
         url,
-        error: error.message,
-        stack: error.stack
+        error: error.message
       });
 
       return {
@@ -155,263 +131,123 @@ export class WebsiteAnalyzer {
         url,
         timestamp: new Date()
       };
-    } finally {
-      if (page) {
-        await page.close();
+    }
+  }
+
+  /**
+   * Batch analyze multiple websites
+   */
+  async analyzeMultipleWebsites(urls: string[]): Promise<(WebsiteContent | AnalysisError)[]> {
+    try {
+      const response = await fetch('/api/ai/website-analysis/batch', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ urls })
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
       }
+
+      const results = await response.json();
+      return results;
+    } catch (error: any) {
+      logger.error('Batch website analysis failed:', { error: error.message });
+      return urls.map(url => ({
+        error: error.message || 'Batch analysis failed',
+        code: 'BATCH_ERROR',
+        url,
+        timestamp: new Date()
+      }));
     }
   }
 
   /**
-   * Close browser instance
+   * Get analysis status
    */
-  async closeBrowser(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
-      this.browser = null;
+  async getAnalysisStatus(analysisId: string): Promise<any> {
+    try {
+      const response = await fetch(`/api/ai/website-analysis/status/${analysisId}`);
+      
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+      }
+
+      return await response.json();
+    } catch (error: any) {
+      logger.error('Failed to get analysis status:', { error: error.message, analysisId });
+      throw error;
     }
   }
 
   /**
-   * Extract all content from the page
+   * Simple content extraction helper (for frontend use)
+   * Note: This is a basic implementation for frontend compatibility
    */
-  private async extractContent(
-    $: cheerio.CheerioAPI, 
-    url: string, 
-    loadTime: number
-  ): Promise<WebsiteContent> {
+  private extractBasicContent(html: string): Partial<WebsiteContent> {
+    // Create a temporary DOM element to parse HTML
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
     // Basic metadata
-    const title = $('title').text().trim();
-    const description = $('meta[name="description"]').attr('content')?.trim();
-    const keywords = $('meta[name="keywords"]').attr('content')?.trim();
+    const title = doc.querySelector('title')?.textContent?.trim() || '';
+    const description = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim();
+    const keywords = doc.querySelector('meta[name="keywords"]')?.getAttribute('content')?.trim();
 
     // Open Graph metadata
-    const ogTitle = $('meta[property="og:title"]').attr('content')?.trim();
-    const ogDescription = $('meta[property="og:description"]').attr('content')?.trim();
-    const ogImage = $('meta[property="og:image"]').attr('content')?.trim();
-    const twitterCard = $('meta[name="twitter:card"]').attr('content')?.trim();
+    const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute('content')?.trim();
+    const ogDescription = doc.querySelector('meta[property="og:description"]')?.getAttribute('content')?.trim();
+    const ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
+    const twitterCard = doc.querySelector('meta[name="twitter:card"]')?.getAttribute('content')?.trim();
 
-    // Headings
+    // Extract headings
+    const h1Elements = Array.from(doc.querySelectorAll('h1')).map(el => el.textContent?.trim() || '');
+    const h2Elements = Array.from(doc.querySelectorAll('h2')).map(el => el.textContent?.trim() || '');
+    const h3Elements = Array.from(doc.querySelectorAll('h3')).map(el => el.textContent?.trim() || '');
+
     const headings = {
-      h1: this.extractTextArray($, 'h1'),
-      h2: this.extractTextArray($, 'h2'),
-      h3: this.extractTextArray($, 'h3')
+      h1: h1Elements,
+      h2: h2Elements,
+      h3: h3Elements
     };
 
-    // Body text (remove scripts, styles, etc.)
-    $('script, style, nav, footer, header, aside').remove();
-    const bodyText = $('body').text()
-      .replace(/\s+/g, ' ')
-      .trim()
-      .substring(0, this.maxContentLength);
-
-    // Images
-    const images = this.extractImages($, url);
-
-    // Links
-    const links = this.extractLinks($, url);
-
-    // Contact information
-    const contactInfo = this.extractContactInfo(bodyText);
-
-    // Social links
-    const socialLinks = this.extractSocialLinks(links);
-
-    // Business indicators
-    const businessIndicators = this.detectBusinessIndicators($, bodyText);
-
-    // Performance metrics
-    const performance = {
-      loadTime,
-      contentLength: bodyText.length,
-      imageCount: images.length,
-      linkCount: links.length
-    };
+    // Extract body text (simplified)
+    const bodyText = doc.body?.textContent?.replace(/\s+/g, ' ').trim().substring(0, this.maxContentLength) || '';
 
     return {
-      url,
       title,
       description,
       keywords,
       headings,
       bodyText,
-      images,
-      links,
-      contactInfo,
-      socialLinks,
+      images: [], // Will be handled by backend
+      links: [], // Will be handled by backend
+      contactInfo: { emails: [], phones: [] }, // Will be handled by backend
+      socialLinks: [], // Will be handled by backend
       metadata: {
         ogTitle,
         ogDescription,
         ogImage,
         twitterCard
       },
-      businessIndicators,
-      performance
+      businessIndicators: {
+        hasEcommerce: false,
+        hasBooking: false,
+        hasContactForm: false,
+        hasPricing: false,
+        hasTestimonials: false
+      },
+      performance: {
+        loadTime: 0,
+        contentLength: bodyText.length,
+        imageCount: 0,
+        linkCount: 0
+      }
     };
   }
 
-  /**
-   * Extract text from elements
-   */
-  private extractTextArray($: cheerio.CheerioAPI, selector: string): string[] {
-    const texts: string[] = [];
-    $(selector).each((_, element) => {
-      const text = $(element).text().trim();
-      if (text && text.length > 0) {
-        texts.push(text);
-      }
-    });
-    return texts;
-  }
-
-  /**
-   * Extract images with metadata
-   */
-  private extractImages($: cheerio.CheerioAPI, baseUrl: string): { src: string; alt?: string }[] {
-    const images: { src: string; alt?: string }[] = [];
-    
-    $('img').each((_, element) => {
-      const src = $(element).attr('src');
-      const alt = $(element).attr('alt');
-      
-      if (src) {
-        const absoluteSrc = this.resolveUrl(src, baseUrl);
-        images.push({ src: absoluteSrc, alt });
-      }
-    });
-    
-    return images.slice(0, 20); // Limit to first 20 images
-  }
-
-  /**
-   * Extract links with metadata
-   */
-  private extractLinks($: cheerio.CheerioAPI, baseUrl: string): { href: string; text: string; isInternal: boolean }[] {
-    const links: { href: string; text: string; isInternal: boolean }[] = [];
-    const domain = new URL(baseUrl).hostname;
-    
-    $('a[href]').each((_, element) => {
-      const href = $(element).attr('href');
-      const text = $(element).text().trim();
-      
-      if (href && text) {
-        const absoluteHref = this.resolveUrl(href, baseUrl);
-        const isInternal = this.isInternalLink(absoluteHref, domain);
-        
-        links.push({ href: absoluteHref, text, isInternal });
-      }
-    });
-    
-    return links.slice(0, 50); // Limit to first 50 links
-  }
-
-  /**
-   * Extract contact information
-   */
-  private extractContactInfo(text: string): { emails: string[]; phones: string[] } {
-    // Email regex
-    const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
-    const emails = [...new Set(text.match(emailRegex) || [])];
-    
-    // Phone regex (various formats)
-    const phoneRegex = /(?:\+?1[-. ]?)?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})/g;
-    const phones = [...new Set(text.match(phoneRegex) || [])];
-    
-    return { emails, phones };
-  }
-
-  /**
-   * Extract social media links
-   */
-  private extractSocialLinks(links: { href: string; text: string; isInternal: boolean }[]): string[] {
-    const socialDomains = [
-      'facebook.com', 'twitter.com', 'instagram.com', 'linkedin.com',
-      'youtube.com', 'tiktok.com', 'pinterest.com', 'snapchat.com'
-    ];
-    
-    return links
-      .filter(link => socialDomains.some(domain => link.href.includes(domain)))
-      .map(link => link.href)
-      .slice(0, 10);
-  }
-
-  /**
-   * Detect business indicators
-   */
-  private detectBusinessIndicators($: cheerio.CheerioAPI, text: string): {
-    hasEcommerce: boolean;
-    hasBooking: boolean;
-    hasContactForm: boolean;
-    hasPricing: boolean;
-    hasTestimonials: boolean;
-  } {
-    const lowerText = text.toLowerCase();
-    
-    return {
-      hasEcommerce: this.hasEcommerceIndicators($, lowerText),
-      hasBooking: this.hasBookingIndicators($, lowerText),
-      hasContactForm: $('form').length > 0 || lowerText.includes('contact form'),
-      hasPricing: this.hasPricingIndicators(lowerText),
-      hasTestimonials: this.hasTestimonialIndicators($, lowerText)
-    };
-  }
-
-  /**
-   * Check for e-commerce indicators
-   */
-  private hasEcommerceIndicators($: cheerio.CheerioAPI, text: string): boolean {
-    const ecommerceKeywords = [
-      'add to cart', 'shopping cart', 'checkout', 'buy now', 'shop now',
-      'product', 'price', '$', 'order', 'purchase', 'payment'
-    ];
-    
-    const hasCartButton = $('[class*="cart"], [id*="cart"], [class*="shop"], [id*="shop"]').length > 0;
-    const hasEcommerceText = ecommerceKeywords.some(keyword => text.includes(keyword));
-    
-    return hasCartButton || hasEcommerceText;
-  }
-
-  /**
-   * Check for booking indicators
-   */
-  private hasBookingIndicators($: cheerio.CheerioAPI, text: string): boolean {
-    const bookingKeywords = [
-      'book now', 'schedule', 'appointment', 'reservation', 'book appointment',
-      'calendar', 'availability', 'book online'
-    ];
-    
-    const hasBookingButton = $('[class*="book"], [id*="book"], [class*="schedule"]').length > 0;
-    const hasBookingText = bookingKeywords.some(keyword => text.includes(keyword));
-    
-    return hasBookingButton || hasBookingText;
-  }
-
-  /**
-   * Check for pricing indicators
-   */
-  private hasPricingIndicators(text: string): boolean {
-    const pricingKeywords = [
-      'pricing', 'price', 'cost', 'fee', 'rate', 'package', 'plan',
-      '$', '€', '£', 'usd', 'eur', 'gbp'
-    ];
-    
-    return pricingKeywords.some(keyword => text.includes(keyword));
-  }
-
-  /**
-   * Check for testimonial indicators
-   */
-  private hasTestimonialIndicators($: cheerio.CheerioAPI, text: string): boolean {
-    const testimonialKeywords = [
-      'testimonial', 'review', 'feedback', 'customer says', 'client says',
-      'what our customers', 'success story'
-    ];
-    
-    const hasTestimonialSection = $('[class*="testimonial"], [class*="review"]').length > 0;
-    const hasTestimonialText = testimonialKeywords.some(keyword => text.includes(keyword));
-    
-    return hasTestimonialSection || hasTestimonialText;
-  }
 
   /**
    * Validate URL format
@@ -470,31 +306,26 @@ export class WebsiteAnalyzer {
   }
 
   /**
-   * Close browser instance
-   */
-  async close(): Promise<void> {
-    if (this.browser) {
-      await this.browser.close();
-      this.browser = null;
-    }
-  }
-
-  /**
-   * Test website accessibility
+   * Test website accessibility via API
    */
   async testWebsiteAccess(url: string): Promise<{ accessible: boolean; error?: string }> {
     try {
-      const browser = await this.initBrowser();
-      const page = await browser.newPage();
-      
-      await page.goto(this.normalizeUrl(url), {
-        waitUntil: 'domcontentloaded',
-        timeout: 10000
+      const response = await fetch('/api/ai/website-analysis/test', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: this.normalizeUrl(url) }),
       });
-      
-      await page.close();
-      return { accessible: true };
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      return result;
     } catch (error: any) {
+      logger.error('Error testing website access:', error);
       return {
         accessible: false,
         error: error.message
@@ -504,18 +335,3 @@ export class WebsiteAnalyzer {
 }
 
 export const websiteAnalyzer = new WebsiteAnalyzer();
-
-// Cleanup on process exit
-process.on('exit', () => {
-  websiteAnalyzer.close();
-});
-
-process.on('SIGINT', () => {
-  websiteAnalyzer.close();
-  process.exit(0);
-});
-
-process.on('SIGTERM', () => {
-  websiteAnalyzer.close();
-  process.exit(0);
-});

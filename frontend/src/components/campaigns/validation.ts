@@ -69,9 +69,10 @@ export const targetingSchema = z.object({
 // Main campaign schema
 export const campaignFormSchema = z.object({
   // AI Selection fields
-  aiMode: z.enum(['ai-generate', 'manual-ai-suggest']).optional(),
+  aiMode: z.enum(['smart-wizard', 'ai-generate', 'manual-ai-suggest']).optional(),
   useAIGeneration: z.boolean().optional().default(false),
   useAISuggestions: z.boolean().optional().default(false),
+  useSmartWizard: z.boolean().optional().default(false),
 
   // Basic Information
   name: z.string()
